@@ -105,7 +105,7 @@ enum class MainTab(val label: String) {
 }
 
 /** Vollbild-Seiten, die eine Leiste ersetzen. */
-enum class Sub { PRON, IMPORT, MODELS }
+enum class Sub { PRON, IMPORT, MODELS, CAMERA }
 
 /** Aussprache-Beispiele: Pinyin, Schriftzeichen, Erklärung. */
 private val PRON_EXAMPLES = listOf(
@@ -327,6 +327,16 @@ fun MyMandarinApp() {
                         s.sub == Sub.PRON -> PronScreen(s, tts)
                         s.sub == Sub.IMPORT -> ImportExportScreen(onBack = { s.sub = null })
                         s.sub == Sub.MODELS -> OfflineModelsScreen(s, onBack = { s.sub = null }, onChooseSharedModelsFolder = chooseSharedModelsFolder)
+                        s.sub == Sub.CAMERA -> CameraTranslateScreen(
+                            s = s,
+                            onBack = { s.sub = null },
+                            onTranslate = { text, source ->
+                                s.input = text
+                                s.from = source
+                                s.error = ""
+                                requestTranslation(s, scope)
+                            }
+                        )
                         else -> when (s.tab) {
                             MainTab.TRANSLATE -> TranslateScreen(s, scope, tts, onSpeak, chooseSharedModelsFolder)
                             MainTab.CATEGORY -> CategoryScreen(s)
@@ -1481,6 +1491,7 @@ fun MenuScreen(s: AppState) {
         DeeplKeyField()
         GoogleKeyField()
         OpenRouterKeyField()
+        MintButton("Camera Translate · Lens", Modifier.fillMaxWidth()) { s.sub = Sub.CAMERA }
         MintButton("Pronunciation help", Modifier.fillMaxWidth()) { s.sub = Sub.PRON }
         MintButton("Offline translation models", Modifier.fillMaxWidth()) { s.sub = Sub.MODELS }
         Text(
