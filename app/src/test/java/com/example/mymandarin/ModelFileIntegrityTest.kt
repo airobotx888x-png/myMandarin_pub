@@ -26,7 +26,7 @@ class ModelFileIntegrityTest {
     @Test
     fun rejectsSameLengthFileWithDifferentContents() {
         val expected = "trusted model".toByteArray()
-        val changed = "tampered model".toByteArray()
+        val changed = "changed model".toByteArray()
         assertTrue(expected.size == changed.size)
         val file = File(temporaryFolder.root, "model.bin").apply { writeBytes(changed) }
 
