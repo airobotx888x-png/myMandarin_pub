@@ -251,8 +251,17 @@ fun OfflineModelsScreen(
         ) { Text("Delete shared NLLB + Qwen masters…") }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { refresh() }, enabled = !busy) { Text("Refresh status") }
-            Button(onClick = onBack) { Text("Done") }
+            Button(
+                colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
+                onClick = { refresh() },
+                enabled = !busy,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+            ) { Text("Refresh status") }
+            Button(
+                colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack),
+                onClick = onBack,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+            ) { Text("Done") }
         }
     }
     if (confirmDeleteLocal) {
