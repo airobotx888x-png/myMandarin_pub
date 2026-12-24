@@ -276,9 +276,17 @@ fun MyMandarinApp() {
                 )
                 s.nllb.setSharedModelsTreeUri(uri)
                 scope.launch {
-                    val published = runCatching { s.nllb.publishLocalModelToShared() }.getOrDefault(false)
+                    val nllbPublished = runCatching { s.nllb.publishLocalModelToShared() }.getOrDefault(false)
+                    val qwen = QwenVoiceEngine(context)
+                    val qwenPublished = runCatching { qwen.publishLocalModelsToShared() }.getOrDefault(false)
+                    qwen.close()
                     s.nllbReady = s.nllb.isModelReady()
-                    s.nllbMessage = if (published) "Existing NLLB model copied to shared Downloads storage." else "Shared model folder selected."
+                    s.nllbMessage = when {
+                        nllbPublished && qwenPublished -> "Existing NLLB and Qwen models copied to shared Downloads storage."
+                        nllbPublished -> "Existing NLLB model copied to shared Downloads storage."
+                        qwenPublished -> "Existing Qwen voice model copied to shared Downloads storage."
+                        else -> "Shared model folder selected."
+                    }
                 }
             }.onFailure { toast(context, it.message ?: "Could not access the selected folder.") }
         }
