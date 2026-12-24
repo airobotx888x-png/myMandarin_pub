@@ -44,6 +44,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Keep only the 3 newest APKs (and their checksums) in the repository.
+          ls -1 myAPK/*.apk 2>/dev/null | sort -V | head -n -3 | while read -r f; do
+            git rm -q -f "$f" 2>/dev/null || rm -f "$f"
+            git rm -q -f "$f.sha256" 2>/dev/null || rm -f "$f.sha256"
+          done
           git add -f myAPK
           git commit -m "Add myMANDARIN v$VERSION_NAME APK [skip ci]"
           git push

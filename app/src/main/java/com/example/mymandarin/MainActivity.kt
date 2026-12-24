@@ -156,6 +156,7 @@ class AppState(val context: Context) {
     var from by mutableStateOf(Lang.DE)
     var input by mutableStateOf("")
     var result by mutableStateOf<HistoryEntry?>(null)
+    var splitMode by mutableStateOf(false)
     var error by mutableStateOf("")
     var busy by mutableStateOf(false)
     var speechRate by mutableStateOf(1.0f)
@@ -502,6 +503,10 @@ fun TranslateScreen(
             }
         }
     }
+    if (s.splitMode) {
+        SplitTranslateView(s, scope)
+        return
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -513,6 +518,7 @@ fun TranslateScreen(
         ) {
             GreenTag("Home · Translate")
             Spacer(Modifier.weight(1f))
+            MintButton("Split") { s.splitMode = true }
             MintButton("Aa") { s.sub = Sub.PRON }
             LipsButton { s.sub = Sub.PRON }
         }

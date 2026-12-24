@@ -1,24 +1,39 @@
 # myMANDARIN
 
-Android-first, offline-first language translation and learning app.
+Android-first translation app for German, English and Mandarin. It translates between the three languages, shows Pinyin, and reads text aloud.
 
-## Product commitment
+## Product rules
 
-The target product supports German, English, and Mandarin only. The core experience must work without an account, API key, internet connection, or payment after required offline language packs are installed.
+- **Languages:** German, English and Mandarin only.
+- **Core experience:** works without an account, without an API key and without payment, once the offline language packs are installed.
+- **€0 rule:** no paid APIs, paid hosting, subscriptions, trials that convert to paid plans, billing accounts, payment methods, or chargeable fallbacks.
+- **Optional online services:** allowed only if they are verified as free and cannot incur charges.
 
-**Strict €0 rule:** no paid APIs, paid hosting, subscriptions, trials that convert to paid plans, billing accounts, payment methods, automatic upgrades, or chargeable fallbacks. Optional online services are allowed only when they are verified as genuinely free and cannot incur charges.
+> **Open conflict:** the Google Cloud Translation option needs a billing account. It can incur charges above its free limit, so it breaks the €0 rule as written. See [DECISIONS.md](backlog/DECISIONS.md) (D-3).
+
+## Status
+
+- Translation order: the offline model is used first when it is ready. Otherwise the app tries Google Cloud (optional key), DeepL (optional key), OpenRouter (optional key) and MyMemory (no key), and falls back to the offline model if all of them fail.
+- Keys are stored on the device only. They are never committed.
+- Built APKs are produced by CI. The repository keeps only the 3 newest in `myAPK/`.
+- Nothing above has been verified on a device yet.
+
+Details: [backlog/TODO.md](backlog/TODO.md) (open work) and [backlog/DONE.md](backlog/DONE.md) (finished work).
 
 ## Documentation
 
-- [Complete product and technical specification](FEATURE_SPEC.md)
-- [Master feature list and release checklist](MY_FEATURE_LISTS.md)
-
-## Current implementation notes
-
-The repository has existing translation-provider code (including DeepL, MyMemory, and OpenRouter), Android TextToSpeech integration, Pinyin support, translation history, favorites, and vocabulary/category screens. These existing code paths are not proof of fully offline translation or guaranteed zero-cost operation.
-
-**Important:** offline translation, fully verified free translation fallbacks, the complete multilingual offline voice system, and the full learning roadmap must be implemented and tested before they can be advertised as complete. DeepL and key-based provider integrations must not be required for the €0 core experience.
+- [Backlog index](backlog/README.md)
+- [Open work](backlog/TODO.md)
+- [Finished work](backlog/DONE.md)
+- [Decisions](backlog/DECISIONS.md)
+- [Release checklist](backlog/RELEASE_CHECKLIST.md)
+- [Product and technical specification](FEATURE_SPEC.md)
+- [Feature list](MY_FEATURE_LISTS.md)
+- [Changelog](CHANGELOG.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Build
 
-The Android project uses Gradle and GitHub Actions. Check the latest workflow run and install/test the resulting APK on a real device. A successful compile alone does not verify translation quality, offline operation, voice availability, or the zero-cost guarantee.
+The app uses Gradle, and CI runs on GitHub Actions. Each push builds a debug APK, named by its run number (`v0.<run number>`).
+
+A successful build does not prove translation quality, offline operation, voice availability or the €0 guarantee. Install the APK on a real device and test those.

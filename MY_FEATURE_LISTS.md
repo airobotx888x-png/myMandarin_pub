@@ -1,3 +1,5 @@
+> **Older plan (24 Dec 2026).** The current plan is in [backlog/](backlog/README.md). This file is kept for reference and may not match the code.
+
 # myMANDARIN – Master Feature List
 
 This is the master backlog for all agreed features. Status is intentionally **PLANNED / NOT VERIFIED** until implementation and tests prove otherwise. Update status with evidence (commit, test, APK build, device test).

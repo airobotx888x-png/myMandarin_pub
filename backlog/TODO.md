@@ -1,0 +1,31 @@
+# TODO
+
+Last reviewed: 24 Dec 2026. Priority order: top first.
+
+## Blocked
+
+- [ ] **Build the APK on CI.** Blocked by GitHub billing on the account: "recent account payments have failed or your spending limit needs to be increased." Fix under Billing & plans, then re-run the latest `Build APK` run on `branchWork`.
+- [ ] **Decide the Google Cloud option (D-3).** It conflicts with the €0 rule. Either remove it from the chain, or get an explicit decision to keep it with its cap.
+
+## Next (coding)
+
+- [ ] **Qwen decision (D-5).** Branch2 (`feature/qwen-first-voice`) is not ported. Its remote delete failed, and the branch still exists at `4c7409f`. Delete it on GitHub, or keep it.
+- [ ] **Check the new translation chain on a device.** The order is: offline model first when ready; otherwise Google, DeepL, OpenRouter, MyMemory, then offline. Test each step, including the fallback when a key is wrong or the network is off.
+- [ ] **Check the Menu on a device.** The DeepL, OpenRouter and Google key fields, the Accept/Deny confirmation, and the saved-key display.
+- [ ] **Branch1 emulator job.** Branch1 adds an emulator test job that never ran successfully. `branchWork` uses main's workflow instead. Decide whether to bring the job back once billing works.
+
+## Offline translation
+
+- [ ] Verify the NLLB-200 600M engine on a phone: load time, speed on short and long text, memory use.
+- [ ] Decide the offline model set (D-4). Candidates: M2M100 418M (MIT), OPUS-MT pairs (CC-BY-4.0), NLLB (non-commercial licence).
+
+## Product
+
+- [x] Translate split-screen view, opened with the Split button (code done 24 Dec; device check open).
+- [ ] Input colours: check the mint fields and black text on a device.
+
+## Repository
+
+- [ ] Public copy (`myMandarin_pub`): it holds a single snapshot. Decide when to update it, and whether to keep it in sync.
+- [ ] Private repository: the APK history (60 files) stays in the git history. Decide whether to rewrite history.
+- [x] Keep `FEATURE_SPEC.md` and `MY_FEATURE_LISTS.md` in line with this backlog, or mark them as the older plan. (Marked as older plan, 24 Dec.)

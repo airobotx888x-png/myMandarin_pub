@@ -1,3 +1,5 @@
+> **Older plan (24 Dec 2026).** The current plan is in [backlog/](backlog/README.md). This file is kept for reference and may not match the code.
+
 # myMANDARIN – Product and Technical Specification
 
 **Status:** Approved product scope / implementation backlog  
