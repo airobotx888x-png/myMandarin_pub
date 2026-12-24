@@ -99,20 +99,32 @@ private fun SplitResult(
 @Composable
 fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
     var mandarinMenu by remember { mutableStateOf(false) }
+    var lastYourRequest by remember { mutableStateOf("") }
+    var lastCounterpartyRequest by remember { mutableStateOf("") }
 
-    // Debounced live translation on both sides; the manual button remains as a fallback.
-    LaunchedEffect(s.input, s.from, s.splitMode) {
+    // Debounced live translation on both sides; retry automatically after an in-flight request ends.
+    LaunchedEffect(s.input, s.from, s.splitMode, s.busy) {
         val text = s.input.trim()
-        if (s.splitMode && text.isNotEmpty()) {
+        val requestKey = "${s.from.name}:$text"
+        if (s.splitMode && text.isNotEmpty() && requestKey != lastYourRequest) {
             delay(600)
-            if (!s.busy && s.input.trim() == text) translateNow(s, scope)
+            if (!s.busy && s.input.trim() == text && s.from.name + ":" + text == requestKey) {
+                lastYourRequest = requestKey
+                translateNow(s, scope)
+            }
         }
     }
-    LaunchedEffect(s.counterpartyInput, s.counterpartyFrom, s.splitMode) {
+    LaunchedEffect(s.counterpartyInput, s.counterpartyFrom, s.splitMode, s.counterpartyBusy) {
         val text = s.counterpartyInput.trim()
-        if (s.splitMode && text.isNotEmpty()) {
+        val requestKey = "${s.counterpartyFrom.name}:$text"
+        if (s.splitMode && text.isNotEmpty() && requestKey != lastCounterpartyRequest) {
             delay(600)
-            if (!s.counterpartyBusy && s.counterpartyInput.trim() == text) translateCounterpartyNow(s, scope)
+            if (!s.counterpartyBusy && s.counterpartyInput.trim() == text &&
+                s.counterpartyFrom.name + ":" + text == requestKey
+            ) {
+                lastCounterpartyRequest = requestKey
+                translateCounterpartyNow(s, scope)
+            }
         }
     }
 
@@ -170,6 +182,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 Text("Live translation · updates after 600 ms pause", color = DarkGreen, fontSize = 11.sp)
                 MintButton("Clear") {
                     s.counterpartyInput = ""
+                    lastCounterpartyRequest = ""
                     s.counterpartyResult = null
                     s.counterpartyError = ""
                 }
@@ -213,6 +226,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 Text("Live translation · updates after 600 ms pause", color = YellowText, fontSize = 11.sp)
                 MintButton("Clear") {
                     s.input = ""
+                    lastYourRequest = ""
                     s.result = null
                     s.error = ""
                 }
