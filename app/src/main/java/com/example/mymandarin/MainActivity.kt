@@ -796,10 +796,13 @@ private val CATEGORY_DISPLAY = mapOf(
     "Vegetarian" to "Restaurant / Vegetarian",
     "Night market" to "Restaurant / Night market",
     "Vegetables standard" to "Vegetables / Standard vegetables",
-    "Asian vegetables" to "Vegetables / Asian vegetables"
+    "Asian vegetables" to "Vegetables / Asian vegetables",
+    "Hotel" to "Hotel / Phrases",
+    "Animals" to "Animals / General"
 )
 
-fun displayCategory(name: String): String = CATEGORY_DISPLAY[name] ?: name
+fun displayCategory(name: String): String =
+    CATEGORY_DISPLAY[name] ?: CATEGORY_GROUPS.firstOrNull { name in it.second }?.let { "${it.first} / $name" } ?: name
 
 /** Suchbegriff (englisch) für das Foto jeder Kategorie. */
 private val CATEGORY_SEARCH = mapOf(
