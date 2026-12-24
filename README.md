@@ -20,6 +20,20 @@ Android-first translation app for German, English and Mandarin. It translates be
 
 Details: [backlog/TODO.md](backlog/TODO.md) (open work) and [backlog/DONE.md](backlog/DONE.md) (finished work).
 
+## Offline model installation
+
+1. Open **Menu → Offline translation models**.
+2. Choose the shared folder under **Downloads/myMandarin/models**. Android asks for folder access; grant read/write access.
+3. Download the NLLB translation model and, if voice output is needed, the Qwen voice pack. Downloads are verified with SHA-256 before being marked complete.
+4. Install a newer myMANDARIN APK alongside the older one. On first use in that APK, select the same shared folder again if Android requests permission. The app copies the verified model into that APK's private working cache for inference.
+5. The model list shows the model revision, creation time and app version that originally downloaded it.
+
+**Storage note:** the shared archive is the reusable master copy. Each installed APK version still needs its own private working copy. Removing an APK's local cache does not delete the shared master. Shared master deletion is a separate, explicit action and affects every APK version using that folder.
+
+**ML Kit note:** Android ML Kit language packs are managed by Google Play services and cannot be relocated by this app into the shared Downloads folder. They are separate from the NLLB and Qwen packs.
+
+**Recovery:** if a shared file fails its size or SHA-256 check, it is treated as incomplete and must be downloaded again. Keep enough free space for both the shared archive and the app-private working copy.
+
 ## Documentation
 
 - [Backlog index](backlog/README.md)
