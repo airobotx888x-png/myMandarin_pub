@@ -89,7 +89,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 label = { Text("Your text", fontWeight = FontWeight.Bold) },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
-                maxLines = 6
+                maxLines = 10
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 MintButton("Translate") { translateNow(s, scope) }
