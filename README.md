@@ -25,10 +25,10 @@ Details: [backlog/TODO.md](backlog/TODO.md) (open work) and [backlog/DONE.md](ba
 1. Open **Menu → Offline translation models**.
 2. Choose the shared folder under **Downloads/myMandarin/models**. Android asks for folder access; grant read/write access.
 3. Download the NLLB translation model and, if voice output is needed, the Qwen voice pack. Interrupted NLLB and Qwen downloads keep bounded partial files so retry can resume. Shared copies are verified when published and restored; Qwen's private GGUF files are SHA-256 checked before the first voice inference in each app process. Damaged files are invalidated and restored from a valid shared copy or downloaded again.
-4. Install a newer myMANDARIN APK alongside the older one. On first use in that APK, select the same shared folder again if Android requests permission. The app copies the verified model into that APK's private working cache for inference.
+4. Every public CI build uses its workflow run number as its version and Android application ID, so different build APKs can be installed side by side instead of replacing one another. Each installation has its own app settings and private working cache. On first use in each APK, select the same shared folder again if Android requests permission. The app copies the verified model into that APK's private working cache for inference.
 5. The model list shows the model revision, creation time and app version that originally downloaded it.
 
-**Storage note:** the shared archive is the reusable master copy. Each installed APK version still needs its own private working copy. Removing an APK's local cache does not delete the shared master. Shared master deletion is a separate, explicit action and affects every APK version using that folder.
+**Storage note:** the shared archive is the reusable master copy. Each installed APK version still needs its own private working copy. The Offline models screen has separate confirmed actions to delete this APK's local NLLB/Qwen copy or to delete the shared master. Deleting a local copy does not affect the shared master or other APK versions; deleting the shared master affects every APK version using that folder. Each side-by-side APK is a separate Android app installation with its own settings.
 
 **ML Kit note:** Android ML Kit language packs are managed by Google Play services and cannot be relocated by this app into the shared Downloads folder. They are separate from the NLLB and Qwen packs.
 
