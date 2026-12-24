@@ -20,7 +20,7 @@ object CorrectionSuggestions {
         if (text.isBlank()) return emptyList()
         val original = text.trim()
         if (source == Lang.ZH || source == Lang.ZH_HANT) {
-            return chineseProofreader?.propose(original)?.filter { it.isNotBlank() && it != original }?.distinct()?.take(3).orEmpty()
+            return chineseProofreader?.propose(original, traditional = source == Lang.ZH_HANT)?.filter { it.isNotBlank() && it != original }?.distinct()?.take(3).orEmpty()
         }
         val normalized = original.replace(Regex("\\s+"), " ").trim()
         val candidates = linkedSetOf<String>()
