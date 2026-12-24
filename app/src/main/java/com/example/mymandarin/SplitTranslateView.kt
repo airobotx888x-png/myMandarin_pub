@@ -11,10 +11,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -22,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 
 /** Pronunciation details are shown with the translated Mandarin text. */
 private val PronGreen = Color(0xFF9BD9B5)
@@ -90,6 +98,24 @@ private fun SplitResult(
  */
 @Composable
 fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
+    var mandarinMenu by remember { mutableStateOf(false) }
+
+    // Debounced live translation on both sides; the manual button remains as a fallback.
+    LaunchedEffect(s.input, s.from, s.splitMode) {
+        val text = s.input.trim()
+        if (s.splitMode && text.isNotEmpty()) {
+            delay(600)
+            if (!s.busy && s.input.trim() == text) translateNow(s, scope)
+        }
+    }
+    LaunchedEffect(s.counterpartyInput, s.counterpartyFrom, s.splitMode) {
+        val text = s.counterpartyInput.trim()
+        if (s.splitMode && text.isNotEmpty()) {
+            delay(600)
+            if (!s.counterpartyBusy && s.counterpartyInput.trim() == text) translateCounterpartyNow(s, scope)
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         // Counterparty side: rotated 180 degrees so the person opposite can use it naturally.
         Column(
@@ -99,17 +125,36 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
         ) {
             Text("COUNTERPARTY", color = DarkGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Lang.CORE_CHOICES.forEach { lang ->
-                    FlagChip(lang, selected = s.counterpartyFrom == lang, modifier = Modifier.weight(1f)) {
-                        s.counterpartyFrom = lang
+                FlagChip(Lang.EN, selected = s.counterpartyFrom == Lang.EN, modifier = Modifier.weight(1f)) {
+                    s.counterpartyFrom = Lang.EN
+                }
+                Box(Modifier.weight(2f)) {
+                    MintButton(
+                        if (s.counterpartyFrom == Lang.ZH_HANT) "繁體中文 · Traditional ▾"
+                        else "简体中文 · Simplified ▾",
+                        Modifier.fillMaxWidth()
+                    ) { mandarinMenu = true }
+                    DropdownMenu(expanded = mandarinMenu, onDismissRequest = { mandarinMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text("简体中文 · Simplified") },
+                            onClick = { s.counterpartyFrom = Lang.ZH; mandarinMenu = false }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("繁體中文 · Traditional") },
+                            onClick = { s.counterpartyFrom = Lang.ZH_HANT; mandarinMenu = false }
+                        )
                     }
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 MintButton("Auto-detect") {
                     val detection = LanguageDetector.detect(s.counterpartyInput)
-                    if (detection.language != null) s.counterpartyFrom = detection.language
-                    s.counterpartyError = detection.explanation
+                    if (detection.language == Lang.EN || detection.language?.isMandarin == true) {
+                        s.counterpartyFrom = detection.language
+                        s.counterpartyError = ""
+                    } else {
+                        s.counterpartyError = "Counterparty input supports English, Simplified Chinese or Traditional Chinese only."
+                    }
                 }
             }
             OutlinedTextField(
@@ -122,9 +167,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 maxLines = 5
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MintButton(if (s.counterpartyBusy) "…" else "Translate") {
-                    translateCounterpartyNow(s, scope)
-                }
+                Text("Live translation · updates after 600 ms pause", color = DarkGreen, fontSize = 11.sp)
                 MintButton("Clear") {
                     s.counterpartyInput = ""
                     s.counterpartyResult = null
@@ -167,9 +210,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 maxLines = 5
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MintButton(if (s.busy) "…" else "Translate") {
-                    translateNow(s, scope)
-                }
+                Text("Live translation · updates after 600 ms pause", color = YellowText, fontSize = 11.sp)
                 MintButton("Clear") {
                     s.input = ""
                     s.result = null
