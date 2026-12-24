@@ -118,8 +118,8 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                         fontWeight = FontWeight.Bold
                     )
                     if (r.py.isNotBlank()) Text(text = r.py, color = PronGreen, fontSize = 15.sp)
-                    if (r.tr.isNotBlank()) Text(text = "Turkish: ${r.tr}", color = PronGreen, fontSize = 15.sp)
-                    if (r.dePron.isNotBlank()) Text(text = "German: ${r.dePron}", color = YellowText, fontSize = 15.sp)
+                    if (r.tr.isNotBlank()) Text(text = "TR: ${r.tr}", color = PronGreen, fontSize = 15.sp)
+                    if (r.dePron.isNotBlank()) Text(text = "GER: ${r.dePron}", color = YellowText, fontSize = 15.sp)
                 }
             }
         }
