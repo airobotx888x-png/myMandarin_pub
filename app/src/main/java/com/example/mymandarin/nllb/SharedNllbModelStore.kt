@@ -30,30 +30,13 @@ class SharedNllbModelStore(private val context: Context) {
         DocumentFile.fromTreeUri(context, uri)
     }.getOrNull()
 
-    /**
-     * A shared pack is reusable only when every file matches its pinned size and SHA-256.
-     * SAF providers can return a file with the expected length but corrupted/truncated content.
-     */
+    /** Fast availability check for UI; SHA-256 is verified during restore on Dispatchers.IO. */
     fun containsCompleteModel(files: List<ModelFileSpec>): Boolean {
         val root = root() ?: return false
-        val metadata = root.findFile(METADATA_FILE)
-        if (metadata?.isFile != true) return false
         return files.all { spec ->
-            val file = root.findFile(spec.name) ?: return@all false
-            file.isFile && file.length() == spec.sizeBytes && runCatching {
-                val digest = MessageDigest.getInstance("SHA-256")
-                context.contentResolver.openInputStream(file.uri)?.buffered()?.use { input ->
-                    val buffer = ByteArray(128 * 1024)
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        digest.update(buffer, 0, count)
-                    }
-                } ?: return@runCatching false
-                digest.digest().joinToString("") { "%02x".format(it) }
-                    .equals(spec.sha256, ignoreCase = true)
-            }.getOrDefault(false)
-        }
+            val file = root.findFile(spec.name)
+            file != null && file.isFile && file.length() == spec.sizeBytes
+        } && root.findFile(METADATA_FILE)?.isFile == true
     }
 
     fun readNllbMetadata(): String? = readMetadata(root()?.findFile(METADATA_FILE))
@@ -135,26 +118,12 @@ class SharedNllbModelStore(private val context: Context) {
         root.findFile(METADATA_FILE)?.delete()
     }
 
-    /** Shared Qwen voice pack uses its own subfolder so it cannot collide with NLLB files. */
+    /** Fast availability check for UI; SHA-256 is verified during restore on Dispatchers.IO. */
     fun hasExternalModel(folderName: String, files: List<ModelFileSpec>, metadataName: String): Boolean {
         val folder = root()?.findFile(folderName) ?: return false
-        return folder.isDirectory && folder.findFile(metadataName)?.isFile == true &&
-            files.all { spec ->
-                val file = folder.findFile(spec.name) ?: return@all false
-                file.isFile && file.length() == spec.sizeBytes && runCatching {
-                    val digest = MessageDigest.getInstance("SHA-256")
-                    context.contentResolver.openInputStream(file.uri)?.buffered()?.use { input ->
-                        val buffer = ByteArray(128 * 1024)
-                        while (true) {
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            digest.update(buffer, 0, count)
-                        }
-                    } ?: return@runCatching false
-                    digest.digest().joinToString("") { "%02x".format(it) }
-                        .equals(spec.sha256, ignoreCase = true)
-                }.getOrDefault(false)
-            }
+        return folder.isDirectory && files.all { spec ->
+            folder.findFile(spec.name)?.let { it.isFile && it.length() == spec.sizeBytes } == true
+        } && folder.findFile(metadataName)?.isFile == true
     }
 
     @Throws(IOException::class)
