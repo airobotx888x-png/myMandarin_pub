@@ -204,15 +204,30 @@ fun CameraTranslateScreen(
             CameraModeButton(mode == CameraTranslateMode.MENU, "Menu", Modifier.weight(1f)) { mode = CameraTranslateMode.MENU }
         }
         if (cameraPermission) {
-            AndroidView(
-                factory = { ctx ->
-                    PreviewView(ctx).also {
-                        it.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-                        previewView = it
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().height(245.dp).clip(RoundedCornerShape(14.dp))
-            )
+            Box(
+                Modifier.fillMaxWidth().height(245.dp).clip(RoundedCornerShape(14.dp))
+            ) {
+                AndroidView(
+                    factory = { ctx ->
+                        PreviewView(ctx).also {
+                            it.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                            previewView = it
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+                val overlayTranslation = s.result?.result.orEmpty()
+                if (overlayTranslation.isNotBlank()) {
+                    Text(
+                        overlayTranslation,
+                        color = Color.White,
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .background(Color.Black.copy(alpha = 0.78f))
+                            .padding(horizontal = 12.dp, vertical = 9.dp)
+                    )
+                }
+            }
         } else {
             Box(
                 Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(14.dp))
