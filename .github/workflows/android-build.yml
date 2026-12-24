@@ -16,7 +16,8 @@ permissions:
 
 concurrency:
   group: android-${{ github.ref }}
-  cancel-in-progress: true
+  # Let a queued build finish; rapid documentation/code commits must not cancel tests.
+  cancel-in-progress: false
 
 jobs:
   build-and-test:
