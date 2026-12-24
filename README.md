@@ -24,7 +24,7 @@ Details: [backlog/TODO.md](backlog/TODO.md) (open work) and [backlog/DONE.md](ba
 
 1. Open **Menu → Offline translation models**.
 2. Choose the shared folder under **Downloads/myMandarin/models**. Android asks for folder access; grant read/write access.
-3. Download the NLLB translation model and, if voice output is needed, the Qwen voice pack. Downloads are verified with SHA-256 before being marked complete.
+3. Download the NLLB translation model and, if voice output is needed, the Qwen voice pack. The app verifies SHA-256 when restoring a shared pack into an APK's private cache; a damaged pack is invalidated and must be downloaded again.
 4. Install a newer myMANDARIN APK alongside the older one. On first use in that APK, select the same shared folder again if Android requests permission. The app copies the verified model into that APK's private working cache for inference.
 5. The model list shows the model revision, creation time and app version that originally downloaded it.
 
