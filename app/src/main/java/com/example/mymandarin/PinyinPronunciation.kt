@@ -14,13 +14,13 @@ object PinyinPronunciation {
     private val initialTr = mapOf(
         "b" to "p", "p" to "p", "m" to "m", "f" to "f", "d" to "t", "t" to "t", "n" to "n", "l" to "l",
         "g" to "k", "k" to "k", "h" to "h", "j" to "c", "q" to "ç", "x" to "ş", "zh" to "ç", "ch" to "ç",
-        "sh" to "ş", "r" to "j", "z" to "dz", "c" to "ts", "s" to "s"
+        "sh" to "ş", "r" to "j", "z" to "ds", "c" to "ts", "s" to "s"
     )
 
     private val initialDe = mapOf(
-        "b" to "p", "p" to "ph", "m" to "m", "f" to "f", "d" to "t", "t" to "th", "n" to "n", "l" to "l",
-        "g" to "k", "k" to "kh", "h" to "ch", "j" to "dsch", "q" to "tsch", "x" to "sch", "zh" to "dsch",
-        "ch" to "tsch", "sh" to "sch", "r" to "r", "z" to "dz", "c" to "z", "s" to "s"
+        "b" to "p", "p" to "p", "m" to "m", "f" to "f", "d" to "t", "t" to "t", "n" to "n", "l" to "l",
+        "g" to "k", "k" to "k", "h" to "ch", "j" to "dsch", "q" to "tsch", "x" to "ch", "zh" to "dsch",
+        "ch" to "tsch", "sh" to "sch", "r" to "r", "z" to "ds", "c" to "z", "s" to "s"
     )
 
     private val finalTr = mapOf(
