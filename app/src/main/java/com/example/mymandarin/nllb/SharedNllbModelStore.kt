@@ -146,7 +146,10 @@ class SharedNllbModelStore(private val context: Context) {
             } ?: throw IOException("Cannot read shared file: ${spec.name}")
             if (target.length() != spec.sizeBytes || sha256(target) != spec.sha256) {
                 target.delete()
-                throw IOException("SHA-256 verification failed for ${spec.name}.")
+                // Invalidate the shared completion marker so the UI permits a clean re-download.
+                source.delete()
+                sourceFolder.findFile(metadataName)?.delete()
+                throw IOException("SHA-256 verification failed for ${spec.name}; the damaged shared copy was invalidated. Download it again.")
             }
         }
     }
