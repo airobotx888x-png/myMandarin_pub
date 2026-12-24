@@ -5,6 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -42,7 +48,7 @@ fun OfflineModelsScreen(
     onBack: () -> Unit,
     onChooseSharedModelsFolder: () -> Unit
 ) {
-    CompositionLocalProvider(LocalContentColor provides YellowText) {
+    CompositionLocalProvider(LocalContentColor provides Color.White) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val qwen = remember(context) { QwenVoiceEngine(context) }
@@ -114,13 +120,13 @@ fun OfflineModelsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         BackBar(onBack = onBack)
-        Text("Offline models & installations", style = MaterialTheme.typography.headlineSmall)
-        Text("Downloaded model packs are kept in Downloads/myMandarin/models as shared master copies when the shared folder is selected. Each APK keeps its own working cache so installed versions do not overwrite each other.")
-        Button(colors = ButtonDefaults.buttonColors(contentColor = YellowText), onClick = onChooseSharedModelsFolder, modifier = Modifier.fillMaxWidth()) {
+        Text("Offline models & installations", style = MaterialTheme.typography.headlineSmall, color = YellowText, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        Text("Downloaded model packs are kept in Downloads/myMandarin/models as shared master copies when the shared folder is selected. Each APK keeps its own working cache so installed versions do not overwrite each other.", color = Color.White, fontSize = 14.sp)
+        Button(colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)), onClick = onChooseSharedModelsFolder, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(if (s.nllb.isSharedModelsFolderConfigured()) "Change shared Downloads folder" else "Choose shared Downloads folder")
         }
 
-        Text("Installed model packs", style = MaterialTheme.typography.titleMedium)
+        GreenTag("Installed model packs")
         Row {
             TextButton(colors = ButtonDefaults.textButtonColors(contentColor = YellowText), onClick = { dropdownOpen = true }) { Text("Selected: $selectedPack  ▾") }
             DropdownMenu(expanded = dropdownOpen, onDismissRequest = { dropdownOpen = false }) {
@@ -140,15 +146,16 @@ fun OfflineModelsScreen(
                 else -> status[Lang.ZH] ?: "Checking…"
             }
         )
-        Text(metadataSummary(selectedMetadata), style = MaterialTheme.typography.bodySmall)
+        Text(metadataSummary(selectedMetadata), style = MaterialTheme.typography.bodySmall, color = Color.White)
 
-        Text("NLLB offline translation", style = MaterialTheme.typography.titleMedium)
-        Text(if (s.nllbReady) "Available · German / English / Mandarin" else "Not installed · requires about 658 MB for the model")
+        GreenTag("NLLB offline translation")
+        Text(if (s.nllbReady) "Available · German / English / Mandarin" else "Not installed · requires about 658 MB for the model", color = Color.White, fontSize = 14.sp)
         if (!s.nllb.isSharedModelsFolderConfigured()) {
             Text("Choose the shared Downloads folder above before downloading NLLB.")
         }
         Button(
-            colors = ButtonDefaults.buttonColors(contentColor = YellowText),
+            colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             enabled = !busy && !s.nllbReady && s.nllb.isSharedModelsFolderConfigured(),
             onClick = {
                 scope.launch {
@@ -167,14 +174,16 @@ fun OfflineModelsScreen(
         if (busy && progress > 0f) Text("NLLB download: ${(progress * 100).toInt()}%")
         if (nllbMessage.isNotBlank()) Text(nllbMessage)
 
-        Text("Qwen offline voice", style = MaterialTheme.typography.titleMedium)
-        Text(if (qwenReady) "Available · German / English / Mandarin voice" else "Not installed · approximately 860 MB of model files")
+        GreenTag("Qwen offline voice")
+        Text(if (qwenReady) "Available · German / English / Mandarin voice" else "Not installed · approximately 860 MB of model files", color = Color.White, fontSize = 14.sp)
         if (!s.nllb.isSharedModelsFolderConfigured()) {
             Text("Choose the shared Downloads folder above before downloading Qwen. Interrupted downloads can be resumed when you retry.")
         } else {
             Text("If a Qwen download is interrupted, retrying continues from the saved partial file.")
         }
         Button(
+            colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             enabled = !busy && !qwenReady && s.nllb.isSharedModelsFolderConfigured(),
             onClick = {
                 scope.launch {
@@ -193,14 +202,16 @@ fun OfflineModelsScreen(
         ) { Text(if (qwenReady) "Qwen voice ready" else "Download / restore Qwen voice") }
         if (voiceMessage.isNotBlank()) Text(voiceMessage)
 
-        Text("ML Kit translation models", style = MaterialTheme.typography.titleMedium)
-        Text("Google ML Kit manages these language files internally. They cannot be moved into the shared Downloads folder by this app. They remain managed by Android/ML Kit for each installation.")
+        GreenTag("ML Kit translation models")
+        Text("Google ML Kit manages these language files internally. They cannot be moved into the shared Downloads folder by this app. They remain managed by Android/ML Kit for each installation.", color = Color.White, fontSize = 14.sp)
         listOf(Lang.EN, Lang.DE, Lang.ZH, Lang.ZH_HANT).forEach { lang ->
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(lang.label, style = MaterialTheme.typography.titleMedium)
                 Text(status[lang] ?: "Checking…")
                 if (lang == Lang.DE || lang == Lang.ZH) {
                     Button(
+                        colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         enabled = !busy && status[lang] != "Downloaded · ready offline",
                         onClick = {
                             scope.launch {
@@ -218,33 +229,45 @@ fun OfflineModelsScreen(
                 }
             }
         }
-        Text("This APK's local working copy", style = MaterialTheme.typography.titleMedium)
+        GreenTag("This APK's local working copy")
         Text("Remove only the private working copy for the selected NLLB or Qwen pack. The shared master in Downloads is kept, so this APK can restore it later.")
         if (selectedPack == "NLLB translation" || selectedPack == "Qwen voice") {
             Button(
+                colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 enabled = !busy && (if (selectedPack == "NLLB translation") s.nllb.modelSizeBytes() > 0L else qwen.hasLocalWorkingCopy()),
-                onClick = { confirmDeleteLocal = true },
-                modifier = Modifier.fillMaxWidth()
+                onClick = { confirmDeleteLocal = true }
             ) { Text("Delete this APK's local copy…") }
             if (localMessage.isNotBlank()) Text(localMessage)
         }
 
-        Text("Shared model cleanup", style = MaterialTheme.typography.titleMedium)
+        GreenTag("Shared model cleanup")
         Text("Deleting shared masters affects every installed APK version that reuses them. Local APK working copies are not deleted by this action.")
         Button(
+            colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             enabled = !busy && s.nllb.isSharedModelsFolderConfigured(),
             onClick = { confirmDeleteShared = true }
         ) { Text("Delete shared NLLB + Qwen masters…") }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { refresh() }, enabled = !busy) { Text("Refresh status") }
-            Button(onClick = onBack) { Text("Done") }
+            Button(
+                colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
+                onClick = { refresh() },
+                enabled = !busy,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+            ) { Text("Refresh status") }
+            Button(
+                colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack),
+                onClick = onBack,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+            ) { Text("Done") }
         }
     }
     if (confirmDeleteLocal) {
         AlertDialog(
             titleContentColor = YellowText,
-            textContentColor = YellowText,
+            textContentColor = Color.White,
             onDismissRequest = { confirmDeleteLocal = false },
             title = { Text("Delete local $selectedPack copy?") },
             text = { Text("Only this installed APK's private working files will be removed. The shared master in Downloads/myMandarin/models and every other installed APK's files remain untouched. You can restore this copy later.") },

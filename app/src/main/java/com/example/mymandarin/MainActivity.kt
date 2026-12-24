@@ -155,6 +155,11 @@ class AppState(val context: Context) {
 
     var from by mutableStateOf(Lang.DE)
     var input by mutableStateOf("")
+    var counterpartyInput by mutableStateOf("")
+    var counterpartyFrom by mutableStateOf(Lang.ZH)
+    var counterpartyResult by mutableStateOf<HistoryEntry?>(null)
+    var counterpartyError by mutableStateOf("")
+    var counterpartyBusy by mutableStateOf(false)
     var result by mutableStateOf<HistoryEntry?>(null)
     var splitMode by mutableStateOf(false)
     var error by mutableStateOf("")
@@ -566,6 +571,80 @@ fun translateNow(s: AppState, scope: CoroutineScope) {
             s.error = e.message ?: "Unknown translation error."
         } finally {
             s.busy = false
+        }
+    }
+}
+
+
+/** Independent translation pipeline for the person sitting opposite in Split View. */
+fun translateCounterpartyNow(s: AppState, scope: CoroutineScope) {
+    val text = s.counterpartyInput.trim()
+    if (text.isEmpty() || s.counterpartyBusy) return
+    val context = s.context
+    val src = s.counterpartyFrom
+    val mismatch = sourceMismatch(context, text, src)
+    if (mismatch != null) {
+        s.counterpartyResult = null
+        s.counterpartyError = mismatch
+        return
+    }
+    val nllbAvailable = s.nllbReady && s.nllbLicenseAccepted
+    val row = WordList.find(context, text, src)
+    s.counterpartyBusy = true
+    s.counterpartyError = ""
+    scope.launch {
+        try {
+            val out = withContext(Dispatchers.IO) {
+                val translations = mutableMapOf<Lang, String>()
+                for (target in TranslationPlan.targetsFor(src)) {
+                    val curated = row?.textIn(target)?.takeIf { it.isNotBlank() }
+                    if (curated != null) {
+                        translations[target] = curated
+                        continue
+                    }
+                    val translated = if (nllbAvailable) {
+                        s.nllb.translate(text, src, target)
+                    } else {
+                        onlineTranslate(context, text, src, target, s.googleKey, s.deeplKey, s.openRouterKey)
+                            ?: OfflineTranslationEngine.translate(text, src, target)
+                    }
+                    if (translated.trim().equals(text, ignoreCase = true)) return@withContext null
+                    translations[target] = translated
+                }
+                translations
+            }
+            if (out == null) {
+                s.counterpartyResult = null
+                s.counterpartyError = "No translation found for \"$text\". Check the selected source language."
+                return@launch
+            }
+            val en = if (src == Lang.EN) text else out[Lang.EN].orEmpty()
+            val de = if (src == Lang.DE) text else out[Lang.DE].orEmpty()
+            val zh = if (src.isMandarin) ChineseScriptConverter.toSimplified(text) else out[Lang.ZH].orEmpty()
+            val py = row?.py?.takeIf { it.isNotBlank() } ?: if (zh.isNotBlank()) toPinyin(zh) else ""
+            val entry = HistoryEntry(
+                source = text,
+                result = listOf(en, de, zh).filter { it.isNotBlank() }.joinToString(" / "),
+                from = src,
+                to = Lang.EN,
+                time = System.currentTimeMillis(),
+                en = en,
+                de = de,
+                zh = zh,
+                py = py,
+                tr = row?.tr?.takeIf { it.isNotBlank() } ?: PinyinPronunciation.turkish(py),
+                dePron = row?.dePron?.takeIf { it.isNotBlank() } ?: PinyinPronunciation.german(py),
+            )
+            s.counterpartyResult = entry
+            s.history = Storage.addHistory(context, entry)
+        } catch (e: IOException) {
+            s.counterpartyResult = null
+            s.counterpartyError = e.message ?: "The offline translation engine is unavailable."
+        } catch (e: Exception) {
+            s.counterpartyResult = null
+            s.counterpartyError = e.message ?: "Unknown translation error."
+        } finally {
+            s.counterpartyBusy = false
         }
     }
 }
@@ -1350,7 +1429,7 @@ fun MenuScreen(s: AppState) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)).background(CardRed).padding(12.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text("myMANDARIN v${BuildConfig.VERSION_NAME}", color = YellowText, fontWeight = FontWeight.Bold, fontSize = 20.sp)
@@ -1385,7 +1464,7 @@ fun MenuScreen(s: AppState) {
         Text("Translation provider", color = YellowText, fontWeight = FontWeight.Bold)
         Text(
             "MyMemory · key-free free tier. Daily limits apply. No API key, paid provider, billing or paid fallback is configured.",
-            color = YellowText
+            color = Color.White
         )
         DeeplKeyField()
         GoogleKeyField()
@@ -1394,7 +1473,7 @@ fun MenuScreen(s: AppState) {
         MintButton("Offline translation models", Modifier.fillMaxWidth()) { s.sub = Sub.MODELS }
         Text(
             "Translations run on this device after the selected language models have been downloaded. Model downloads are user-triggered and Wi-Fi-only. No API key, account, paid provider, or paid fallback is used.",
-            color = YellowText
+            color = Color.White
         )
     }
 }
