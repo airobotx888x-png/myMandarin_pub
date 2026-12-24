@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.mymandarin.v${appVersionName.replace(".", "")}"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersionName
