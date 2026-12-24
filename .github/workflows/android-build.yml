@@ -39,10 +39,10 @@ jobs:
           gradle-version: '8.9'
 
       - name: Run unit tests
-        run: gradle --no-daemon :app:testDebugUnitTest
+        run: gradle --no-daemon -PappVersionName=0.${{ github.run_number }} -PappVersionCode=${{ github.run_number }} :app:testDebugUnitTest
 
       - name: Assemble debug APK
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon -PappVersionName=0.${{ github.run_number }} -PappVersionCode=${{ github.run_number }} :app:assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
