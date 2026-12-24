@@ -103,6 +103,9 @@ class QwenVoiceEngine(context: Context) {
         true
     }
 
+    /** Removes only the shared Qwen master; local APK copies are left untouched. */
+    fun deleteSharedModels() = sharedStore.deleteExternalModel(sharedFolderName)
+
     /** Downloads the Apache-2.0 multilingual Qwen model from a pinned HF revision, verifying both SHA-256 hashes. */
     suspend fun installGeneralModels(progress: suspend (Long, Long) -> Unit): String? = withContext(Dispatchers.IO) {
         val total = TALKER_BYTES + CODEC_BYTES
