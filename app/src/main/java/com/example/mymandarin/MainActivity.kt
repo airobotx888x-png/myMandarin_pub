@@ -411,11 +411,28 @@ private fun onlineTranslate(
 }
 
 /** Übersetzt den Text in die zwei anderen Sprachen und speichert ihn im Verlauf. */
+/** Returns a message when the typed text clearly belongs to the other language (EN/DE only); null otherwise. */
+fun sourceMismatch(context: Context, text: String, src: Lang): String? {
+    if (src != Lang.DE && src != Lang.EN) return null
+    val other = if (src == Lang.DE) Lang.EN else Lang.DE
+    val curatedOther = WordList.find(context, text, other)
+    val isOther = (curatedOther != null && (if (src == Lang.DE) curatedOther.de else curatedOther.en).lowercase() != text.trim().lowercase()) ||
+        LanguageDetector.detect(text).let { it.language == other && it.confidence >= 0.7f }
+    return if (isOther) "\"${text.trim()}\" looks like ${langName(other)}, not ${langName(src)}. Choose ${langName(other)} as source or use Auto-detect. No translation shown." else null
+}
+
 fun translateNow(s: AppState, scope: CoroutineScope) {
     val text = s.input.trim()
     if (text.isEmpty()) return
     val context = s.context
     val src = s.from
+    val mismatch = sourceMismatch(context, text, src)
+    if (mismatch != null) {
+        s.result = null
+        s.showFavPicker = false
+        s.error = mismatch
+        return
+    }
     val nllbAvailable = s.nllbReady && s.nllbLicenseAccepted
         val row = WordList.find(context, text, src)
     s.showFavPicker = false
@@ -428,17 +445,28 @@ fun translateNow(s: AppState, scope: CoroutineScope) {
                 val translations = mutableMapOf<Lang, String>()
                 for (target in targets) {
                     val curated = row?.textIn(target)?.takeIf { it.isNotBlank() }
+                    if (curated != null) {
+                        translations[target] = curated
+                        continue
+                    }
                     // Offline model ready and licence accepted: use it first. Otherwise online chain, then offline.
-                    val translated = curated
-                        ?: if (nllbAvailable) {
+                    val translated = if (nllbAvailable) {
                             s.nllb.translate(text, src, target)
                         } else {
                             onlineTranslate(s.context, text, src, target, s.googleKey, s.deeplKey, s.openRouterKey)
                                 ?: OfflineTranslationEngine.translate(text, src, target)
                         }
+                    // A service that just hands the input back means it found no translation: show nothing.
+                    if (translated.trim().equals(text, ignoreCase = true)) return@withContext null
                     translations[target] = translated
                 }
                 translations
+            }
+            if (out == null) {
+                s.result = null
+                s.showFavPicker = false
+                s.error = "No translation found for \"$text\". Check that the source language is right."
+                return@launch
             }
             val en = if (src == Lang.EN) text else out[Lang.EN].orEmpty()
             val de = if (src == Lang.DE) text else out[Lang.DE].orEmpty()
