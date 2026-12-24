@@ -102,6 +102,89 @@ class SharedNllbModelStore(private val context: Context) {
         root.findFile(METADATA_FILE)?.delete()
     }
 
+    /** Shared Qwen voice pack uses its own subfolder so it cannot collide with NLLB files. */
+    fun hasExternalModel(folderName: String, files: List<ModelFileSpec>, metadataName: String): Boolean {
+        val folder = root()?.findFile(folderName) ?: return false
+        return folder.isDirectory && files.all { spec ->
+            folder.findFile(spec.name)?.let { it.isFile && it.length() == spec.sizeBytes } == true
+        } && folder.findFile(metadataName)?.isFile == true
+    }
+
+    @Throws(IOException::class)
+    fun restoreExternalInto(
+        folderName: String,
+        destination: File,
+        files: List<ModelFileSpec>,
+        metadataName: String
+    ) {
+        val sourceFolder = root()?.findFile(folderName)
+            ?: throw IOException("The shared $folderName model pack was not found.")
+        if (!hasExternalModel(folderName, files, metadataName)) {
+            throw IOException("The shared $folderName model pack is incomplete.")
+        }
+        if (!destination.exists() && !destination.mkdirs()) throw IOException("Cannot create the local model folder.")
+        for (spec in files) {
+            val source = sourceFolder.findFile(spec.name) ?: throw IOException("Missing shared file: ${spec.name}")
+            val target = File(destination, spec.name)
+            context.contentResolver.openInputStream(source.uri)?.use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            } ?: throw IOException("Cannot read shared file: ${spec.name}")
+            if (target.length() != spec.sizeBytes || sha256(target) != spec.sha256) {
+                target.delete()
+                throw IOException("SHA-256 verification failed for ${spec.name}.")
+            }
+        }
+    }
+
+    @Throws(IOException::class)
+    fun publishExternalFrom(
+        folderName: String,
+        source: File,
+        files: List<ModelFileSpec>,
+        metadataName: String,
+        modelId: String,
+        modelName: String,
+        revision: String,
+        license: String,
+        appVersion: String
+    ) {
+        val parent = root() ?: throw IOException("Choose Downloads/myMandarin/models first.")
+        val folder = parent.findFile(folderName) ?: parent.createDirectory(folderName)
+            ?: throw IOException("Cannot create shared folder $folderName.")
+        if (!folder.isDirectory || !folder.canWrite()) throw IOException("Shared folder $folderName is not writable.")
+        folder.findFile(metadataName)?.delete()
+        for (spec in files) {
+            val local = File(source, spec.name)
+            if (!local.isFile || local.length() != spec.sizeBytes || sha256(local) != spec.sha256) {
+                throw IOException("Local verification failed for ${spec.name}.")
+            }
+            folder.findFile(spec.name)?.delete()
+            val target = folder.createFile("application/octet-stream", spec.name)
+                ?: throw IOException("Cannot create shared file ${spec.name}.")
+            context.contentResolver.openOutputStream(target.uri, "w")?.use { output ->
+                local.inputStream().use { input -> input.copyTo(output) }
+            } ?: throw IOException("Cannot write shared file ${spec.name}.")
+            if (target.length() != spec.sizeBytes) throw IOException("Shared copy size check failed for ${spec.name}.")
+        }
+        val metadata = folder.createFile("text/plain", metadataName)
+            ?: throw IOException("Cannot create model metadata.")
+        val body = buildString {
+            appendLine("model_id=$modelId")
+            appendLine("model_name=$modelName")
+            appendLine("revision=$revision")
+            appendLine("license=$license")
+            appendLine("created_at_epoch_ms=${System.currentTimeMillis()}")
+            appendLine("created_by_app_version=$appVersion")
+            files.forEach { appendLine("sha256.${it.name}=${it.sha256}") }
+        }
+        context.contentResolver.openOutputStream(metadata.uri, "w")?.bufferedWriter()?.use { it.write(body) }
+            ?: throw IOException("Cannot write model metadata.")
+    }
+
+    fun deleteExternalModel(folderName: String) {
+        root()?.findFile(folderName)?.delete()
+    }
+
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().buffered().use { input ->
