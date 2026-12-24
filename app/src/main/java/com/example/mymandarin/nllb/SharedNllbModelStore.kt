@@ -91,9 +91,9 @@ class SharedNllbModelStore(private val context: Context) {
             context.contentResolver.openOutputStream(target.uri, "w")?.use { output ->
                 sourceFile.inputStream().use { input -> input.copyTo(output, DEFAULT_BUFFER_SIZE) }
             } ?: throw IOException("Cannot write ${spec.name} to the shared model folder.")
-            if (target.length() != spec.sizeBytes) {
+            if (target.length() != spec.sizeBytes || sha256Document(target) != spec.sha256) {
                 target.delete()
-                throw IOException("Shared copy size check failed for ${spec.name}.")
+                throw IOException("Shared copy integrity check failed for ${spec.name}.")
             }
         }
         root.findFile(METADATA_FILE)?.delete()
@@ -183,7 +183,10 @@ class SharedNllbModelStore(private val context: Context) {
             context.contentResolver.openOutputStream(target.uri, "w")?.use { output ->
                 local.inputStream().use { input -> input.copyTo(output) }
             } ?: throw IOException("Cannot write shared file ${spec.name}.")
-            if (target.length() != spec.sizeBytes) throw IOException("Shared copy size check failed for ${spec.name}.")
+            if (target.length() != spec.sizeBytes || sha256Document(target) != spec.sha256) {
+                target.delete()
+                throw IOException("Shared copy integrity check failed for ${spec.name}.")
+            }
         }
         val metadata = folder.createFile("text/plain", metadataName)
             ?: throw IOException("Cannot create model metadata.")
@@ -202,6 +205,19 @@ class SharedNllbModelStore(private val context: Context) {
 
     fun deleteExternalModel(folderName: String) {
         root()?.findFile(folderName)?.delete()
+    }
+
+    private fun sha256Document(file: DocumentFile): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        context.contentResolver.openInputStream(file.uri)?.buffered()?.use { input ->
+            val buffer = ByteArray(128 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        } ?: throw IOException("Cannot read back shared model file: ${file.name}")
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun sha256(file: File): String {
