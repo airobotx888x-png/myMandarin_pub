@@ -56,10 +56,18 @@ jobs:
           git commit -m "Add myMANDARIN v$VERSION_NAME APK [skip ci]"
           git push
 
-      - name: Create GitHub release
+      - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "v$VERSION_NAME" "myAPK/myMANDARIN-v$VERSION_NAME.apk" \
-            --title "myMANDARIN v$VERSION_NAME" \
-            --notes "Automatic build #${{ github.run_number }} (commit ${{ github.sha }})"
+          TAG="v$VERSION_NAME"
+          APK="myAPK/myMANDARIN-v$VERSION_NAME.apk"
+          NOTES="Automatic build #${{ github.run_number }} (commit ${{ github.sha }})"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --title "myMANDARIN v$VERSION_NAME" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$APK" \
+              --title "myMANDARIN v$VERSION_NAME" \
+              --notes "$NOTES"
+          fi
