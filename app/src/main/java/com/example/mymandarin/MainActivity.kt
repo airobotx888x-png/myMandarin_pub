@@ -126,7 +126,6 @@ private val PRON_EXAMPLES = listOf(
 /** Zustand der ganzen App an einer Stelle. */
 class AppState(val context: Context) {
     val nllb = NllbTranslationService(context)
-    val chineseProofreader = ChineseProofreader(context)
     var nllbReady by mutableStateOf(nllb.isModelReady())
     var nllbLicenseAccepted by mutableStateOf(false)
     var nllbBusy by mutableStateOf(false)
@@ -248,7 +247,6 @@ fun MyMandarinApp() {
         onDispose { tts.shutdown() }
     }
     val s = remember { AppState(context) }
-    DisposableEffect(s) { onDispose { s.chineseProofreader.close() } }
 
     LaunchedEffect(s) {
         s.settingsRepository.settings.collect { settings ->
@@ -517,7 +515,7 @@ fun requestTranslation(s: AppState, scope: CoroutineScope, counterparty: Boolean
     // LanguageTool initializes rule data on first use; keep that work off the UI thread.
     scope.launch {
         val proposals = withContext(Dispatchers.IO) {
-            correctionProposals(text, source, s.chineseProofreader)
+            correctionProposals(text, source)
         }
         val currentText = (if (counterparty) s.counterpartyInput else s.input).trim()
         val currentSource = if (counterparty) s.counterpartyFrom else s.from
