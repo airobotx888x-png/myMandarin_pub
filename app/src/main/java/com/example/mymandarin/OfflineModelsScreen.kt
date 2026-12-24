@@ -49,6 +49,7 @@ fun OfflineModelsScreen(
     var qwenReady by remember { mutableStateOf(qwen.hasGeneralModels()) }
     var nllbMessage by remember { mutableStateOf("") }
     var voiceMessage by remember { mutableStateOf("") }
+    var localMessage by remember { mutableStateOf("") }
     var progress by remember { mutableStateOf(0f) }
     var confirmDeleteShared by remember { mutableStateOf(false) }
     var confirmDeleteLocal by remember { mutableStateOf(false) }
@@ -220,6 +221,7 @@ fun OfflineModelsScreen(
                 onClick = { confirmDeleteLocal = true },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Delete this APK's local copy…") }
+            if (localMessage.isNotBlank()) Text(localMessage)
         }
 
         Text("Shared model cleanup", style = MaterialTheme.typography.titleMedium)
@@ -252,9 +254,9 @@ fun OfflineModelsScreen(
                                 if (!deleted) throw IllegalStateException("Could not remove the local Qwen working files.")
                                 qwenReady = qwen.hasGeneralModels()
                             }
-                            nllbMessage = "Local $selectedPack copy removed. Shared master preserved."
+                            localMessage = "Local $selectedPack copy removed. Shared master preserved."
                         } catch (e: Exception) {
-                            nllbMessage = e.message ?: "Could not delete the local model copy."
+                            localMessage = e.message ?: "Could not delete the local model copy."
                         } finally {
                             busy = false
                             confirmDeleteLocal = false
