@@ -123,6 +123,18 @@ class NllbModelManager(private val context: Context) {
         if (!sharedStore.isConfigured()) {
             throw IOException("Choose the shared Downloads/myMandarin/models folder before downloading. This lets your other APK versions reuse the model.")
         }
+        // A same-size damaged private file must not block a repair download or be published.
+        if (isLocalModelReady()) {
+            val invalid = NllbModelCatalog.FILES.filter { spec ->
+                val file = File(modelDir, spec.name)
+                !file.isFile || file.length() != spec.sizeBytes ||
+                    !runCatching { sha256(file).equals(spec.sha256, ignoreCase = true) }.getOrDefault(false)
+            }
+            if (invalid.isNotEmpty()) {
+                invalid.forEach { File(modelDir, it.name).delete() }
+                verifiedMarker.delete()
+            }
+        }
         if (isLocalModelReady()) {
             if (!sharedStore.containsCompleteModel(NllbModelCatalog.FILES)) {
                 sharedStore.publishFrom(modelDir, NllbModelCatalog.FILES, NllbModelCatalog.PINNED_REVISION, BuildConfig.VERSION_NAME)
