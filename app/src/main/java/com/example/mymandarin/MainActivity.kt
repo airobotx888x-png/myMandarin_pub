@@ -411,14 +411,41 @@ private fun onlineTranslate(
 }
 
 /** Übersetzt den Text in die zwei anderen Sprachen und speichert ihn im Verlauf. */
-/** Returns a message when the typed text clearly belongs to the other language (EN/DE only); null otherwise. */
+private val PINYIN_FULL = Regex(
+    "(?:(?:b|p|m|f|d|t|n|l|g|k|h|j|q|x|zh|ch|sh|r|z|c|s|y|w)?" +
+        "(?:a|o|e|i|u|v|ai|ei|ao|ou|an|en|ang|eng|ong|er|ia|ie|iao|iu|ian|in|iang|ing|iong|ua|uo|uai|ui|uan|un|uang|ueng|ue|ve|van|vn))+"
+)
+
+/** A word the app already knows in some language, so it is not treated as pinyin. */
+private fun isKnownWord(context: Context, token: String): Boolean =
+    LanguageDetector.detect(token).language != null ||
+        WordList.find(context, token, Lang.EN) != null ||
+        WordList.find(context, token, Lang.DE) != null
+
+/**
+ * Returns a message when the typed text clearly belongs to another language than the selected
+ * source (EN/DE only): Chinese characters, pinyin with tone marks, pinyin syllables, or the other
+ * of EN/DE. Returns null when the text looks fine.
+ */
 fun sourceMismatch(context: Context, text: String, src: Lang): String? {
     if (src != Lang.DE && src != Lang.EN) return null
     val other = if (src == Lang.DE) Lang.EN else Lang.DE
-    val curatedOther = WordList.find(context, text, other)
-    val isOther = (curatedOther != null && (if (src == Lang.DE) curatedOther.de else curatedOther.en).lowercase() != text.trim().lowercase()) ||
-        LanguageDetector.detect(text).let { it.language == other && it.confidence >= 0.7f }
-    return if (isOther) "\"${text.trim()}\" looks like ${langName(other)}, not ${langName(src)}. Choose ${langName(other)} as source or use Auto-detect. No translation shown." else null
+    val trimmed = text.trim()
+    val lower = trimmed.lowercase()
+    val mandarin = trimmed.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN } ||
+        java.text.Normalizer.normalize(trimmed, java.text.Normalizer.Form.NFD).any { it in "\u0300\u0301\u0304\u030C" }
+    val tokens = Regex("[\\p{L}]+").findAll(lower).map { it.value }.toList()
+    val pinyinWord = tokens.any { t ->
+        val minLength = if (tokens.size >= 2) 3 else 5
+        t.length >= minLength && PINYIN_FULL.matches(t) && !isKnownWord(context, t)
+    }
+    if (mandarin || pinyinWord) {
+        return "\"$trimmed\" looks like Mandarin (pinyin or Chinese), not ${langName(src)}. Choose Mandarin as source to translate it. No translation shown."
+    }
+    val curatedOther = WordList.find(context, trimmed, other)
+    val isOther = (curatedOther != null && (if (src == Lang.DE) curatedOther.de else curatedOther.en).lowercase() != lower) ||
+        LanguageDetector.detect(trimmed).let { it.language == other && it.confidence >= 0.7f }
+    return if (isOther) "\"$trimmed\" looks like ${langName(other)}, not ${langName(src)}. Choose ${langName(other)} as source or use Auto-detect. No translation shown." else null
 }
 
 fun translateNow(s: AppState, scope: CoroutineScope) {
