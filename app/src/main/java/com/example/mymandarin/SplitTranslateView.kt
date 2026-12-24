@@ -178,7 +178,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 2,
                 maxLines = 5,
-                readOnly = true
+                readOnly = s.counterpartyFrom.isMandarin
             )
             SplitPinyinKeyboard(
                 enabled = s.counterpartyFrom.isMandarin,
