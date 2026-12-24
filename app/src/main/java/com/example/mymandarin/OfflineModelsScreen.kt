@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -115,17 +116,17 @@ fun OfflineModelsScreen(
         BackBar(onBack = onBack)
         Text("Offline models & installations", style = MaterialTheme.typography.headlineSmall)
         Text("Downloaded model packs are kept in Downloads/myMandarin/models as shared master copies when the shared folder is selected. Each APK keeps its own working cache so installed versions do not overwrite each other.")
-        Button(onClick = onChooseSharedModelsFolder, modifier = Modifier.fillMaxWidth()) {
+        Button(colors = ButtonDefaults.buttonColors(contentColor = YellowText), onClick = onChooseSharedModelsFolder, modifier = Modifier.fillMaxWidth()) {
             Text(if (s.nllb.isSharedModelsFolderConfigured()) "Change shared Downloads folder" else "Choose shared Downloads folder")
         }
 
         Text("Installed model packs", style = MaterialTheme.typography.titleMedium)
         Row {
-            TextButton(onClick = { dropdownOpen = true }) { Text("Selected: $selectedPack  ▾") }
+            TextButton(colors = ButtonDefaults.textButtonColors(contentColor = YellowText), onClick = { dropdownOpen = true }) { Text("Selected: $selectedPack  ▾") }
             DropdownMenu(expanded = dropdownOpen, onDismissRequest = { dropdownOpen = false }) {
                 listOf("NLLB translation", "Qwen voice", "ML Kit German", "ML Kit Mandarin").forEach { pack ->
                     DropdownMenuItem(
-                        text = { Text(pack) },
+                        text = { Text(pack, color = YellowText) },
                         onClick = { selectedPack = pack; dropdownOpen = false }
                     )
                 }
@@ -147,6 +148,7 @@ fun OfflineModelsScreen(
             Text("Choose the shared Downloads folder above before downloading NLLB.")
         }
         Button(
+            colors = ButtonDefaults.buttonColors(contentColor = YellowText),
             enabled = !busy && !s.nllbReady && s.nllb.isSharedModelsFolderConfigured(),
             onClick = {
                 scope.launch {
@@ -241,6 +243,8 @@ fun OfflineModelsScreen(
     }
     if (confirmDeleteLocal) {
         AlertDialog(
+            titleContentColor = YellowText,
+            textContentColor = YellowText,
             onDismissRequest = { confirmDeleteLocal = false },
             title = { Text("Delete local $selectedPack copy?") },
             text = { Text("Only this installed APK's private working files will be removed. The shared master in Downloads/myMandarin/models and every other installed APK's files remain untouched. You can restore this copy later.") },
@@ -274,6 +278,8 @@ fun OfflineModelsScreen(
     }
     if (confirmDeleteShared) {
         AlertDialog(
+            titleContentColor = YellowText,
+            textContentColor = YellowText,
             onDismissRequest = { confirmDeleteShared = false },
             title = { Text("Delete shared offline models?") },
             text = { Text("This removes the shared NLLB and Qwen master files from Downloads/myMandarin/models. Every APK version will lose access to those shared copies. Local copies already installed inside each APK remain untouched. ML Kit models are not affected.") },
