@@ -39,6 +39,7 @@ class NllbModelManager(private val context: Context) {
 
     fun setSharedModelsTreeUri(uri: Uri) = sharedStore.setTreeUri(uri)
     fun isSharedModelsFolderConfigured(): Boolean = sharedStore.isConfigured()
+    fun sharedModelMetadata(): String? = sharedStore.readNllbMetadata()
 
     val modelDir: File
         get() = File(context.filesDir, "models/nllb-200-distilled-600M-mobile")
