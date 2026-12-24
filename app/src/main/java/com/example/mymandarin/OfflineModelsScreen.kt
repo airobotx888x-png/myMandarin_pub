@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -44,6 +45,7 @@ fun OfflineModelsScreen(
     var nllbMessage by remember { mutableStateOf("") }
     var voiceMessage by remember { mutableStateOf("") }
     var progress by remember { mutableStateOf(0f) }
+    var confirmDeleteShared by remember { mutableStateOf(false) }
 
     fun refresh() {
         scope.launch {
@@ -169,9 +171,36 @@ fun OfflineModelsScreen(
                 }
             }
         }
+        Text("Shared model cleanup", style = MaterialTheme.typography.titleMedium)
+        Text("Deleting shared masters affects every installed APK version that reuses them. Local APK working copies are not deleted by this action.")
+        Button(
+            enabled = !busy && s.nllb.isSharedModelsFolderConfigured(),
+            onClick = { confirmDeleteShared = true }
+        ) { Text("Delete shared NLLB + Qwen masters…") }
+
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { refresh() }, enabled = !busy) { Text("Refresh status") }
             Button(onClick = onBack) { Text("Done") }
         }
+    }
+    if (confirmDeleteShared) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteShared = false },
+            title = { Text("Delete shared offline models?") },
+            text = { Text("This removes the shared NLLB and Qwen master files from Downloads/myMandarin/models. Every APK version will lose access to those shared copies. Local copies already installed inside each APK remain untouched. ML Kit models are not affected.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    s.nllb.deleteSharedModel()
+                    qwen.deleteSharedModels()
+                    s.nllbReady = s.nllb.isModelReady()
+                    qwenReady = qwen.hasGeneralModels()
+                    confirmDeleteShared = false
+                    nllbMessage = "Shared NLLB and Qwen master files deleted. Local APK copies were kept."
+                }) { Text("Delete shared masters") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeleteShared = false }) { Text("Cancel") }
+            }
+        )
     }
 }
