@@ -40,7 +40,7 @@ private fun splitInputColors() = OutlinedTextFieldDefaults.colors(
 /**
  * Split-screen translate. Top half: the counterpart's view, turned upside down, with English and
  * Chinese characters. Bottom half: mint entry box, then Chinese characters, pinyin, Turkish
- * pronunciation (per the Help setting) and German. Alternative to the normal Translate view.
+ * pronunciation (per the Help setting) and German pronunciation. Alternative to the normal Translate view.
  */
 @Composable
 fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
@@ -89,7 +89,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
             Text(text = s.error, color = CardRed)
         }
 
-        // Bottom output: Chinese characters, pinyin, Turkish pronunciation, German.
+        // Bottom output: Chinese characters, pinyin, Turkish pronunciation, German pronunciation (per the Help setting).
         if (r != null) {
             Column(
                 Modifier
@@ -105,8 +105,8 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                     fontWeight = FontWeight.Bold
                 )
                 if (r.py.isNotBlank()) Text(text = r.py, color = PronGreen, fontSize = 16.sp)
-                if (r.tr.isNotBlank()) Text(text = r.tr, color = PronGreen, fontSize = 16.sp)
-                Text(text = "German: ${r.de}", color = YellowText, fontSize = 18.sp)
+                if (r.tr.isNotBlank()) Text(text = "Turkish: ${r.tr}", color = PronGreen, fontSize = 16.sp)
+                if (r.dePron.isNotBlank()) Text(text = "German: ${r.dePron}", color = YellowText, fontSize = 16.sp)
             }
         }
     }
