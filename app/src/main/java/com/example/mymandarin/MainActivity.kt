@@ -474,10 +474,13 @@ fun sourceMismatch(context: Context, text: String, src: Lang): String? {
     val mandarin = trimmed.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN } ||
         java.text.Normalizer.normalize(trimmed, java.text.Normalizer.Form.NFD).any { it in "\u0300\u0301\u0304\u030C" }
     val tokens = Regex("[\\p{L}]+").findAll(lower).map { it.value }.toList()
-    val pinyinWord = tokens.any { t ->
-        val minLength = if (tokens.size >= 2) 3 else 5
-        t.length >= minLength && PINYIN_FULL.matches(t) && !isKnownWord(context, t)
+    // One Latin token is never enough to identify pinyin: common German/English
+    // words (for example "wie") can also be valid untoned pinyin syllables.
+    // Require at least two unrecognised pinyin syllables before warning.
+    val pinyinMatches = tokens.count { t ->
+        t.length >= 2 && PINYIN_FULL.matches(t) && !isKnownWord(context, t)
     }
+    val pinyinWord = pinyinMatches >= 2
     if (mandarin || pinyinWord) {
         return "\"$trimmed\" looks like Mandarin (pinyin or Chinese), not ${langName(src)}. Choose Mandarin as source to translate it. No translation shown."
     }
