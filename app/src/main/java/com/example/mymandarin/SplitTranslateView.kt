@@ -23,10 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
 
-/** Light green for pronunciation lines on the black result block. */
+/** Pronunciation details are shown in both independently translated halves. */
 private val PronGreen = Color(0xFF9BD9B5)
 
-/** Mint entry box with black text. */
 @Composable
 private fun splitInputColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Color.Black,
@@ -40,59 +39,110 @@ private fun splitInputColors() = OutlinedTextFieldDefaults.colors(
     cursorColor = Color.Black
 )
 
+@Composable
+private fun SplitResult(entry: HistoryEntry?, error: String, busy: Boolean) {
+    if (busy) Text("Translating…", color = YellowText, fontSize = 13.sp)
+    if (error.isNotBlank()) Text(error, color = CardRed, fontSize = 13.sp)
+    if (entry != null) {
+        Column(
+            Modifier.fillMaxWidth().background(Color.Black).padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text("EN: ${entry.en}", color = Color.White, fontSize = 15.sp)
+            Text("GER: ${entry.de}", color = Color.White, fontSize = 15.sp)
+            Text(entry.zh.ifBlank { "…" }, color = YellowText, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            if (entry.py.isNotBlank()) Text(entry.py, color = PronGreen, fontSize = 15.sp)
+            if (entry.tr.isNotBlank()) Text("TR: ${entry.tr}", color = PronGreen, fontSize = 15.sp)
+            if (entry.dePron.isNotBlank()) Text("GER pronunciation: ${entry.dePron}", color = YellowText, fontSize = 15.sp)
+        }
+    }
+}
+
 /**
- * Split-screen translate, exactly 50/50 with a divider. Top half: the counterpart's view, turned upside down,
- * with English and Chinese characters. Bottom half: mint entry box, buttons, then Chinese characters, pinyin,
- * Turkish and German pronunciation (per the Help setting). Alternative to the normal Translate view.
+ * Two-sided conversation mode. The top half is rotated for the counterpart sitting opposite;
+ * each side has its own source language, input, auto-detect, translate, clear and pronunciation output.
  */
 @Composable
 fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
-    val r = s.result
     Column(Modifier.fillMaxSize()) {
-        // Top half (50%): counterpart, turned upside down. Compact, scrollable if long.
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .graphicsLayer { rotationZ = 180f }
-                .background(MintBtn)
-                .verticalScroll(rememberScrollState())
-                .padding(10.dp)
+        // Counterparty side: rotated 180 degrees so the person opposite can use it naturally.
+        Column(
+            Modifier.weight(1f).fillMaxWidth().graphicsLayer { rotationZ = 180f }
+                .background(MintBtn).verticalScroll(rememberScrollState()).padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = "EN: ${r?.en.orEmpty().ifBlank { "…" }}", color = DarkGreen, fontSize = 16.sp)
-                Text(
-                    text = r?.zh.orEmpty().ifBlank { "…" },
-                    color = CardRed,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold
-                )
+            Text("COUNTERPARTY", color = DarkGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Lang.CORE_CHOICES.forEach { lang ->
+                    FlagChip(lang, selected = s.counterpartyFrom == lang, modifier = Modifier.weight(1f)) {
+                        s.counterpartyFrom = lang
+                    }
+                }
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                MintButton("Auto-detect") {
+                    val detection = LanguageDetector.detect(s.counterpartyInput)
+                    if (detection.language != null) s.counterpartyFrom = detection.language
+                    s.counterpartyError = detection.explanation
+                }
+            }
+            OutlinedTextField(
+                colors = splitInputColors(),
+                value = s.counterpartyInput,
+                onValueChange = { s.counterpartyInput = it },
+                label = { Text("Counterparty text", fontWeight = FontWeight.Bold) },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 2,
+                maxLines = 5
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MintButton(if (s.counterpartyBusy) "…" else "Translate") {
+                    translateCounterpartyNow(s, scope)
+                }
+                MintButton("Clear") {
+                    s.counterpartyInput = ""
+                    s.counterpartyResult = null
+                    s.counterpartyError = ""
+                }
+            }
+            SplitResult(s.counterpartyResult, s.counterpartyError, s.counterpartyBusy)
         }
 
-        // Divider between the two halves.
         Box(Modifier.fillMaxWidth().height(3.dp).background(DarkGreen))
 
-        // Bottom half (50%): input, buttons, result. Scrolls when the result is long.
+        // Owner side: same controls, independently managed state.
         Column(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
+            Text("YOUR SIDE", color = YellowText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Lang.CORE_CHOICES.forEach { lang ->
+                    FlagChip(lang, selected = s.from == lang, modifier = Modifier.weight(1f)) {
+                        s.from = lang
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                MintButton("Auto-detect") {
+                    val detection = LanguageDetector.detect(s.input)
+                    if (detection.language != null) s.from = detection.language
+                    s.error = detection.explanation
+                }
+            }
             OutlinedTextField(
                 colors = splitInputColors(),
                 value = s.input,
                 onValueChange = { s.input = it },
                 label = { Text("Your text", fontWeight = FontWeight.Bold) },
                 modifier = Modifier.fillMaxWidth(),
-                minLines = 3,
-                maxLines = 10
+                minLines = 2,
+                maxLines = 5
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MintButton("Translate") { translateNow(s, scope) }
+                MintButton(if (s.busy) "…" else "Translate") {
+                    translateNow(s, scope)
+                }
                 MintButton("Clear") {
                     s.input = ""
                     s.result = null
@@ -100,28 +150,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 }
                 MintButton("Normal view") { s.splitMode = false }
             }
-            if (s.error.isNotBlank()) {
-                Text(text = s.error, color = CardRed)
-            }
-            if (r != null) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(Color.Black)
-                        .padding(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = r.zh.ifBlank { "…" },
-                        color = Color.White,
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    if (r.py.isNotBlank()) Text(text = r.py, color = PronGreen, fontSize = 15.sp)
-                    if (r.tr.isNotBlank()) Text(text = "TR: ${r.tr}", color = PronGreen, fontSize = 15.sp)
-                    if (r.dePron.isNotBlank()) Text(text = "GER: ${r.dePron}", color = YellowText, fontSize = 15.sp)
-                }
-            }
+            SplitResult(s.result, s.error, s.busy)
         }
     }
 }
