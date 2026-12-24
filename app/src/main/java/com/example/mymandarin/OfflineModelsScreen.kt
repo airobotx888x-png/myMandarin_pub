@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,16 +21,29 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun OfflineModelsScreen(onBack: () -> Unit) {
+fun OfflineModelsScreen(
+    s: AppState,
+    onBack: () -> Unit,
+    onChooseSharedModelsFolder: () -> Unit
+) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val qwen = remember(context) { QwenVoiceEngine(context) }
     val status = remember { mutableStateMapOf<Lang, String>() }
     var busy by remember { mutableStateOf(false) }
+    var selectedPack by remember { mutableStateOf("NLLB translation") }
+    var dropdownOpen by remember { mutableStateOf(false) }
+    var qwenReady by remember { mutableStateOf(qwen.hasGeneralModels()) }
+    var nllbMessage by remember { mutableStateOf("") }
+    var voiceMessage by remember { mutableStateOf("") }
+    var progress by remember { mutableStateOf(0f) }
 
     fun refresh() {
         scope.launch {
@@ -42,6 +58,8 @@ fun OfflineModelsScreen(onBack: () -> Unit) {
                     }
                 }
                 status[Lang.ZH_HANT] = "Uses the Mandarin Chinese model · script conversion is offline"
+                s.nllbReady = s.nllb.isModelReady()
+                qwenReady = withContext(Dispatchers.IO) { qwen.hasGeneralModels() }
             } catch (e: Exception) {
                 status[Lang.DE] = e.message ?: "Could not check model status."
             } finally {
@@ -57,37 +75,103 @@ fun OfflineModelsScreen(onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         BackBar(onBack = onBack)
-        Text("Offline translation models", style = MaterialTheme.typography.headlineSmall)
-        Text("German, English and Mandarin translation models run locally after download. Downloads are user-triggered and Wi-Fi-only. Simplified/Traditional conversion is local.")
+        Text("Offline models & installations", style = MaterialTheme.typography.headlineSmall)
+        Text("Downloaded model packs are kept in Downloads/myMandarin/models as shared master copies when the shared folder is selected. Each APK keeps its own working cache so installed versions do not overwrite each other.")
+        Button(onClick = onChooseSharedModelsFolder, modifier = Modifier.fillMaxWidth()) {
+            Text(if (s.nllb.isSharedModelsFolderConfigured()) "Change shared Downloads folder" else "Choose shared Downloads folder")
+        }
+
+        Text("Installed model packs", style = MaterialTheme.typography.titleMedium)
+        Row {
+            TextButton(onClick = { dropdownOpen = true }) { Text("Selected: $selectedPack  ▾") }
+            DropdownMenu(expanded = dropdownOpen, onDismissRequest = { dropdownOpen = false }) {
+                listOf("NLLB translation", "Qwen voice", "ML Kit German", "ML Kit Mandarin").forEach { pack ->
+                    DropdownMenuItem(
+                        text = { Text(pack) },
+                        onClick = { selectedPack = pack; dropdownOpen = false }
+                    )
+                }
+            }
+        }
+        Text(
+            when (selectedPack) {
+                "NLLB translation" -> if (s.nllbReady) "NLLB-200 distilled 600M INT8 · available (shared or local)" else "NLLB-200 distilled 600M INT8 · not installed"
+                "Qwen voice" -> if (qwenReady) "Qwen3-TTS multilingual voice pack · available (shared or local)" else "Qwen3-TTS multilingual voice pack · not installed"
+                "ML Kit German" -> status[Lang.DE] ?: "Checking…"
+                else -> status[Lang.ZH] ?: "Checking…"
+            }
+        )
+
+        Text("NLLB offline translation", style = MaterialTheme.typography.titleMedium)
+        Text(if (s.nllbReady) "Available · German / English / Mandarin" else "Not installed · requires about 658 MB for the model")
+        Button(
+            enabled = !busy && !s.nllbReady,
+            onClick = {
+                scope.launch {
+                    busy = true
+                    progress = 0f
+                    nllbMessage = "Preparing NLLB model…"
+                    val failure = runCatching {
+                        s.nllb.installModel { p -> progress = p.fraction }
+                    }.exceptionOrNull()
+                    s.nllbReady = s.nllb.isModelReady()
+                    nllbMessage = failure?.message ?: "NLLB model installed and verified."
+                    busy = false
+                }
+            }
+        ) { Text(if (s.nllbReady) "NLLB ready" else "Download / restore NLLB") }
+        if (busy && progress > 0f) Text("NLLB download: ${(progress * 100).toInt()}%")
+        if (nllbMessage.isNotBlank()) Text(nllbMessage)
+
+        Text("Qwen offline voice", style = MaterialTheme.typography.titleMedium)
+        Text(if (qwenReady) "Available · German / English / Mandarin voice" else "Not installed · approximately 860 MB of model files")
+        Button(
+            enabled = !busy && !qwenReady,
+            onClick = {
+                scope.launch {
+                    busy = true
+                    voiceMessage = "Preparing Qwen voice pack…"
+                    val failure = withContext(Dispatchers.IO) {
+                        qwen.installGeneralModels { copied, total ->
+                            progress = if (total > 0L) copied.toFloat() / total else 0f
+                        }
+                    }
+                    qwenReady = qwen.hasGeneralModels()
+                    voiceMessage = failure ?: "Qwen voice pack installed and verified."
+                    busy = false
+                }
+            }
+        ) { Text(if (qwenReady) "Qwen voice ready" else "Download / restore Qwen voice") }
+        if (voiceMessage.isNotBlank()) Text(voiceMessage)
+
+        Text("ML Kit translation models", style = MaterialTheme.typography.titleMedium)
+        Text("Google ML Kit manages these language files internally. They cannot be moved into the shared Downloads folder by this app. They remain managed by Android/ML Kit for each installation.")
         listOf(Lang.EN, Lang.DE, Lang.ZH, Lang.ZH_HANT).forEach { lang ->
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(lang.label, style = MaterialTheme.typography.titleMedium)
                 Text(status[lang] ?: "Checking…")
                 if (lang == Lang.DE || lang == Lang.ZH) {
-                    Row(Modifier.fillMaxWidth()) {
-                        Button(
-                            enabled = !busy && status[lang] != "Downloaded · ready offline",
-                            onClick = {
-                                scope.launch {
-                                    busy = true
-                                    status[lang] = "Downloading over Wi-Fi…"
-                                    try {
-                                        withContext(Dispatchers.IO) {
-                                            OfflineTranslationEngine.downloadModel(lang)
-                                        }
-                                        status[lang] = "Downloaded · ready offline"
-                                    } catch (e: Exception) {
-                                        status[lang] = e.cause?.message ?: e.message ?: "Download failed. Connect to Wi-Fi and retry."
-                                    } finally {
-                                        busy = false
-                                    }
-                                }
+                    Button(
+                        enabled = !busy && status[lang] != "Downloaded · ready offline",
+                        onClick = {
+                            scope.launch {
+                                busy = true
+                                status[lang] = "Downloading over Wi-Fi…"
+                                try {
+                                    withContext(Dispatchers.IO) { OfflineTranslationEngine.downloadModel(lang) }
+                                    status[lang] = "Downloaded · ready offline"
+                                } catch (e: Exception) {
+                                    status[lang] = e.cause?.message ?: e.message ?: "Download failed. Connect to Wi-Fi and retry."
+                                } finally { busy = false }
                             }
-                        ) { Text(if (status[lang] == "Downloaded · ready offline") "Ready" else "Download") }
-                    }
+                        }
+                    ) { Text(if (status[lang] == "Downloaded · ready offline") "Ready" else "Download") }
                 }
             }
         }
-        Button(onClick = { refresh() }, enabled = !busy) { Text("Refresh status") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { refresh() }, enabled = !busy) { Text("Refresh status") }
+            Button(onClick = onBack) { Text("Done") }
+        }
     }
 }
