@@ -84,11 +84,14 @@ class NllbModelManager(private val context: Context) {
         return stat.availableBytes
     }
 
+    /** Deletes only this APK's working copy; other APK versions keep the shared master. */
     fun deleteModel(): Boolean {
-        sharedStore.deleteSharedModel(NllbModelCatalog.FILES)
         if (!modelDir.exists()) return true
         return modelDir.deleteRecursively()
     }
+
+    /** Explicitly remove the shared master archive. This affects every APK version using it. */
+    fun deleteSharedModel(): Unit = sharedStore.deleteSharedModel(NllbModelCatalog.FILES)
 
     suspend fun publishLocalModelToShared(): Boolean = withContext(Dispatchers.IO) {
         if (!isLocalModelReady()) return@withContext false
