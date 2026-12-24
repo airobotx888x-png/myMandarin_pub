@@ -42,13 +42,15 @@ object WordList {
         val c = line.removePrefix("\uFEFF").split(";")
         if (c.size < 5) return null
         val pron = c[3].split("|").map { it.trim() }
+        val py = pron.getOrElse(0) { "" }
+        // Missing Turkish or German pronunciation is filled in from the pinyin, per the Help table.
         return WordRow(
             de = c[1].trim(),
             en = c[2].trim(),
             zh = c[4].trim(),
-            py = pron.getOrElse(0) { "" },
-            tr = pron.getOrElse(1) { "" },
-            dePron = pron.getOrElse(2) { "" },
+            py = py,
+            tr = pron.getOrElse(1) { "" }.ifBlank { PinyinPronunciation.turkish(py) },
+            dePron = pron.getOrElse(2) { "" }.ifBlank { PinyinPronunciation.german(py) },
             cat = c[0].trim()
         )
     }
