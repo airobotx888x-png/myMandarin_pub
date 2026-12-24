@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
 
-/** Pronunciation details are shown in both independently translated halves. */
+/** Pronunciation details are shown with the translated Mandarin text. */
 private val PronGreen = Color(0xFF9BD9B5)
 
 @Composable
@@ -39,28 +39,54 @@ private fun splitInputColors() = OutlinedTextFieldDefaults.colors(
     cursorColor = Color.Black
 )
 
+/**
+ * Shows only translations for the receiving person. The sender's original language is
+ * deliberately omitted because it remains in the sender's input box.
+ */
 @Composable
-private fun SplitResult(entry: HistoryEntry?, error: String, busy: Boolean) {
+private fun SplitResult(
+    entry: HistoryEntry?,
+    source: Lang,
+    counterpartyReceives: Boolean,
+    error: String,
+    busy: Boolean
+) {
     if (busy) Text("Translating…", color = YellowText, fontSize = 13.sp)
     if (error.isNotBlank()) Text(error, color = CardRed, fontSize = 13.sp)
     if (entry != null) {
-        Column(
-            Modifier.fillMaxWidth().background(Color.Black).padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            Text("EN: ${entry.en}", color = Color.White, fontSize = 15.sp)
-            Text("GER: ${entry.de}", color = Color.White, fontSize = 15.sp)
-            Text(entry.zh.ifBlank { "…" }, color = YellowText, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            if (entry.py.isNotBlank()) Text(entry.py, color = PronGreen, fontSize = 15.sp)
-            if (entry.tr.isNotBlank()) Text("TR: ${entry.tr}", color = PronGreen, fontSize = 15.sp)
-            if (entry.dePron.isNotBlank()) Text("GER pronunciation: ${entry.dePron}", color = YellowText, fontSize = 15.sp)
+        val showEnglish = source != Lang.EN && entry.en.isNotBlank()
+        val showGerman = !counterpartyReceives && source != Lang.DE && entry.de.isNotBlank()
+        val showMandarin = !source.isMandarin && entry.zh.isNotBlank()
+        if (showEnglish || showGerman || showMandarin) {
+            Column(
+                Modifier.fillMaxWidth().background(Color.Black).padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (showEnglish) {
+                    Text("ENGLISH", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(entry.en, color = Color.White, fontSize = 17.sp)
+                }
+                if (showGerman) {
+                    Text("GERMAN", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(entry.de, color = Color.White, fontSize = 17.sp)
+                }
+                if (showMandarin) {
+                    Text("简体中文 · Simplified", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(entry.zh, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Text("繁體中文 · Traditional", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(ChineseScriptConverter.toTraditional(entry.zh), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    if (entry.py.isNotBlank()) Text("Pinyin: ${entry.py}", color = PronGreen, fontSize = 15.sp)
+                    if (entry.tr.isNotBlank()) Text("Turkish pronunciation: ${entry.tr}", color = PronGreen, fontSize = 14.sp)
+                    if (entry.dePron.isNotBlank()) Text("German pronunciation: ${entry.dePron}", color = YellowText, fontSize = 14.sp)
+                }
+            }
         }
     }
 }
 
 /**
- * Two-sided conversation mode. The top half is rotated for the counterpart sitting opposite;
- * each side has its own source language, input, auto-detect, translate, clear and pronunciation output.
+ * Two-sided conversation mode. Results are routed across the divider:
+ * your input is displayed as translations on the counterparty side, and vice versa.
  */
 @Composable
 fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
@@ -105,12 +131,13 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                     s.counterpartyError = ""
                 }
             }
-            SplitResult(s.counterpartyResult, s.counterpartyError, s.counterpartyBusy)
+            // The counterparty receives translations of YOUR input here.
+            SplitResult(s.result, s.from, true, s.error, s.busy)
         }
 
         Box(Modifier.fillMaxWidth().height(3.dp).background(DarkGreen))
 
-        // Owner side: same controls, independently managed state.
+        // Owner side: translations of the counterparty's input appear here.
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
@@ -150,7 +177,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 }
                 MintButton("Normal view") { s.splitMode = false }
             }
-            SplitResult(s.result, s.error, s.busy)
+            SplitResult(s.counterpartyResult, s.counterpartyFrom, false, s.counterpartyError, s.counterpartyBusy)
         }
     }
 }
