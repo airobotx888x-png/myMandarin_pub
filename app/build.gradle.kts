@@ -27,6 +27,14 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    packaging {
+        resources {
+            // JNA and jna-platform both ship the same license metadata.
+            pickFirsts += "META-INF/AL2.0"
+            pickFirsts += "META-INF/LGPL2.1"
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
