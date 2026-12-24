@@ -62,9 +62,25 @@ class NllbModelManager(private val context: Context) {
 
     /** Materialize the shared archive into this APK's private cache for ONNX file-path loading. */
     suspend fun prepareModel() = withContext(Dispatchers.IO) {
-        if (isLocalModelReady()) return@withContext
+        // A marker and matching file lengths are not enough: verify the private cache before ONNX loads it.
+        val localValid = NllbModelCatalog.FILES.all { spec ->
+            val file = File(modelDir, spec.name)
+            file.isFile && file.length() == spec.sizeBytes &&
+                runCatching { sha256(file).equals(spec.sha256, ignoreCase = true) }.getOrDefault(false)
+        } && isLocalModelReady()
+        if (localValid) return@withContext
+
+        // Remove only invalid local files; a verified shared archive can then repopulate this APK cache.
+        NllbModelCatalog.FILES.forEach { spec ->
+            val file = File(modelDir, spec.name)
+            if (file.exists() && (!file.isFile || file.length() != spec.sizeBytes ||
+                    runCatching { sha256(file).equals(spec.sha256, ignoreCase = true) }.getOrDefault(false).not())) {
+                file.delete()
+            }
+        }
+        verifiedMarker.delete()
         if (!sharedStore.containsCompleteModel(NllbModelCatalog.FILES)) {
-            throw IOException("The offline model is not installed. Choose the shared Downloads/myMandarin/models folder or download the model first.")
+            throw IOException("The offline model is missing or damaged. Download it again from Offline models.")
         }
         val restoreSpace = NllbModelCatalog.TOTAL_BYTES + 100L * 1024L * 1024L
         if (availableFreeBytes() < restoreSpace) {
