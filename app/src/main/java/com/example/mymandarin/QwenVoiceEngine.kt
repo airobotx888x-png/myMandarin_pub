@@ -91,8 +91,7 @@ class QwenVoiceEngine(context: Context) {
             GENERAL_CODEC to (CODEC_BYTES to CODEC_SHA)
         )
         val localValid = localFiles.all { (name, expected) ->
-            val file = File(modelsDir, name)
-            file.isFile && file.length() == expected.first && sha256File(file) == expected.second
+            isVerifiedModelFile(File(modelsDir, name), expected.first, expected.second)
         }
         if (localValid) {
             localModelsVerified.set(true)
@@ -101,16 +100,14 @@ class QwenVoiceEngine(context: Context) {
         // Remove damaged local copies so the verified shared archive can restore cleanly.
         localFiles.forEach { (name, expected) ->
             val file = File(modelsDir, name)
-            if (file.exists() && (!file.isFile || file.length() != expected.first ||
-                    runCatching { sha256File(file) != expected.second }.getOrDefault(true))) {
+            if (file.exists() && !isVerifiedModelFile(file, expected.first, expected.second)) {
                 file.delete()
             }
         }
         if (!sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)) return@withContext false
         sharedStore.restoreExternalInto(sharedFolderName, modelsDir, sharedFiles, sharedMetadataName)
         val restoredValid = localFiles.all { (name, expected) ->
-            val file = File(modelsDir, name)
-            file.isFile && file.length() == expected.first && sha256File(file) == expected.second
+            isVerifiedModelFile(File(modelsDir, name), expected.first, expected.second)
         }
         localModelsVerified.set(restoredValid)
         restoredValid
@@ -319,9 +316,7 @@ class QwenVoiceEngine(context: Context) {
         expectedSha: String,
         progress: suspend (Long) -> Unit
     ) {
-        if (target.isFile && target.length() == expectedBytes &&
-            runCatching { sha256File(target) == expectedSha }.getOrDefault(false)
-        ) return
+        if (isVerifiedModelFile(target, expectedBytes, expectedSha)) return
 
         target.parentFile?.mkdirs()
         val part = File(target.parentFile, target.name + ".part")
