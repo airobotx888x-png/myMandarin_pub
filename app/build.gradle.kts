@@ -32,6 +32,8 @@ android {
             // JNA and jna-platform both ship the same license metadata.
             pickFirsts += "META-INF/AL2.0"
             pickFirsts += "META-INF/LGPL2.1"
+            // Multiple transitive libraries package the same license text.
+            pickFirsts += "META-INF/LICENSE.md"
         }
     }
 
