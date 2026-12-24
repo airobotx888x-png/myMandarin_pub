@@ -4,7 +4,7 @@ Last reviewed: 24 Dec 2026. Priority order: top first.
 
 ## Blocked
 
-- [ ] **Build the APK on CI.** Blocked by GitHub billing on the account: "recent account payments have failed or your spending limit needs to be increased." Fix under Billing & plans, then re-run the latest `Build APK` run on `branchWork`.
+- [x] **Public debug APK CI build.** Run #74 passed unit tests, APK assembly and artifact upload on `work/installation-offline-models-public` (24 Dec 2026). The separate private `branchWork` release workflow still needs its own verification.
 - [ ] **Decide the Google Cloud option (D-3).** It conflicts with the €0 rule. Either remove it from the chain, or get an explicit decision to keep it with its cap.
 
 ## Next (coding)
@@ -15,13 +15,14 @@ Last reviewed: 24 Dec 2026. Priority order: top first.
 - [ ] **Branch1 emulator job.** Branch1 adds an emulator test job that never ran successfully. `branchWork` uses main's workflow instead. Decide whether to bring the job back once billing works.
 
 ## Offline translation
+- [x] Add separate, confirmed cleanup for each installed APK’s private NLLB/Qwen working copy; preserve the shared master and other APK versions. Show shared-pack licence and SHA-256 prefixes in the model details. Code committed; new CI run pending; device verification open.
 
 - [x] Shared NLLB and Qwen archives in the user-selected Downloads folder; per-APK private working caches and metadata (timestamp, creating app version, revision, licence and file hashes). (Code committed; device verification open.)
-- [x] Verify shared files while restoring, verify local NLLB/Qwen caches before inference, and verify shared copies after publishing. Damaged copies are invalidated for re-download. (Code committed; CI verification open.)
-- [x] Qwen voice downloads now resume interrupted `.part` files with HTTP Range requests, re-check the final SHA-256, and require shared Downloads storage before starting. The Offline models screen disables download buttons until that folder is selected. (Code committed; CI and device verification open.)
-- [x] Verify Qwen private GGUF files by SHA-256 before first voice inference in each app process; damaged same-size files are discarded and restored from the shared master when available. Added JVM tests for valid, same-size-tampered, wrong-length and missing files. (Code committed; CI and device verification open.)
-- [x] Prevent new pushes from cancelling an in-progress Android build on this branch. (Workflow committed; confirm next CI run.)
-- [ ] Verify the NLLB-200 600M engine on a phone: load time, speed on short and long text, memory use.
+- [x] Verify shared files while restoring, verify local NLLB/Qwen caches before inference, and verify shared copies after publishing. Damaged copies are invalidated for re-download. Code and public CI verified; device verification open.
+- [x] Qwen voice downloads resume interrupted `.part` files with HTTP Range requests, re-check final SHA-256, and require shared Downloads storage before starting. The Offline models screen disables download buttons until that folder is selected. Code and public CI verified; device verification open.
+- [x] Verify Qwen private GGUF files by SHA-256 before first voice inference in each app process; damaged same-size files are discarded and restored from the shared master when available. Added JVM tests for valid, same-size-tampered, wrong-length and missing files. Code and public CI verified; device verification open.
+- [x] Prevent new pushes from cancelling an in-progress Android build on this branch. Run #74 confirms the workflow completed; device verification is separate.
+- [ ] Verify the NLLB-200 600M engine on a phone: load time, speed on short and long text, memory use. (Requires a physical Android device.)
 - [ ] Decide the offline model set (D-4). Candidates: M2M100 418M (MIT), OPUS-MT pairs (CC-BY-4.0), NLLB (non-commercial licence).
 
 ## Product
