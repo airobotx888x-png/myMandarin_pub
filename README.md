@@ -24,7 +24,7 @@ Details: [backlog/TODO.md](backlog/TODO.md) (open work) and [backlog/DONE.md](ba
 
 1. Open **Menu → Offline translation models**.
 2. Choose the shared folder under **Downloads/myMandarin/models**. Android asks for folder access; grant read/write access.
-3. Download the NLLB translation model and, if voice output is needed, the Qwen voice pack. The app verifies SHA-256 when restoring a shared pack into an APK's private cache; a damaged pack is invalidated and must be downloaded again.
+3. Download the NLLB translation model and, if voice output is needed, the Qwen voice pack. Interrupted NLLB and Qwen downloads keep bounded partial files so retry can resume. Shared copies are verified when published and restored; Qwen's private GGUF files are SHA-256 checked before the first voice inference in each app process. Damaged files are invalidated and restored from a valid shared copy or downloaded again.
 4. Install a newer myMANDARIN APK alongside the older one. On first use in that APK, select the same shared folder again if Android requests permission. The app copies the verified model into that APK's private working cache for inference.
 5. The model list shows the model revision, creation time and app version that originally downloaded it.
 
@@ -32,7 +32,7 @@ Details: [backlog/TODO.md](backlog/TODO.md) (open work) and [backlog/DONE.md](ba
 
 **ML Kit note:** Android ML Kit language packs are managed by Google Play services and cannot be relocated by this app into the shared Downloads folder. They are separate from the NLLB and Qwen packs.
 
-**Recovery:** if a shared file fails its size or SHA-256 check, it is treated as incomplete and must be downloaded again. Keep enough free space for both the shared archive and the app-private working copy.
+**Recovery:** if a shared file fails its size or SHA-256 check, it is treated as incomplete and must be downloaded again. A network interruption during a model download leaves a partial file for the next retry; a checksum mismatch discards the corrupt partial file. Keep enough free space for both the shared archive and the app-private working copy.
 
 ## Documentation
 
