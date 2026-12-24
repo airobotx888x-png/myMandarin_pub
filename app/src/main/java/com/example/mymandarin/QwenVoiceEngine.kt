@@ -144,6 +144,9 @@ class QwenVoiceEngine(context: Context) {
     suspend fun installGeneralModels(progress: suspend (Long, Long) -> Unit): String? = withContext(Dispatchers.IO) {
         val total = TALKER_BYTES + CODEC_BYTES
         try {
+            if (!sharedStore.isConfigured()) {
+                return@withContext "Choose the shared Downloads/myMandarin/models folder before downloading Qwen. This lets your other APK versions reuse the same voice pack."
+            }
             if (sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)) {
                 val restoreRequired = total + 100L * 1024L * 1024L
                 if (StatFs(app.filesDir.absolutePath).availableBytes < restoreRequired) {
