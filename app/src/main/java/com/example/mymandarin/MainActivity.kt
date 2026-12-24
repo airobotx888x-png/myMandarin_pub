@@ -1648,7 +1648,7 @@ fun germanNumber(word: String): Int? {
 fun LangPicker(selected: Lang, modifier: Modifier = Modifier, onSelect: (Lang) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
-        MintButton(langName(selected), Modifier.fillMaxWidth()) { expanded = true }
+        MintButton("${langName(selected)}  ▼", Modifier.fillMaxWidth()) { expanded = true }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             Lang.CORE_CHOICES.forEach { lang ->
                 DropdownMenuItem(

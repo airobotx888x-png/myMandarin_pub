@@ -2,6 +2,7 @@ package com.example.mymandarin
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,9 +29,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
-/** Import / Export word list: a switch between importing a file and exporting built-in categories. */
+/** Import / Export word list: dark page with yellow text; switch between import and export. */
 @Composable
 fun ImportExportScreen(onBack: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        CompositionLocalProvider(LocalContentColor provides YellowText) { ImportExportContent(onBack) }
+    }
+}
+
+@Composable
+private fun ImportExportContent(onBack: () -> Unit) {
     var exporting by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().padding(16.dp),
@@ -74,8 +85,8 @@ fun ExportPanel() {
         Text("Export word lists", style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
         Text("Tick the categories to export, or select all. Each word is saved with its category, translations and pronunciations.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { selected.clear(); selected.addAll(categories) }) { Text("Select all") }
-            OutlinedButton(onClick = { selected.clear() }) { Text("Clear") }
+            MintButton("Select all") { selected.clear(); selected.addAll(categories) }
+            MintButton("Clear") { selected.clear() }
         }
         categories.forEach { name ->
             val count = all.count { it.cat == name }
@@ -87,9 +98,8 @@ fun ExportPanel() {
                 Text("$name ($count)")
             }
         }
-        Button(
-            enabled = chosen.isNotEmpty(),
-            onClick = {
+        MintButton("Export ${chosen.size} words") {
+            if (chosen.isNotEmpty()) {
                 pendingCsv = buildString {
                     append("category;de;en;zh;py;tr;dePron\n")
                     chosen.forEach { r ->
@@ -99,7 +109,7 @@ fun ExportPanel() {
                 }
                 saver.launch("myMANDARIN-wordlist.csv")
             }
-        ) { Text("Export ${chosen.size} words") }
+        }
         if (status.isNotBlank()) Text(status)
     }
 }

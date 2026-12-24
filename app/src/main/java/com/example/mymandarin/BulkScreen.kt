@@ -150,19 +150,13 @@ fun BulkScreen(onBack: () -> Unit, showBack: Boolean = true) {
             rows = emptyList()
         }
 
-        OutlinedButton(
-            onClick = { picker.launch(arrayOf("text/*", "application/vnd.ms-excel")) },
-            modifier = Modifier.fillMaxWidth()
-        ) { Text("Choose file") }
+        MintButton("Choose file", Modifier.fillMaxWidth()) { picker.launch(arrayOf("text/*", "application/vnd.ms-excel")) }
 
         if (fileName.isNotBlank()) {
             Text("File: $fileName (${words.size} entries)")
         }
 
-        Button(
-            onClick = { translateAll() },
-            enabled = !busy && words.isNotEmpty()
-        ) { Text(if (busy) "Translating …" else "Translate") }
+        MintButton(if (busy) "Translating …" else "Translate") { if (!busy && words.isNotEmpty()) translateAll() }
 
         if (status.isNotBlank()) {
             Text(status, style = MaterialTheme.typography.bodyMedium)
