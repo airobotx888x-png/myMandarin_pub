@@ -38,6 +38,18 @@ class SharedNllbModelStore(private val context: Context) {
         } && root.findFile(METADATA_FILE)?.isFile == true
     }
 
+    fun readNllbMetadata(): String? = readMetadata(root()?.findFile(METADATA_FILE))
+
+    fun readExternalMetadata(folderName: String, metadataName: String): String? {
+        val folder = root()?.findFile(folderName) ?: return null
+        return readMetadata(folder.findFile(metadataName))
+    }
+
+    private fun readMetadata(file: DocumentFile?): String? = runCatching {
+        if (file == null || !file.isFile) return null
+        context.contentResolver.openInputStream(file.uri)?.bufferedReader()?.use { it.readText() }
+    }.getOrNull()
+
     @Throws(IOException::class)
     fun restoreInto(destination: File, files: List<ModelFileSpec>, revision: String) {
         val root = root() ?: throw IOException("Choose Downloads/myMandarin/models first.")
