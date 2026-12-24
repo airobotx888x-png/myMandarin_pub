@@ -43,7 +43,7 @@ private val initials = listOf(
     Pron("n", "like “n” (de and tr)"),
     Pron("l", "like “l” (de and tr)"),
     Pron("g", "unaspirated, similar to Turkish k (kedi). German: “k” in “Skat”"),
-    Pron("k", "aspirated, like German “k” in “Kind”"),
+    Pron("k", "aspirated, like German “k” in “Kind”. Turkish k, with a little more air"),
     Pron("h", "like “ch” in “Bach”, at the back of the throat. Not like Turkish h (hayat)"),
     Pron("j", "unaspirated, similar to Turkish c in “cam”, but voiceless (no humming)"),
     Pron("q", "strongly aspirated, similar to Turkish ç in “çay”, but with more air"),
@@ -68,10 +68,10 @@ private val finals = listOf(
     Pron("ü", "exactly like Turkish ü in “üç” (three). After j, q, x you write u but say ü"),
     Pron("ai", "like Turkish “ay” in “ay” (moon) or German “ai” in “Mai”"),
     Pron("ei", "like Turkish “ey” in “ey” or German “ei” in “Wein”"),
-    Pron("ao", "like “au” in “Haus”"),
-    Pron("ou", "like “o” in “so”"),
+    Pron("ao", "like “au” in “Haus”. Turkish: au (approximately)"),
+    Pron("ou", "like “o” in “so”. Turkish: ou (approximately)"),
     Pron("an / en / in / un", "like in Turkish and German, with a nasal n at the end"),
-    Pron("ang / eng / ong", "nasal at the back of the palate: “ng” as in “Ding”, not like “n”")
+    Pron("ang / eng / ong", "nasal at the back of the palate: “ng” as in “Ding”, not like “n”. Turkish: ang, eng, ung (approximately)")
 )
 
 @Composable
