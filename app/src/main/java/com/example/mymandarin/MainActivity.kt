@@ -749,7 +749,8 @@ private val CATEGORY_GROUPS = listOf(
     "Vegetables" to listOf("Vegetables standard", "Asian vegetables"),
     "Animals" to listOf("Animals", "Animals for food", "Pets", "Insects"),
     "Hotel" to listOf("Hotel"),
-    "Travel" to listOf("Airport", "Metro & Train", "Taxi & Didi")
+    "Travel" to listOf("Airport", "Metro & Train", "Taxi & Didi"),
+    "Restaurant" to listOf("Vegetarian", "Night market")
 )
 
 /**
@@ -764,6 +765,8 @@ private val CATEGORY_DISPLAY = mapOf(
     "Airport" to "Travel / Airport",
     "Metro & Train" to "Travel / Metro & Train",
     "Taxi & Didi" to "Travel / Taxi & Didi",
+    "Vegetarian" to "Restaurant / Vegetarian",
+    "Night market" to "Restaurant / Night market",
     "Vegetables standard" to "Vegetables / Standard vegetables",
     "Asian vegetables" to "Vegetables / Asian vegetables"
 )
