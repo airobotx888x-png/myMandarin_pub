@@ -160,6 +160,7 @@ class AppState(val context: Context) {
     var counterpartyResult by mutableStateOf<HistoryEntry?>(null)
     var counterpartyError by mutableStateOf("")
     var counterpartyBusy by mutableStateOf(false)
+    var correctionPrompt by mutableStateOf<CorrectionPrompt?>(null)
     var result by mutableStateOf<HistoryEntry?>(null)
     var splitMode by mutableStateOf(false)
     var error by mutableStateOf("")
@@ -341,6 +342,7 @@ fun MyMandarinApp() {
             }
 
             s.ask?.let { AskOverlay(it) { s.ask = null } }
+            s.correctionPrompt?.let { prompt -> CorrectionOverlay(prompt, onChoose = { chosen -> if (prompt.counterparty) { s.counterpartyInput = chosen; s.correctionPrompt = null; translateCounterpartyNow(s, scope) } else { s.input = chosen; s.correctionPrompt = null; translateNow(s, scope) } }, onKeepOriginal = { s.correctionPrompt = null; if (prompt.counterparty) translateCounterpartyNow(s, scope) else translateNow(s, scope) }) }
             if (s.showMap) MapOverlay { s.showMap = false }
             if (s.showFavPicker) s.result?.let { FavPickerOverlay(s, it) }
         }
@@ -493,6 +495,14 @@ fun sourceMismatch(context: Context, text: String, src: Lang): String? {
     val isOther = (curatedOther != null && (if (src == Lang.DE) curatedOther.de else curatedOther.en).lowercase() != lower) ||
         LanguageDetector.detect(trimmed).let { it.language == other && it.confidence >= 0.7f }
     return if (isOther) "\"$trimmed\" looks like ${langName(other)}, not ${langName(src)}. Choose ${langName(other)} as source or use Auto-detect. No translation shown." else null
+}
+
+fun requestTranslation(s: AppState, scope: CoroutineScope, counterparty: Boolean = false) {
+    val text = (if (counterparty) s.counterpartyInput else s.input).trim()
+    val source = if (counterparty) s.counterpartyFrom else s.from
+    val proposals = correctionProposals(text, source)
+    if (proposals.isNotEmpty()) s.correctionPrompt = CorrectionPrompt(text, proposals, counterparty)
+    else if (counterparty) translateCounterpartyNow(s, scope) else translateNow(s, scope)
 }
 
 fun translateNow(s: AppState, scope: CoroutineScope) {
@@ -759,7 +769,7 @@ fun TranslateScreen(
             Text("${s.input.length}", color = YellowText, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
             MintButton(if (s.busy) "…" else "Submit") {
-                if (!s.busy && s.input.isNotBlank()) translateNow(s, scope)
+                if (!s.busy && s.input.isNotBlank()) requestTranslation(s, scope)
             }
         }
 
@@ -1731,6 +1741,27 @@ fun PronSection(title: String, items: List<Pair<String, String>>) {
             }
         }
     }
+}
+
+@Composable
+private fun CorrectionOverlay(prompt: CorrectionPrompt, onChoose: (String) -> Unit, onKeepOriginal: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onKeepOriginal,
+        title = { Text("Check your text", color = YellowText, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Original", color = Color(0xFFFF5252), fontWeight = FontWeight.Bold)
+                Text(prompt.original, color = Color(0xFFFF5252), fontSize = 17.sp)
+                Text("Suggested corrections", color = Color(0xFF35C76F), fontWeight = FontWeight.Bold)
+                prompt.proposals.take(3).forEachIndexed { index, proposal ->
+                    MintButton("${index + 1}. $proposal", Modifier.fillMaxWidth()) { onChoose(proposal) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onKeepOriginal) { Text("Keep original", color = YellowText) } },
+        dismissButton = { TextButton(onClick = onKeepOriginal) { Text("Abort", color = Color.White) } },
+        containerColor = MaterialTheme.colorScheme.surface
+    )
 }
 
 /* ---------- Overlays ---------- */
