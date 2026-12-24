@@ -745,10 +745,24 @@ private val CATEGORY_GROUPS = listOf(
     "Shopping" to listOf("Shopping phrases", "Fabrics"),
     "Food" to listOf("Meat", "Fish", "Seafood", "Rice", "Noodles", "Bread"),
     "Drinks" to listOf("Water", "Soda", "Fruit drinks"),
-    "Fruit" to listOf("Fruit standard", "More fruit", "Exotic fruit"),
+    "Fruits" to listOf("Fruit standard", "More fruit", "Exotic fruit"),
     "Vegetables" to listOf("Vegetables standard", "Asian vegetables"),
     "Animals" to listOf("Animals", "Animals for food", "Pets", "Insects")
 )
+
+/**
+ * Name shown in the Category screen. Sub-lists of a parent start with the parent name,
+ * e.g. "Fruits · Standard fruit". The internal name is still used for search and filtering.
+ */
+private val CATEGORY_DISPLAY = mapOf(
+    "Fruit standard" to "Fruits · Standard fruit",
+    "More fruit" to "Fruits · More fruit",
+    "Exotic fruit" to "Fruits · Exotic fruit",
+    "Vegetables standard" to "Vegetables · Standard vegetables",
+    "Asian vegetables" to "Vegetables · Asian vegetables"
+)
+
+fun displayCategory(name: String): String = CATEGORY_DISPLAY[name] ?: name
 
 /** Suchbegriff (englisch) für das Foto jeder Kategorie. */
 private val CATEGORY_SEARCH = mapOf(
@@ -845,7 +859,7 @@ fun CategoryRow(s: AppState, name: String, count: Int) {
             ) {
                 CATEGORY_SEARCH[name]?.let { CategoryThumb(it) }
                 Text("$count", color = InkBlack, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text(name, color = InkBlack, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Text(displayCategory(name), color = InkBlack, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             }
         }
         SelPill(if (pinned) "★" else "☆", selected = pinned) {
@@ -887,12 +901,12 @@ fun CategoryWords(s: AppState, words: List<WordRow>, name: String) {
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("$name  ▾", color = YellowText, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text("${displayCategory(name)}  ▾", color = YellowText, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
             DropdownMenu(expanded = catMenu, onDismissRequest = { catMenu = false }) {
                 group.forEach { g ->
                     DropdownMenuItem(
-                        text = { Text(g) },
+                        text = { Text(displayCategory(g)) },
                         onClick = { catMenu = false; s.openCat = g }
                     )
                 }
