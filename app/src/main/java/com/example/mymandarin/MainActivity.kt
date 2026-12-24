@@ -927,8 +927,8 @@ fun CategoryWords(s: AppState, words: List<WordRow>, name: String) {
                         }
                         Text("${row.de} · ${row.en}", color = InkBlack, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Text("${row.zh}  ${row.py}", color = InkBlack, fontSize = 18.sp)
-                        Text(withLabel("Turkish", row.tr), color = InkBlack, fontSize = 13.sp)
-                        Text("German: ${row.dePron}", color = InkBlack, fontSize = 13.sp)
+                        Text(withLabel("TR", row.tr), color = InkBlack, fontSize = 13.sp)
+                        Text("GER: ${row.dePron}", color = InkBlack, fontSize = 13.sp)
                     }
                     if (name in FRUIT_CATEGORIES) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1197,15 +1197,15 @@ fun HistoryScreen(s: AppState) {
                         Text("${e.zh} · ${e.py}", color = InkBlack, fontSize = 16.sp)
                     }
                     if (e.en.isNotBlank() && e.en != e.source) {
-                        Text("English: ${e.en}", color = InkBlack)
+                        Text("EN: ${e.en}", color = InkBlack)
                     }
                     if (e.de.isNotBlank() && e.de != e.source) {
-                        Text("German: ${e.de}", color = InkBlack)
+                        Text("GER: ${e.de}", color = InkBlack)
                     }
                     if (e.tr.isNotBlank() || e.dePron.isNotBlank()) {
                         Text("Pronunciations:", color = InkBlack, fontWeight = FontWeight.Bold)
-                        if (e.tr.isNotBlank()) Text(withLabel("Turkish", e.tr), color = InkBlack)
-                        if (e.dePron.isNotBlank()) Text("German: ${e.dePron}", color = InkBlack)
+                        if (e.tr.isNotBlank()) Text(withLabel("TR", e.tr), color = InkBlack)
+                        if (e.dePron.isNotBlank()) Text("GER: ${e.dePron}", color = InkBlack)
                     }
                 }
                 }

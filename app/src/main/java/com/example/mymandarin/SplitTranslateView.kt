@@ -60,7 +60,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 .padding(10.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = r?.en.orEmpty().ifBlank { "…" }, color = DarkGreen, fontSize = 16.sp)
+                Text(text = "EN: ${r?.en.orEmpty().ifBlank { "…" }}", color = DarkGreen, fontSize = 16.sp)
                 Text(
                     text = r?.zh.orEmpty().ifBlank { "…" },
                     color = CardRed,
