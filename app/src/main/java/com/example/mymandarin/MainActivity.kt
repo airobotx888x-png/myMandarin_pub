@@ -891,13 +891,15 @@ fun TranslateScreen(
                 }
             }
             if (s.nllbReady) {
-                MintButton("Delete model") {
-                    scope.launch {
-                        s.nllbBusy = true
-                        s.nllb.deleteModel()
-                        s.nllbReady = s.nllb.isModelReady()
-                        s.nllbBusy = false
-                        s.nllbMessage = if (s.nllbReady) "This APK's NLLB working copy was removed. The shared Downloads master is preserved for this and other APK versions." else "NLLB working copy removed."
+                DangerButton("Delete model") {
+                    s.ask = Ask("Delete this APK's local NLLB model copy? The shared Downloads master and other APK versions will remain untouched. Apply to delete this local copy, or Abort to keep it.") {
+                        scope.launch {
+                            s.nllbBusy = true
+                            s.nllb.deleteModel()
+                            s.nllbReady = s.nllb.isModelReady()
+                            s.nllbBusy = false
+                            s.nllbMessage = if (s.nllbReady) "This APK's NLLB working copy was removed. The shared Downloads master is preserved for this and other APK versions." else "NLLB working copy removed."
+                        }
                     }
                 }
             }
@@ -1219,7 +1221,7 @@ fun FavoritesScreen(s: AppState) {
                     }
                 }
             }
-            MintButton("Delete list", Modifier.weight(1f)) {
+            DangerButton("Delete list", Modifier.weight(1f)) {
                 if (current == null) {
                     toast(context, "Create a list first.")
                 } else {
@@ -1352,7 +1354,7 @@ fun HistoryScreen(s: AppState) {
                         s.histSelecting = false
                         s.histSel = emptySet()
                     }
-                    MintButton("Delete ${s.histSel.size}") {
+                    DangerButton("Delete ${s.histSel.size}") {
                         if (s.histSel.isNotEmpty()) {
                             s.ask = Ask("Delete ${s.histSel.size} selected entries?") { _ ->
                                 s.history = Storage.removeHistory(context, s.histSel)
@@ -1365,7 +1367,7 @@ fun HistoryScreen(s: AppState) {
             } else if (s.history.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MintButton("Select") { s.histSelecting = true }
-                    MintButton("Clear all") {
+                    DangerButton("Clear all") {
                         s.ask = Ask("Clear the whole history?") { _ ->
                             Storage.clearHistory(context)
                             s.history = emptyList()
