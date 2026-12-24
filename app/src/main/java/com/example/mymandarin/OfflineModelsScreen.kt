@@ -136,8 +136,11 @@ fun OfflineModelsScreen(
 
         Text("NLLB offline translation", style = MaterialTheme.typography.titleMedium)
         Text(if (s.nllbReady) "Available · German / English / Mandarin" else "Not installed · requires about 658 MB for the model")
+        if (!s.nllb.isSharedModelsFolderConfigured()) {
+            Text("Choose the shared Downloads folder above before downloading NLLB.")
+        }
         Button(
-            enabled = !busy && !s.nllbReady,
+            enabled = !busy && !s.nllbReady && s.nllb.isSharedModelsFolderConfigured(),
             onClick = {
                 scope.launch {
                     busy = true
@@ -157,8 +160,13 @@ fun OfflineModelsScreen(
 
         Text("Qwen offline voice", style = MaterialTheme.typography.titleMedium)
         Text(if (qwenReady) "Available · German / English / Mandarin voice" else "Not installed · approximately 860 MB of model files")
+        if (!s.nllb.isSharedModelsFolderConfigured()) {
+            Text("Choose the shared Downloads folder above before downloading Qwen. Interrupted downloads can be resumed when you retry.")
+        } else {
+            Text("If a Qwen download is interrupted, retrying continues from the saved partial file.")
+        }
         Button(
-            enabled = !busy && !qwenReady,
+            enabled = !busy && !qwenReady && s.nllb.isSharedModelsFolderConfigured(),
             onClick = {
                 scope.launch {
                     busy = true
