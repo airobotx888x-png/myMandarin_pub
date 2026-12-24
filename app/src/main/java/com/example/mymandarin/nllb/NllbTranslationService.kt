@@ -33,6 +33,7 @@ class NllbTranslationService(context: Context) {
     fun setSharedModelsTreeUri(uri: Uri) = modelManager.setSharedModelsTreeUri(uri)
     fun isSharedModelsFolderConfigured(): Boolean = modelManager.isSharedModelsFolderConfigured()
     suspend fun publishLocalModelToShared(): Boolean = modelManager.publishLocalModelToShared()
+    fun deleteSharedModel(): Unit = modelManager.deleteSharedModel()
     fun modelSizeBytes(): Long = modelManager.installedSizeBytes()
     fun availableStorageBytes(): Long = modelManager.availableFreeBytes()
 
