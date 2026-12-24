@@ -37,6 +37,8 @@ android {
             pickFirsts += "META-INF/NOTICE.md"
             // Two language-detection dependencies bundle a README at the same archive path.
             pickFirsts += "README.md"
+            // Keep both German and English LanguageTool module descriptors in the APK.
+            merges += "META-INF/org/languagetool/language-module.properties"
         }
     }
 
