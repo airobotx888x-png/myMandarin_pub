@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,12 +21,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
 
-/** Light green for pronunciation lines on the dark block. */
+/** Light green for pronunciation lines on the black result block. */
 private val PronGreen = Color(0xFF9BD9B5)
 
+/** Mint entry box with black text. */
+private fun splitInputColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = Color.Black,
+    unfocusedTextColor = Color.Black,
+    focusedContainerColor = MintBtn,
+    unfocusedContainerColor = MintBtn,
+    focusedBorderColor = DarkGreen,
+    unfocusedBorderColor = DarkGreen,
+    focusedLabelColor = Color.Black,
+    unfocusedLabelColor = Color.Black,
+    cursorColor = Color.Black
+)
+
 /**
- * Split-screen translate: the top half is the counterpart's view, turned upside down,
- * and the bottom half is the user's own input and result. Alternative to the normal Translate view.
+ * Split-screen translate. Top half: the counterpart's view, turned upside down, with English and
+ * Chinese characters. Bottom half: mint entry box, then Chinese characters, pinyin, Turkish
+ * pronunciation (per the Help setting) and German. Alternative to the normal Translate view.
  */
 @Composable
 fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
@@ -34,7 +49,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Top half: counterpart, turned upside down. Chinese characters dark red, pinyin dark green.
+        // Top half: counterpart, turned upside down. English and Chinese characters.
         Column(
             Modifier
                 .fillMaxWidth()
@@ -43,18 +58,18 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            Text(text = r?.en.orEmpty().ifBlank { "…" }, color = DarkGreen, fontSize = 18.sp)
             Text(
                 text = r?.zh.orEmpty().ifBlank { "…" },
                 color = CardRed,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
-            Text(text = r?.py.orEmpty(), color = DarkGreen, fontSize = 16.sp)
         }
 
-        // Bottom half: the user's input and results.
+        // Bottom half: mint entry box with black text.
         OutlinedTextField(
-            colors = appInputColors(),
+            colors = splitInputColors(),
             value = s.input,
             onValueChange = { s.input = it },
             label = { Text("Your text", fontWeight = FontWeight.Bold) },
@@ -73,11 +88,25 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
         if (s.error.isNotBlank()) {
             Text(text = s.error, color = CardRed)
         }
+
+        // Bottom output: Chinese characters, pinyin, Turkish pronunciation, German.
         if (r != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = "English: ${r.en}", color = YellowText, fontSize = 18.sp)
-                Text(text = "German: ${r.de}", color = YellowText, fontSize = 18.sp)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(Color.Black)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = r.zh.ifBlank { "…" },
+                    color = Color.White,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                if (r.py.isNotBlank()) Text(text = r.py, color = PronGreen, fontSize = 16.sp)
                 if (r.tr.isNotBlank()) Text(text = r.tr, color = PronGreen, fontSize = 16.sp)
+                Text(text = "German: ${r.de}", color = YellowText, fontSize = 18.sp)
             }
         }
     }
