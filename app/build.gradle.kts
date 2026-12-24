@@ -35,6 +35,8 @@ android {
             // Multiple transitive libraries package the same license text.
             pickFirsts += "META-INF/LICENSE.md"
             pickFirsts += "META-INF/NOTICE.md"
+            // Two language-detection dependencies bundle a README at the same archive path.
+            pickFirsts += "README.md"
         }
     }
 
