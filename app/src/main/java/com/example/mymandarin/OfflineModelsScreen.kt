@@ -52,6 +52,10 @@ fun OfflineModelsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val qwen = remember(context) { QwenVoiceEngine(context) }
+    val chineseProofreader = remember(context) { ChineseProofreader(context) }
+    var chineseProofreadReady by remember { mutableStateOf(chineseProofreader.isVerifiedInstalled()) }
+    var chineseProofreadProgress by remember { mutableStateOf(0f) }
+    var chineseProofreadMessage by remember { mutableStateOf("") }
     val status = remember { mutableStateMapOf<Lang, String>() }
     var busy by remember { mutableStateOf(false) }
     var selectedPack by remember { mutableStateOf("NLLB translation") }
@@ -229,6 +233,36 @@ fun OfflineModelsScreen(
                 }
             }
         }
+        GreenTag("Offline Mandarin proofreading · 简体 / 繁體")
+        Text(
+            if (chineseProofreadReady) "MacBERT CSC · installed and verified · runs locally without internet"
+            else "Optional MacBERT Chinese spelling-correction model · about 475 MB download. Apache-2.0. Text stays on this device.",
+            color = Color.White,
+            fontSize = 14.sp
+        )
+        Button(
+            colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            enabled = !busy && !chineseProofreadReady,
+            onClick = {
+                scope.launch {
+                    busy = true
+                    chineseProofreadProgress = 0f
+                    chineseProofreadMessage = "Downloading the Chinese proofreading model over unmetered Wi-Fi…"
+                    val failure = runCatching {
+                        chineseProofreader.install { p -> chineseProofreadProgress = p }
+                    }.exceptionOrNull()
+                    chineseProofreadReady = chineseProofreader.isVerifiedInstalled()
+                    chineseProofreadMessage = failure?.message ?: "Chinese proofreading model installed and verified."
+                    busy = false
+                }
+            }
+        ) { Text(if (chineseProofreadReady) "Mandarin proofreading ready" else "Download Mandarin proofreading model") }
+        if (busy && chineseProofreadProgress > 0f) {
+            Text("Mandarin proofreading download: ${(chineseProofreadProgress * 100).toInt()}%")
+        }
+        if (chineseProofreadMessage.isNotBlank()) Text(chineseProofreadMessage, color = Color.White)
+
         GreenTag("This APK's local working copy")
         Text("Remove only the private working copy for the selected NLLB or Qwen pack. The shared master in Downloads is kept, so this APK can restore it later.")
         if (selectedPack == "NLLB translation" || selectedPack == "Qwen voice") {
