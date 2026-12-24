@@ -23,6 +23,10 @@ Last reviewed: 24 Dec 2026. Priority order: top first.
 
 - [x] Translate split-screen view, opened with the Split button (code done 24 Dec; device check open).
 - [ ] Input colours: check the mint fields and black text on a device.
+- [ ] Split view: check the layout on a device. Decide whether the English line should sit on the mint background (it is dark green now).
+- [ ] Pronunciation lines: Turkish and German pronunciation only appear when the translation has curated data. Decide whether online and offline results should show them too.
+- [ ] Working label: check the yellow-on-black label on a device.
+- [ ] Port to `branchWork` (private repo): version names `1.<run number>`, the working label, and the split view changes are only on the public copy so far.
 
 ## Repository
 

@@ -2,6 +2,14 @@
 
 Finished work on `branchWork`, newest first. Commits are on GitHub unless marked local.
 
+## 24 Dec 2026 (public copy, later)
+
+- **Version names:** the CI now names builds `1.<run number>` (public copy, 4a9c12b). Build 3 gave `myMANDARIN-v1.3.apk` at 10:45 CET.
+- **Working label:** the "Working…" label is yellow on a black chip for readability (public copy, b668c2e). Device check open.
+- **Split view layout:** mint entry box with black text; top half shows English and Chinese characters; bottom output shows Chinese characters, pinyin, Turkish and German pronunciation (5e3e4fc, device check open).
+- **Split view output:** German pronunciation shown instead of repeating the German sentence (1c01fa1).
+- **APK folder:** the public copy keeps v0.2 and v1.3, within the 3-APK limit.
+
 ## 24 Dec 2026
 
 - **Split-screen translate:** a Split button on the translate screen opens the split view. The top half is turned upside down and shows the Chinese characters and pinyin. The bottom half is the input and result. Not built on CI yet.
