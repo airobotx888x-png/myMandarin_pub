@@ -83,11 +83,42 @@ class QwenVoiceEngine(context: Context) {
 
     /** Restore the shared master into this APK's private GGUF working directory. */
     suspend fun prepareSharedModels(): Boolean = withContext(Dispatchers.IO) {
-        if (File(modelsDir, GENERAL_TALKER).isFile && File(modelsDir, GENERAL_TALKER).length() == TALKER_BYTES &&
-            File(modelsDir, GENERAL_CODEC).isFile && File(modelsDir, GENERAL_CODEC).length() == CODEC_BYTES) return@withContext true
+        // Do not trust size-only local cache checks before loading multi-hundred-MB GGUF files.
+        val localFiles = listOf(
+            GENERAL_TALKER to (TALKER_BYTES to TALKER_SHA),
+            GENERAL_CODEC to (CODEC_BYTES to CODEC_SHA)
+        )
+        val localValid = localFiles.all { (name, expected) ->
+            val file = File(modelsDir, name)
+            file.isFile && file.length() == expected.first && sha256File(file) == expected.second
+        }
+        if (localValid) return@withContext true
+        // Remove damaged local copies so the verified shared archive can restore cleanly.
+        localFiles.forEach { (name, _) ->
+            val file = File(modelsDir, name)
+            if (file.exists() && (!file.isFile || file.length() != localFiles.first { it.first == name }.second.first)) {
+                file.delete()
+            }
+        }
         if (!sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)) return@withContext false
         sharedStore.restoreExternalInto(sharedFolderName, modelsDir, sharedFiles, sharedMetadataName)
-        hasLocalGeneralModels()
+        localFiles.all { (name, expected) ->
+            val file = File(modelsDir, name)
+            file.isFile && file.length() == expected.first && sha256File(file) == expected.second
+        }
+    }
+
+    private fun sha256File(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(1024 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun hasLocalGeneralModels(): Boolean =
