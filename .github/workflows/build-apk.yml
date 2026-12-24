@@ -26,7 +26,7 @@ jobs:
 
       - name: Set version
         run: |
-          echo "VERSION_NAME=0.${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=1.${{ github.run_number }}" >> "$GITHUB_ENV"
           echo "VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
 
       - name: Build debug APK
