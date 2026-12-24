@@ -265,6 +265,28 @@ fun MyMandarinApp() {
         val spoken = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (!spoken.isNullOrBlank()) s.input = spoken
     }
+    val sharedModelsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+                s.nllb.setSharedModelsTreeUri(uri)
+                scope.launch {
+                    val published = runCatching { s.nllb.publishLocalModelToShared() }.getOrDefault(false)
+                    s.nllbReady = s.nllb.isModelReady()
+                    s.nllbMessage = if (published) "Existing NLLB model copied to shared Downloads storage." else "Shared model folder selected."
+                }
+            }.onFailure { toast(context, it.message ?: "Could not access the selected folder.") }
+        }
+    }
+    val chooseSharedModelsFolder: () -> Unit = {
+        sharedModelsLauncher.launch(null)
+    }
+
     val onSpeak: () -> Unit = {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -292,7 +314,7 @@ fun MyMandarinApp() {
                         s.sub == Sub.IMPORT -> ImportExportScreen(onBack = { s.sub = null })
                         s.sub == Sub.MODELS -> OfflineModelsScreen(onBack = { s.sub = null })
                         else -> when (s.tab) {
-                            MainTab.TRANSLATE -> TranslateScreen(s, scope, tts, onSpeak)
+                            MainTab.TRANSLATE -> TranslateScreen(s, scope, tts, onSpeak, chooseSharedModelsFolder)
                             MainTab.CATEGORY -> CategoryScreen(s)
                             MainTab.FAVS -> FavoritesScreen(s)
                             MainTab.HISTORY -> HistoryScreen(s)
@@ -533,7 +555,8 @@ fun TranslateScreen(
     s: AppState,
     scope: CoroutineScope,
     tts: TextToSpeech,
-    onSpeak: () -> Unit
+    onSpeak: () -> Unit,
+    onChooseSharedModelsFolder: () -> Unit
 ) {
     val context = LocalContext.current
     val qwenVoice = remember(context) { QwenVoiceEngine(context) }
@@ -572,6 +595,11 @@ fun TranslateScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        Button(onClick = onChooseSharedModelsFolder, modifier = Modifier.fillMaxWidth()) {
+            Text(if (s.nllb.isSharedModelsFolderConfigured()) "Change shared model folder" else "Choose shared Downloads folder")
+        }
+        Text("Select or create Downloads/myMandarin/models. Other installed APK versions can reuse the verified model from this folder.", color = Color.White, fontSize = 12.sp)
+
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
