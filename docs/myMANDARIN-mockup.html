@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>myMANDARIN – clickable mockup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050706;font-family:Inter,system-ui,sans-serif;color:#EEF3F0}
+.layout{display:flex;gap:32px;padding:32px;min-height:100vh;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.nav{width:240px;background:#0E1310;border:1px solid #1E2823;border-radius:16px;padding:16px}
+.nav h3{margin:0 0 10px;font-size:13px;color:#8A9891;font-weight:600}
+.nav button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#C5D1CB;padding:8px 10px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+.nav button.on,.nav button:hover{background:#131A16;color:#34D399}
+.phone{width:390px;height:844px;background:var(--bg);color:var(--text);border-radius:36px;border:8px solid #1E2823;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.screen{flex:1;min-height:0;overflow-y:auto;padding:56px 20px 12px;display:flex;flex-direction:column;gap:12px}
+.h1{font-size:26px;font-weight:700;letter-spacing:-.4px}
+.h2{font-size:20px;font-weight:700;letter-spacing:-.2px}
+.sub{font-size:13px;color:#8A9891;margin-top:2px}
+.muted{color:var(--text);opacity:.8;font-size:13px}
+.card{background:var(--card);color:var(--text);border:0;border-radius:16px;padding:14px 16px}
+.backrow{position:sticky;top:0;z-index:4;background:#1B8A55;padding:4px 0 8px;margin-top:-56px}
+.backbtn{border:0;border-radius:12px;padding:9px 16px;font:inherit;font-weight:700;background:#8B1A1A;color:#FFDE00;cursor:pointer}
+.symbox{width:96px;flex:none;background:#0E5A36;color:#fff;border:1px solid #fff;border-radius:8px;padding:6px 8px;font-weight:700;font-size:15px;text-align:center}
+:root{--bg:#B8200C;--card:#5A0F05;--text:#FFFFFF;--accent:#FFDE00;--onaccent:#5A0F05}
+.mapimg{width:100%;height:120px;object-fit:contain;cursor:pointer;display:block}
+.mapfull{position:absolute;inset:0;background:#000;z-index:10;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mapfull img{width:100%;height:100%;object-fit:contain}
+
+.lbl{font-size:13px;color:var(--text);font-weight:700;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+.seg{display:flex;background:#18201C;border-radius:12px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;color:#8A9891;border-radius:9px;padding:8px 0;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.seg button.on{background:#131A16;color:#EEF3F0}
+.btn{border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:600;color:var(--onaccent);background:var(--accent);cursor:pointer;width:100%}
+.btn:disabled{opacity:.6;cursor:default}
+.ghost{background:#131A16;border:1px solid #1E2823;color:#EEF3F0;font:inherit;font-size:14px;padding:9px 6px;border-radius:10px;font-weight:500;cursor:pointer;flex:1}
+.ibtn{width:40px;height:40px;border-radius:12px;border:1px solid #1E2823;background:#131A16;color:#EEF3F0;font:inherit;font-weight:600;cursor:pointer;flex:none}
+.pill{height:40px;padding:0 14px;border-radius:999px;border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chip{border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;border:1px solid #1E2823;background:transparent;color:#8A9891;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #18211D}
+.item:last-child{border-bottom:0}
+.thumb{width:56px;height:56px;border-radius:12px;flex:none;background:linear-gradient(160deg,#34D399,#065F46)}
+.badge{width:44px;height:44px;border-radius:12px;background:#0E2A21;color:#34D399;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none}
+.textarea{width:100%;background:transparent;border:0;outline:none;resize:none;font:inherit;font-size:19px;color:#EEF3F0;min-height:72px;padding:0}
+.search{width:100%;background:#131A16;border:1px solid #1E2823;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;color:#EEF3F0;outline:none}
+.input{width:100%;background:#131A16;border:1px solid #1E2823;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;color:#EEF3F0;outline:none}
+.drop{background:#131A16;border:1.5px dashed #33413A;border-radius:16px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#EEF3F0;width:100%;cursor:pointer;font:inherit}
+.dash{background:transparent;border:1.5px dashed #33413A;border-radius:16px;padding:16px;font:inherit;font-size:15px;font-weight:600;color:#34D399;cursor:pointer;width:100%}
+.sw{width:48px;height:28px;border-radius:999px;border:0;position:relative;cursor:pointer;flex:none}
+.sw span{position:absolute;top:3px;width:22px;height:22px;border-radius:999px;background:#fff}
+.tabbar{display:flex;justify-content:space-around;background:#0B0F0D;border-top:1px solid #1E2823;padding:8px 8px 22px}
+.tabbar button{background:none;border:0;color:#66756E;font:inherit;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px;width:80px;cursor:pointer}
+.tabbar button.on{color:#059669;font-weight:600}
+.table{background:#131A16;border:1px solid #1E2823;border-radius:16px;overflow:hidden}
+.table .head{display:flex;font-size:11px;font-weight:600;color:#66756E;text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;background:#101512;border-bottom:1px solid #18211D}
+.table .r{display:flex;align-items:center;font-size:14px;padding:11px 14px;border-bottom:1px solid #18211D}
+.table .r:last-child{border-bottom:0}
+.lipsfab{position:absolute;top:12px;right:14px;z-index:5;border:0;background:#0E2A21;color:#34D399;width:36px;height:36px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.toast{position:absolute;left:20px;right:20px;bottom:90px;background:#18211D;border:1px solid #33413A;border-radius:12px;padding:10px 14px;font-size:14px;text-align:center}
+.tree button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#EEF3F0;padding:14px 16px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.tree .kid{padding:10px 16px 10px 64px;font-size:14px;font-weight:400;color:#C5D1CB;border-top:1px solid #18211D}
+.tree .box{background:#131A16;border:1px solid #1E2823;border-radius:16px;overflow:hidden;margin-bottom:10px}
+/* Eingabefelder hellgrün, Überschriften der Felder fett */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{background:#DDF6E8 !important;color:#00331C !important;border:2px solid #1B8A55 !important;border-radius:12px !important}
+input::placeholder,textarea::placeholder{color:#3E6B54 !important;opacity:1}
+label,.field-label,.input-label{font-weight:700}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="nav">
+    <h3>Screens</h3>
+    <div id="nav"></div>
+  </aside>
+  <main class="phone" id="phone"></main>
+</div>
+
+<script>
+const S = {
+  favs: [{ name: 'Shopping clothes', entries: [] }], renaming: null, theme: 'china', mapBig: false,
+  screen: 'translate', input: '', swap: false, listening: false, busy: false, done: false,
+  copied: false, saved: false, spoken: false, toast: '',
+  filter: 'all', pins: { shop: true },
+  wl: 'de',
+  tab: 'import', file: false, lang: 'de', exp: 'shop', fmt: 'csv', pron: true, dl: '', imp: false,
+  bStep: 1, bLang: 'de', bDone: false,
+  q: '', src: 'wiki', sel: -1, searching: false,
+  ptab: 'a', playing: false,
+  open: { translate: true }
+};
+
+const DEMO_ROWS = [{"de": "Apfel", "en": "apple", "zh": "苹果", "py": "píngguǒ", "tr": "Ping-kuo", "dePron": "Ping-guo"}, {"de": "Birne", "en": "pear", "zh": "梨", "py": "lí", "tr": "li", "dePron": "li"}, {"de": "Orange", "en": "orange", "zh": "橙子", "py": "chéngzi", "tr": "Çeng-çı", "dePron": "Tscheng-ze"}, {"de": "Banane", "en": "banana", "zh": "香蕉", "py": "xiāngjiāo", "tr": "şyang-çyau", "dePron": "schiang-tschiau"}, {"de": "Erdbeere", "en": "strawberry", "zh": "草莓", "py": "cǎoméi", "tr": "Çau-mey", "dePron": "Zau-mei"}, {"de": "Kirsche", "en": "cherry", "zh": "樱桃", "py": "yīngtao", "tr": "ing-Tau", "dePron": "ing-Tau"}, {"de": "Traube", "en": "grape", "zh": "葡萄", "py": "pútao", "tr": "Pu-Tau", "dePron": "Pu-Tau"}, {"de": "Pfirsich", "en": "peach", "zh": "桃子", "py": "táozi", "tr": "Tau-çı", "dePron": "Tau-ze"}, {"de": "Pflaume", "en": "plum", "zh": "李子", "py": "lǐzi", "tr": "li-çı", "dePron": "li-ze"}, {"de": "Zitrone", "en": "lemon", "zh": "柠檬", "py": "níngméng", "tr": "ning-meng", "dePron": "ning-meng"}, {"de": "Wassermelone", "en": "watermelon", "zh": "西瓜", "py": "xīguā", "tr": "şi-kua", "dePron": "schi-gua"}, {"de": "Aprikose", "en": "apricot", "zh": "杏", "py": "xìng", "tr": "şing", "dePron": "sching"}, {"de": "Heidelbeere", "en": "blueberry", "zh": "蓝莓", "py": "lánméi", "tr": "lan-mey", "dePron": "lan-mei"}, {"de": "Himbeere", "en": "raspberry", "zh": "覆盆子", "py": "fùpénzi", "tr": "fu-Pen-çı", "dePron": "fu-Pen-ze"}, {"de": "Johannisbeere", "en": "redcurrant", "zh": "红醋栗", "py": "hóng cùlì", "tr": "hong-Çu-li", "dePron": "hong-Zu-li"}, {"de": "Maracuja", "en": "passion fruit", "zh": "百香果", "py": "bǎixiāngguǒ", "tr": "pay-şyang-kuo", "dePron": "bai-schiang-guo"}, {"de": "Mangostan", "en": "mangosteen", "zh": "山竹", "py": "shānzhú", "tr": "şan-çu", "dePron": "schan-tschu"}, {"de": "Longan", "en": "longan", "zh": "龙眼", "py": "lóngyǎn", "tr": "long-yen", "dePron": "long-jen"}, {"de": "Litschi", "en": "lychee", "zh": "荔枝", "py": "lìzhī", "tr": "li-çı", "dePron": "li-tsche"}, {"de": "Drachenfrucht", "en": "dragon fruit", "zh": "火龙果", "py": "huǒlóngguǒ", "tr": "huo-long-kuo", "dePron": "huo-long-guo"}, {"de": "Durian", "en": "durian", "zh": "榴莲", "py": "liúlián", "tr": "lyu-lyen", "dePron": "liu-lien"}, {"de": "Papaya", "en": "papaya", "zh": "木瓜", "py": "mùguā", "tr": "mu-kua", "dePron": "mu-gua"}, {"de": "Guave", "en": "guava", "zh": "番石榴", "py": "fānshíliú", "tr": "fan-şı-lyu", "dePron": "fan-sche-liu"}, {"de": "Rambutan", "en": "rambutan", "zh": "红毛丹", "py": "hóngmáodān", "tr": "hong-mau-tan", "dePron": "hong-mau-dan"}, {"de": "Sternfrucht", "en": "starfruit", "zh": "杨桃", "py": "yángtáo", "tr": "yang-Tau", "dePron": "jang-Tau"}, {"de": "Ananas", "en": "pineapple", "zh": "菠萝", "py": "bōluó", "tr": "po-luo", "dePron": "bo-luo"}, {"de": "Mango", "en": "mango", "zh": "芒果", "py": "mángguǒ", "tr": "mang-kuo", "dePron": "mang-guo"}, {"de": "Kiwi", "en": "kiwi", "zh": "猕猴桃", "py": "míhóutáo", "tr": "mi-ho-Tau", "dePron": "mi-ho-Tau"}, {"de": "Kokosnuss", "en": "coconut", "zh": "椰子", "py": "yēzi", "tr": "ye-çı", "dePron": "je-ze"}, {"de": "Jackfruit", "en": "jackfruit", "zh": "菠萝蜜", "py": "bōluómì", "tr": "po-luo-mi", "dePron": "bo-luo-mi"}, {"de": "Tomate", "en": "tomato", "zh": "番茄", "py": "fānqié", "tr": "fan-Çye", "dePron": "fan-Tschie"}, {"de": "Gurke", "en": "cucumber", "zh": "黄瓜", "py": "huángguā", "tr": "huang-kua", "dePron": "huang-gua"}, {"de": "Karotte", "en": "carrot", "zh": "胡萝卜", "py": "húluóbo", "tr": "hu-luo-po", "dePron": "hu-luo-bo"}, {"de": "Zwiebel", "en": "onion", "zh": "洋葱", "py": "yángcōng", "tr": "yang-Çong", "dePron": "jang-Zong"}, {"de": "Kartoffel", "en": "potato", "zh": "土豆", "py": "tǔdòu", "tr": "Tu-to", "dePron": "Tu-do"}, {"de": "Paprika", "en": "bell pepper", "zh": "甜椒", "py": "tiánjiāo", "tr": "Tyen-çyau", "dePron": "Tien-tschiau"}, {"de": "Brokkoli", "en": "broccoli", "zh": "西兰花", "py": "xīlánhuā", "tr": "şi-lan-hua", "dePron": "schi-lan-hua"}, {"de": "Blumenkohl", "en": "cauliflower", "zh": "花椰菜", "py": "huāyēcài", "tr": "hua-ye-Çay", "dePron": "hua-je-Zai"}, {"de": "Spinat", "en": "spinach", "zh": "菠菜", "py": "bōcài", "tr": "po-Çay", "dePron": "bo-Zai"}, {"de": "Salat", "en": "lettuce", "zh": "生菜", "py": "shēngcài", "tr": "şeng-Çay", "dePron": "scheng-Zai"}, {"de": "Weißkohl", "en": "cabbage", "zh": "卷心菜", "py": "juǎnxīncài", "tr": "çüen-şin-Çay", "dePron": "tschüen-schin-Zai"}, {"de": "Lauch", "en": "leek", "zh": "韭葱", "py": "jiǔcōng", "tr": "çyu-Çong", "dePron": "tschiu-Zong"}, {"de": "Sellerie", "en": "celery", "zh": "芹菜", "py": "qíncài", "tr": "Çin-Çay", "dePron": "Tschin-Zai"}, {"de": "Erbsen", "en": "peas", "zh": "豌豆", "py": "wāndòu", "tr": "uan-to", "dePron": "uan-do"}, {"de": "Zucchini", "en": "zucchini", "zh": "西葫芦", "py": "xīhúlu", "tr": "şi-hu-lu", "dePron": "schi-hu-lu"}, {"de": "Chinakohl", "en": "napa cabbage", "zh": "大白菜", "py": "dàbáicài", "tr": "ta-pay-Çay", "dePron": "da-bai-Zai"}, {"de": "Pak Choi", "en": "bok choy", "zh": "小白菜", "py": "xiǎobáicài", "tr": "şyau-pay-Çay", "dePron": "schiau-bai-Zai"}, {"de": "Mungobohnensprossen", "en": "mung bean sprouts", "zh": "绿豆芽", "py": "lǜdòuyá", "tr": "lü-to-ya", "dePron": "lü-do-ja"}, {"de": "Wasserspinat", "en": "water spinach", "zh": "空心菜", "py": "kōngxīncài", "tr": "Kong-şin-Çay", "dePron": "Kong-schin-Zai"}, {"de": "Bittermelone", "en": "bitter melon", "zh": "苦瓜", "py": "kǔguā", "tr": "Ku-kua", "dePron": "Ku-gua"}, {"de": "Kürbis", "en": "pumpkin", "zh": "南瓜", "py": "nánguā", "tr": "nang-ua", "dePron": "nang-ua"}, {"de": "Lotuswurzel", "en": "lotus root", "zh": "莲藕", "py": "liánǒu", "tr": "lyen-o", "dePron": "lien-o"}, {"de": "Shiitake", "en": "shiitake", "zh": "香菇", "py": "xiānggū", "tr": "şyang-ku", "dePron": "schiang-gu"}, {"de": "Bambussprossen", "en": "bamboo shoots", "zh": "竹笋", "py": "zhúsǔn", "tr": "çu-sun", "dePron": "tschu-sun"}, {"de": "Taro", "en": "taro", "zh": "芋头", "py": "yùtou", "tr": "ü-To", "dePron": "ü-To"}, {"de": "Süßkartoffel", "en": "sweet potato", "zh": "红薯", "py": "hóngshǔ", "tr": "hong-şu", "dePron": "hong-schu"}, {"de": "Okra", "en": "okra", "zh": "秋葵", "py": "qiūkuí", "tr": "Çyu-Kuey", "dePron": "Tschiu-Kuei"}, {"de": "Rettich", "en": "radish", "zh": "萝卜", "py": "luóbo", "tr": "luo-po", "dePron": "luo-bo"}, {"de": "Frühlingszwiebel", "en": "spring onion", "zh": "葱", "py": "cōng", "tr": "Çong", "dePron": "Zong"}, {"de": "Chili", "en": "chili", "zh": "辣椒", "py": "làjiāo", "tr": "la-çyau", "dePron": "la-tschiau"}, {"de": "Lachs", "en": "salmon", "zh": "三文鱼", "py": "sānwényú", "tr": "san-un-ü", "dePron": "san-un-ü"}, {"de": "Thunfisch", "en": "tuna", "zh": "金枪鱼", "py": "jīnqiāngyú", "tr": "çin-Çyang-ü", "dePron": "tschin-Tschiang-ü"}, {"de": "Forelle", "en": "trout", "zh": "鳟鱼", "py": "zūnyú", "tr": "çun-ü", "dePron": "zun-ü"}, {"de": "Karpfen", "en": "carp", "zh": "鲤鱼", "py": "lǐyú", "tr": "li-ü", "dePron": "li-ü"}, {"de": "Hering", "en": "herring", "zh": "鲱鱼", "py": "fēiyú", "tr": "fey-ü", "dePron": "fei-ü"}, {"de": "Kabeljau", "en": "cod", "zh": "鳕鱼", "py": "xuěyú", "tr": "şüe-ü", "dePron": "schüe-ü"}, {"de": "Sardine", "en": "sardine", "zh": "沙丁鱼", "py": "shādīngyú", "tr": "şa-ting-ü", "dePron": "scha-ding-ü"}, {"de": "Makrele", "en": "mackerel", "zh": "鲭鱼", "py": "qīngyú", "tr": "Çing-ü", "dePron": "Tsching-ü"}, {"de": "Seezunge", "en": "sole", "zh": "比目鱼", "py": "bǐmùyú", "tr": "pi-mu-ü", "dePron": "bi-mu-ü"}, {"de": "Aal", "en": "eel", "zh": "鳗鱼", "py": "mányú", "tr": "man-ü", "dePron": "man-ü"}, {"de": "Hecht", "en": "pike", "zh": "狗鱼", "py": "gǒuyú", "tr": "ko-ü", "dePron": "go-ü"}, {"de": "Zander", "en": "pikeperch", "zh": "梭鲈", "py": "suōlú", "tr": "suo-lu", "dePron": "suo-lu"}, {"de": "Tilapia", "en": "tilapia", "zh": "罗非鱼", "py": "luófēiyú", "tr": "luo-fey-ü", "dePron": "luo-fei-ü"}, {"de": "Dorade", "en": "sea bream", "zh": "鲷鱼", "py": "diāoyú", "tr": "tyau-ü", "dePron": "diau-ü"}, {"de": "Tintenfisch", "en": "squid", "zh": "鱿鱼", "py": "yóuyú", "tr": "yu-ü", "dePron": "ju-ü"}, {"de": "Huhn", "en": "chicken", "zh": "鸡肉", "py": "jīròu", "tr": "çi-jo", "dePron": "tschi-ro"}, {"de": "Schwein", "en": "pork", "zh": "猪肉", "py": "zhūròu", "tr": "çu-jo", "dePron": "tschu-ro"}, {"de": "Rind", "en": "beef", "zh": "牛肉", "py": "niúròu", "tr": "nyu-jo", "dePron": "niu-ro"}, {"de": "Lamm", "en": "lamb", "zh": "羊肉", "py": "yángròu", "tr": "yang-jo", "dePron": "jang-ro"}, {"de": "Ente", "en": "duck", "zh": "鸭肉", "py": "yāròu", "tr": "ya-jo", "dePron": "ja-ro"}, {"de": "Pute", "en": "turkey", "zh": "火鸡肉", "py": "huǒjīròu", "tr": "huo-çi-jo", "dePron": "huo-tschi-ro"}, {"de": "Speck", "en": "bacon", "zh": "培根", "py": "péigēn", "tr": "Pey-ken", "dePron": "Pei-gen"}, {"de": "Wurst", "en": "sausage", "zh": "香肠", "py": "xiāngcháng", "tr": "şyang-Çang", "dePron": "schiang-Tschang"}, {"de": "Hackfleisch", "en": "minced meat", "zh": "肉末", "py": "ròumò", "tr": "jo-mo", "dePron": "ro-mo"}, {"de": "Schinken", "en": "ham", "zh": "火腿", "py": "huǒtuǐ", "tr": "huo-Tuey", "dePron": "huo-Tuei"}, {"de": "Hähnchenbrust", "en": "chicken breast", "zh": "鸡胸肉", "py": "jīxiōngròu", "tr": "çi-şyung-jo", "dePron": "tschi-schiong-ro"}, {"de": "Kalbfleisch", "en": "veal", "zh": "小牛肉", "py": "xiǎoniúròu", "tr": "şyau-nyu-jo", "dePron": "schiau-niu-ro"}, {"de": "Steak", "en": "steak", "zh": "牛排", "py": "niúpái", "tr": "nyu-Pay", "dePron": "niu-Pai"}, {"de": "Schweinerippchen", "en": "spare ribs", "zh": "排骨", "py": "páigǔ", "tr": "Pay-ku", "dePron": "Pai-gu"}, {"de": "Leber", "en": "liver", "zh": "肝", "py": "gān", "tr": "kan", "dePron": "gan"}, {"de": "Brot", "en": "bread", "zh": "面包", "py": "miànbāo", "tr": "myen-pau", "dePron": "mien-bau"}, {"de": "Brötchen", "en": "bread roll", "zh": "小面包", "py": "xiǎo miànbāo", "tr": "şyau-myen-pau", "dePron": "schiau-mien-bau"}, {"de": "Vollkornbrot", "en": "wholemeal bread", "zh": "全麦面包", "py": "quánmài miànbāo", "tr": "Çüen-may-myen-pau", "dePron": "Tschüen-mai-mien-bau"}, {"de": "Toast", "en": "toast", "zh": "吐司", "py": "tǔsī", "tr": "Tu-sı", "dePron": "Tu-se"}, {"de": "Baguette", "en": "baguette", "zh": "法棍", "py": "fǎgùn", "tr": "fa-kun", "dePron": "fa-gun"}, {"de": "Brezel", "en": "pretzel", "zh": "椒盐卷饼", "py": "jiāoyán juǎnbǐng", "tr": "çyau-yen-çüen-ping", "dePron": "tschiau-jen-tschüen-bing"}, {"de": "Croissant", "en": "croissant", "zh": "羊角面包", "py": "yángjiǎo miànbāo", "tr": "yang-çyau-myen-pau", "dePron": "jang-tschiau-mien-bau"}, {"de": "Knäckebrot", "en": "crispbread", "zh": "脆饼", "py": "cuìbǐng", "tr": "Çuey-ping", "dePron": "Zuei-bing"}, {"de": "Roggenbrot", "en": "rye bread", "zh": "黑麦面包", "py": "hēimài miànbāo", "tr": "hey-may-myen-pau", "dePron": "hei-mai-mien-bau"}, {"de": "Bagel", "en": "bagel", "zh": "贝果", "py": "bèiguǒ", "tr": "pey-kuo", "dePron": "bei-guo"}, {"de": "Reis", "en": "rice", "zh": "大米", "py": "dàmǐ", "tr": "ta-mi", "dePron": "da-mi"}, {"de": "Basmatireis", "en": "basmati rice", "zh": "印度香米", "py": "yìndù xiāngmǐ", "tr": "in-tu-şyang-mi", "dePron": "in-du-schiang-mi"}, {"de": "Jasminreis", "en": "jasmine rice", "zh": "茉莉香米", "py": "mòlì xiāngmǐ", "tr": "mo-li-şyang-mi", "dePron": "mo-li-schiang-mi"}, {"de": "Klebreis", "en": "glutinous rice", "zh": "糯米", "py": "nuòmǐ", "tr": "nuo-mi", "dePron": "nuo-mi"}, {"de": "Vollkornreis", "en": "brown rice", "zh": "糙米", "py": "cāomǐ", "tr": "Çau-mi", "dePron": "Zau-mi"}, {"de": "Risottoreis", "en": "risotto rice", "zh": "意大利米", "py": "yìdàlìmǐ", "tr": "i-ta-li-mi", "dePron": "i-da-li-mi"}, {"de": "Reisbrei", "en": "rice porridge", "zh": "粥", "py": "zhōu", "tr": "ço", "dePron": "tscho"}, {"de": "gekochter Reis", "en": "cooked rice", "zh": "米饭", "py": "mǐfàn", "tr": "mi-fan", "dePron": "mi-fan"}, {"de": "Sushireis", "en": "sushi rice", "zh": "寿司米", "py": "shòusīmǐ", "tr": "şo-sı-mi", "dePron": "scho-se-mi"}, {"de": "Wildreis", "en": "wild rice", "zh": "野米", "py": "yěmǐ", "tr": "ye-mi", "dePron": "je-mi"}, {"de": "Nudeln", "en": "noodles", "zh": "面条", "py": "miàntiáo", "tr": "myen-Tyau", "dePron": "mien-Tiau"}, {"de": "Spaghetti", "en": "spaghetti", "zh": "意大利面", "py": "yìdàlì miàn", "tr": "i-ta-li-myen", "dePron": "i-da-li-mien"}, {"de": "Penne", "en": "penne", "zh": "通心粉", "py": "tōngxīnfěn", "tr": "Tong-şin-fen", "dePron": "Tong-schin-fen"}, {"de": "Lasagneplatten", "en": "lasagna sheets", "zh": "千层面", "py": "qiāncéngmiàn", "tr": "Çyen-Çeng-myen", "dePron": "Tschien-Zeng-mien"}, {"de": "Eiernudeln", "en": "egg noodles", "zh": "鸡蛋面", "py": "jīdàn miàn", "tr": "çi-tan-myen", "dePron": "tschi-dan-mien"}, {"de": "Glasnudeln", "en": "glass noodles", "zh": "粉丝", "py": "fěnsī", "tr": "fen-sı", "dePron": "fen-se"}, {"de": "Ramen", "en": "ramen", "zh": "拉面", "py": "lāmiàn", "tr": "la-myen", "dePron": "la-mien"}, {"de": "Udon", "en": "udon", "zh": "乌冬面", "py": "wūdōngmiàn", "tr": "u-tong-myen", "dePron": "u-dong-mien"}, {"de": "Reisnudeln", "en": "rice noodles", "zh": "米粉", "py": "mǐfěn", "tr": "mi-fen", "dePron": "mi-fen"}, {"de": "Soba", "en": "soba", "zh": "荞麦面", "py": "qiáomàimiàn", "tr": "Çyau-may-myen", "dePron": "Tschiau-mai-mien"}, {"de": "Wasser", "en": "water", "zh": "水", "py": "shuǐ", "tr": "şuey", "dePron": "schuei"}, {"de": "Mineralwasser", "en": "mineral water", "zh": "矿泉水", "py": "kuàngquánshuǐ", "tr": "Kuang-Çüen-şuey", "dePron": "Kuang-Tschüen-schuei"}, {"de": "Sprudelwasser", "en": "sparkling water", "zh": "气泡水", "py": "qìpàoshuǐ", "tr": "Çi-Pau-şuey", "dePron": "Tschi-Pau-schuei"}, {"de": "stilles Wasser", "en": "still water", "zh": "无气矿泉水", "py": "wúqì kuàngquánshuǐ", "tr": "u-Çi-Kuang-Çüen-şuey", "dePron": "u-Tschi-Kuang-Tschüen-schuei"}, {"de": "Leitungswasser", "en": "tap water", "zh": "自来水", "py": "zìláishuǐ", "tr": "çı-lay-şuey", "dePron": "ze-lai-schuei"}, {"de": "heißes Wasser", "en": "hot water", "zh": "热水", "py": "rèshuǐ", "tr": "jö-şuey", "dePron": "re-schuei"}, {"de": "kaltes Wasser", "en": "cold water", "zh": "冷水", "py": "lěngshuǐ", "tr": "leng-şuey", "dePron": "leng-schuei"}, {"de": "Zitronenwasser", "en": "lemon water", "zh": "柠檬水", "py": "níngméngshuǐ", "tr": "ning-meng-şuey", "dePron": "ning-meng-schuei"}, {"de": "Eiswasser", "en": "ice water", "zh": "冰水", "py": "bīngshuǐ", "tr": "ping-şuey", "dePron": "bing-schuei"}, {"de": "Trinkwasser", "en": "drinking water", "zh": "饮用水", "py": "yǐnyòngshuǐ", "tr": "in-yung-şuey", "dePron": "in-jong-schuei"}, {"de": "Limonade", "en": "lemonade", "zh": "柠檬汽水", "py": "níngméng qìshuǐ", "tr": "ning-meng-Çi-şuey", "dePron": "ning-meng-Tschi-schuei"}, {"de": "Cola", "en": "cola", "zh": "可乐", "py": "kělè", "tr": "Kö-lö", "dePron": "Ke-le"}, {"de": "Orangenlimonade", "en": "orange soda", "zh": "橙味汽水", "py": "chéngwèi qìshuǐ", "tr": "Çeng-uey-Çi-şuey", "dePron": "Tscheng-uei-Tschi-schuei"}, {"de": "Ginger Ale", "en": "ginger ale", "zh": "姜汁汽水", "py": "jiāngzhī qìshuǐ", "tr": "çyang-çı-Çi-şuey", "dePron": "tschiang-tsche-Tschi-schuei"}, {"de": "Tonic Water", "en": "tonic water", "zh": "汤力水", "py": "tānglìshuǐ", "tr": "Tang-li-şuey", "dePron": "Tang-li-schuei"}, {"de": "Bitter Lemon", "en": "bitter lemon", "zh": "苦柠檬汽水", "py": "kǔ níngméng qìshuǐ", "tr": "Ku-ning-meng-Çi-şuey", "dePron": "Ku-ning-meng-Tschi-schuei"}, {"de": "Cola Zero", "en": "diet cola", "zh": "无糖可乐", "py": "wútáng kělè", "tr": "u-Tang-Kö-lö", "dePron": "u-Tang-Ke-le"}, {"de": "Sprite", "en": "lemon-lime soda", "zh": "雪碧", "py": "xuěbì", "tr": "şüe-pi", "dePron": "schüe-bi"}, {"de": "Fanta", "en": "orange soda", "zh": "芬达", "py": "fēndá", "tr": "fen-ta", "dePron": "fen-da"}, {"de": "Wurzelbier", "en": "root beer", "zh": "根汁汽水", "py": "gēnzhī qìshuǐ", "tr": "ken-çı-Çi-şuey", "dePron": "gen-tsche-Tschi-schuei"}, {"de": "Orangensaft", "en": "orange juice", "zh": "橙汁", "py": "chéngzhī", "tr": "Çeng-çı", "dePron": "Tscheng-tsche"}, {"de": "Apfelsaft", "en": "apple juice", "zh": "苹果汁", "py": "píngguǒzhī", "tr": "Ping-kuo-çı", "dePron": "Ping-guo-tsche"}, {"de": "Traubensaft", "en": "grape juice", "zh": "葡萄汁", "py": "pútaozhī", "tr": "Pu-Tau-çı", "dePron": "Pu-Tau-tsche"}, {"de": "Kirschsaft", "en": "cherry juice", "zh": "樱桃汁", "py": "yīngtáozhī", "tr": "ing-Tau-çı", "dePron": "ing-Tau-tsche"}, {"de": "Ananassaft", "en": "pineapple juice", "zh": "菠萝汁", "py": "bōluózhī", "tr": "po-luo-çı", "dePron": "bo-luo-tsche"}, {"de": "Mangosaft", "en": "mango juice", "zh": "芒果汁", "py": "mángguǒzhī", "tr": "mang-kuo-çı", "dePron": "mang-guo-tsche"}, {"de": "Multivitaminsaft", "en": "multivitamin juice", "zh": "复合维生素果汁", "py": "fùhé wéishēngsù guǒzhī", "tr": "fu-hö-uey-şeng-su-kuo-çı", "dePron": "fu-he-uei-scheng-su-guo-tsche"}, {"de": "Grapefruitsaft", "en": "grapefruit juice", "zh": "西柚汁", "py": "xīyòuzhī", "tr": "şi-yu-çı", "dePron": "schi-ju-tsche"}, {"de": "Zitronensaft", "en": "lemon juice", "zh": "柠檬汁", "py": "níngméngzhī", "tr": "ning-meng-çı", "dePron": "ning-meng-tsche"}, {"de": "Pfirsichsaft", "en": "peach juice", "zh": "桃汁", "py": "táozhī", "tr": "Tau-çı", "dePron": "Tau-tsche"}, {"de": "Fruchtgetränk", "en": "fruit drink", "zh": "果汁饮料", "py": "guǒzhī yǐnliào", "tr": "kuo-çı-in-lyau", "dePron": "guo-tsche-in-liau"}, {"de": "Fruchtsaftschorle", "en": "juice spritzer", "zh": "果汁气泡水", "py": "guǒzhī qìpàoshuǐ", "tr": "kuo-çı-Çi-Pau-şuey", "dePron": "guo-tsche-Tschi-Pau-schuei"}, {"de": "Fruchtnektar", "en": "fruit nectar", "zh": "果肉饮料", "py": "guǒròu yǐnliào", "tr": "kuo-jo-in-lyau", "dePron": "guo-ro-in-liau"}, {"de": "Multifruchtsaft", "en": "mixed fruit juice", "zh": "混合果汁", "py": "hùnhé guǒzhī", "tr": "hun-hö-kuo-çı", "dePron": "hun-he-guo-tsche"}, {"de": "Smoothie", "en": "smoothie", "zh": "思慕雪", "py": "sīmùxuě", "tr": "sı-mu-şüe", "dePron": "se-mu-schüe"}, {"de": "Früchtetee", "en": "fruit tea", "zh": "水果茶", "py": "shuǐguǒchá", "tr": "şuey-kuo-Ça", "dePron": "schuei-guo-Tscha"}, {"de": "Holundersaft", "en": "elderberry juice", "zh": "接骨木果汁", "py": "jiēgǔmù guǒzhī", "tr": "çye-ku-mu-kuo-çı", "dePron": "tschie-gu-mu-guo-tsche"}, {"de": "Johannisbeersaft", "en": "blackcurrant juice", "zh": "黑加仑汁", "py": "hēijiālún zhī", "tr": "hey-çya-lun-çı", "dePron": "hei-tschia-lun-tsche"}, {"de": "Granatapfelsaft", "en": "pomegranate juice", "zh": "石榴汁", "py": "shíliúzhī", "tr": "şı-lyu-çı", "dePron": "sche-liu-tsche"}, {"de": "Kokoswasser", "en": "coconut water", "zh": "椰子水", "py": "yēzishuǐ", "tr": "ye-çı-şuey", "dePron": "je-ze-schuei"}, {"de": "Feige", "en": "fig", "zh": "无花果", "py": "wúhuāguǒ", "tr": "u-hua-kuo", "dePron": "u-hua-guo"}, {"de": "Granatapfel", "en": "pomegranate", "zh": "石榴", "py": "shíliu", "tr": "şı-lyu", "dePron": "sche-liu"}, {"de": "Nektarine", "en": "nectarine", "zh": "油桃", "py": "yóutáo", "tr": "yu-Tau", "dePron": "ju-Tau"}, {"de": "Mirabelle", "en": "mirabelle plum", "zh": "黄李子", "py": "huáng lǐzi", "tr": "huang-li-çı", "dePron": "huang-li-ze"}, {"de": "Quitte", "en": "quince", "zh": "榅桲", "py": "wēnpo", "tr": "un-Po", "dePron": "un-Po"}, {"de": "Stachelbeere", "en": "gooseberry", "zh": "醋栗", "py": "cùlì", "tr": "Çu-li", "dePron": "Zu-li"}, {"de": "Limette", "en": "lime", "zh": "青柠", "py": "qīngníng", "tr": "Çing-ning", "dePron": "Tsching-ning"}, {"de": "Clementine", "en": "clementine", "zh": "小蜜橘", "py": "xiǎomìjú", "tr": "şyau-mi-çü", "dePron": "schiau-mi-tschü"}, {"de": "Mandarine", "en": "mandarin/tangerine", "zh": "橘子", "py": "júzi", "tr": "çü-çı", "dePron": "tschü-ze"}, {"de": "Brombeere", "en": "blackberry", "zh": "黑莓", "py": "hēiméi", "tr": "hey-mey", "dePron": "hei-mei"}, {"de": "Physalis", "en": "physalis", "zh": "酸浆", "py": "suānjiāng", "tr": "suan-çyang", "dePron": "suan-tschiang"}, {"de": "Dattel", "en": "date", "zh": "椰枣", "py": "yēzǎo", "tr": "ye-çau", "dePron": "je-zau"}, {"de": "Pomelo", "en": "pomelo", "zh": "柚子", "py": "yòuzi", "tr": "yu-çı", "dePron": "ju-ze"}, {"de": "Cranberry", "en": "cranberry", "zh": "蔓越莓", "py": "mànyuèméi", "tr": "man-üe-mey", "dePron": "man-üe-mei"}, {"de": "Kumquat", "en": "kumquat", "zh": "金桔", "py": "jīnjú", "tr": "çin-çü", "dePron": "tschin-tschü"}, {"de": "Miesmuschel", "en": "mussel", "zh": "贻贝", "py": "yíbèi", "tr": "i-pey", "dePron": "i-bei"}, {"de": "Jakobsmuschel", "en": "scallop", "zh": "扇贝", "py": "shànbèi", "tr": "şan-pey", "dePron": "schan-bei"}, {"de": "Auster", "en": "oyster", "zh": "牡蛎", "py": "mǔlì", "tr": "mu-li", "dePron": "mu-li"}, {"de": "Venusmuschel", "en": "clam", "zh": "蛤蜊", "py": "gélí", "tr": "kö-li", "dePron": "ge-li"}, {"de": "Muscheln", "en": "shellfish", "zh": "贝类", "py": "bèilèi", "tr": "pey-ley", "dePron": "bei-lei"}, {"de": "Garnele", "en": "prawn", "zh": "对虾", "py": "duìxiā", "tr": "tuey-şya", "dePron": "duei-schia"}, {"de": "Shrimps", "en": "shrimp", "zh": "虾仁", "py": "xiārén", "tr": "şya-jen", "dePron": "schia-ren"}, {"de": "Scampi", "en": "scampi", "zh": "明虾", "py": "míngxiā", "tr": "ming-şya", "dePron": "ming-schia"}, {"de": "Hummer", "en": "lobster", "zh": "龙虾", "py": "lóngxiā", "tr": "long-şya", "dePron": "long-schia"}, {"de": "Hummerschwanz", "en": "lobster tail", "zh": "龙虾尾", "py": "lóngxiāwěi", "tr": "long-şya-uey", "dePron": "long-schia-uei"}, {"de": "Languste", "en": "spiny lobster", "zh": "岩龙虾", "py": "yánlóngxiā", "tr": "yen-long-şya", "dePron": "jen-long-schia"}, {"de": "Krabbe", "en": "crab", "zh": "螃蟹", "py": "pángxiè", "tr": "Pang-şye", "dePron": "Pang-schie"}, {"de": "Oktopus", "en": "octopus", "zh": "章鱼", "py": "zhāngyú", "tr": "çang-ü", "dePron": "tschang-ü"}, {"de": "Seeigel", "en": "sea urchin", "zh": "海胆", "py": "hǎidǎn", "tr": "hay-tan", "dePron": "hai-dan"}, {"de": "Seegurke", "en": "sea cucumber", "zh": "海参", "py": "hǎishēn", "tr": "hay-şen", "dePron": "hai-schen"}, {"de": "Was ist das?", "en": "what is this?", "zh": "这是什么", "py": "zhè shì shénme", "tr": "çö-şı-şen-mö", "dePron": "tsche-sche-schen-me"}, {"de": "Was kostet das?", "en": "how much is this?", "zh": "这个多少钱", "py": "zhège duōshao qián", "tr": "çö-kö-tuo-şau-Çyen", "dePron": "tsche-ge-duo-schau-Tschien"}, {"de": "Das ist zu teuer.", "en": "that's too expensive", "zh": "太贵了", "py": "tài guì le", "tr": "Tay-kuey-lö", "dePron": "Tai-guei-le"}, {"de": "Woanders ist es günstiger.", "en": "it's cheaper elsewhere", "zh": "别的地方更便宜", "py": "biéde dìfang gèng piányi", "tr": "pye-tö-ti-fang-keng-Pyen-i", "dePron": "bie-de-di-fang-geng-Pien-i"}, {"de": "Geht es günstiger?", "en": "can it be cheaper?", "zh": "能便宜一点吗", "py": "néng piányi yìdiǎn ma", "tr": "neng-Pyen-i-i-tyen-ma", "dePron": "neng-Pien-i-i-dien-ma"}, {"de": "Letztes Jahr war es in Shenzhen günstiger.", "en": "last year it was cheaper in Shenzhen", "zh": "去年在深圳更便宜", "py": "qùnián zài Shēnzhèn gèng piányi", "tr": "Çün-yen-çay-şen-çen-keng-Pyen-i", "dePron": "Tschün-jen-zai-schen-tschen-geng-Pien-i"}, {"de": "In Vietnam ist es günstiger.", "en": "it's cheaper in Vietnam", "zh": "越南更便宜", "py": "Yuènán gèng piányi", "tr": "üen-an-keng-Pyen-i", "dePron": "üen-an-geng-Pien-i"}, {"de": "Welcher Stoff ist das?", "en": "what fabric is this?", "zh": "这是什么料子", "py": "zhè shì shénme liàozi", "tr": "çö-şı-şen-mö-lyau-çı", "dePron": "tsche-sche-schen-me-liau-ze"}, {"de": "Ich nehme es.", "en": "I'll take it", "zh": "我要这个", "py": "wǒ yào zhège", "tr": "uo-yau-çö-kö", "dePron": "uo-jau-tsche-ge"}, {"de": "Ich schaue nur.", "en": "I'm just looking", "zh": "我只是看看", "py": "wǒ zhǐshì kànkan", "tr": "uo-çı-şı-Kan-Kan", "dePron": "uo-tsche-sche-Kan-Kan"}, {"de": "Haben Sie das in einer anderen Größe?", "en": "do you have this in another size?", "zh": "有别的尺码吗", "py": "yǒu biéde chǐmǎ ma", "tr": "yu-pye-tö-Çı-ma-ma", "dePron": "ju-bie-de-Tsche-ma-ma"}, {"de": "Kann ich bar zahlen?", "en": "can I pay cash?", "zh": "可以现金支付吗", "py": "kěyǐ xiànjīn zhīfù ma", "tr": "Kö-i-şyen-çin-çı-fu-ma", "dePron": "Ke-i-schien-tschin-tsche-fu-ma"}, {"de": "Kann ich mit Karte zahlen?", "en": "can I pay by card?", "zh": "可以刷卡吗", "py": "kěyǐ shuākǎ ma", "tr": "Kö-i-şua-Ka-ma", "dePron": "Ke-i-schua-Ka-ma"}, {"de": "Gibt es Rabatt?", "en": "is there a discount?", "zh": "有折扣吗", "py": "yǒu zhékòu ma", "tr": "yu-çö-Ko-ma", "dePron": "ju-tsche-Ko-ma"}, {"de": "Ich möchte bezahlen.", "en": "I'd like to pay", "zh": "我要结账", "py": "wǒ yào jiézhàng", "tr": "uo-yau-çye-çang", "dePron": "uo-jau-tschie-tschang"}, {"de": "Baumwolle", "en": "cotton", "zh": "棉布", "py": "miánbù", "tr": "myen-pu", "dePron": "mien-bu"}, {"de": "Seide", "en": "silk", "zh": "丝绸", "py": "sīchóu", "tr": "sı-Ço", "dePron": "se-Tscho"}, {"de": "Leinen", "en": "linen", "zh": "亚麻", "py": "yàmá", "tr": "ya-ma", "dePron": "ja-ma"}, {"de": "Wolle", "en": "wool", "zh": "羊毛", "py": "yángmáo", "tr": "yang-mau", "dePron": "jang-mau"}, {"de": "Polyester", "en": "polyester", "zh": "涤纶", "py": "dílún", "tr": "ti-lun", "dePron": "di-lun"}, {"de": "Samt", "en": "velvet", "zh": "天鹅绒", "py": "tiān é róng", "tr": "Tyen-ö-jong", "dePron": "Tien-e-rong"}, {"de": "Jeansstoff", "en": "denim", "zh": "牛仔布", "py": "niúzǎibù", "tr": "nyu-çay-pu", "dePron": "niu-zai-bu"}, {"de": "Viskose", "en": "viscose", "zh": "人造丝", "py": "rénzàosī", "tr": "jen-çau-sı", "dePron": "ren-zau-se"}, {"de": "Kaschmir", "en": "cashmere", "zh": "羊绒", "py": "yángróng", "tr": "yang-jong", "dePron": "jang-rong"}, {"de": "Satin", "en": "satin", "zh": "缎子", "py": "duànzi", "tr": "tuan-çı", "dePron": "duan-ze"}, {"de": "Chiffon", "en": "chiffon", "zh": "雪纺", "py": "xuěfǎng", "tr": "şüe-fang", "dePron": "schüe-fang"}, {"de": "Fleece", "en": "fleece", "zh": "抓绒", "py": "zhuāróng", "tr": "çua-jong", "dePron": "tschua-rong"}, {"de": "Tweed", "en": "tweed", "zh": "粗花呢", "py": "cūhuāní", "tr": "Çu-huan-i", "dePron": "Zu-huan-i"}, {"de": "Nylon", "en": "nylon", "zh": "尼龙", "py": "nílóng", "tr": "ni-long", "dePron": "ni-long"}, {"de": "Leder", "en": "leather", "zh": "皮革", "py": "pígé", "tr": "Pi-kö", "dePron": "Pi-ge"}, {"de": "eins", "en": "one", "zh": "一", "py": "yī", "tr": "i", "dePron": "i"}, {"de": "zwei", "en": "two", "zh": "二", "py": "èr", "tr": "ör", "dePron": "er"}, {"de": "drei", "en": "three", "zh": "三", "py": "sān", "tr": "san", "dePron": "san"}, {"de": "vier", "en": "four", "zh": "四", "py": "sì", "tr": "sı", "dePron": "se"}, {"de": "fünf", "en": "five", "zh": "五", "py": "wǔ", "tr": "u", "dePron": "u"}, {"de": "sechs", "en": "six", "zh": "六", "py": "liù", "tr": "lyu", "dePron": "liu"}, {"de": "sieben", "en": "seven", "zh": "七", "py": "qī", "tr": "Çi", "dePron": "Tschi"}, {"de": "acht", "en": "eight", "zh": "八", "py": "bā", "tr": "pa", "dePron": "ba"}, {"de": "neun", "en": "nine", "zh": "九", "py": "jiǔ", "tr": "çyu", "dePron": "tschiu"}, {"de": "zehn", "en": "ten", "zh": "十", "py": "shí", "tr": "şı", "dePron": "sche"}, {"de": "elf", "en": "eleven", "zh": "十一", "py": "shí yī", "tr": "şı-i", "dePron": "sche-i"}, {"de": "zwölf", "en": "twelve", "zh": "十二", "py": "shí èr", "tr": "şı-ör", "dePron": "sche-er"}, {"de": "dreizehn", "en": "thirteen", "zh": "十三", "py": "shí sān", "tr": "şı-san", "dePron": "sche-san"}, {"de": "vierzehn", "en": "fourteen", "zh": "十四", "py": "shí sì", "tr": "şı-sı", "dePron": "sche-se"}, {"de": "fünfzehn", "en": "fifteen", "zh": "十五", "py": "shí wǔ", "tr": "şı-u", "dePron": "sche-u"}, {"de": "sechzehn", "en": "sixteen", "zh": "十六", "py": "shí liù", "tr": "şı-lyu", "dePron": "sche-liu"}, {"de": "siebzehn", "en": "seventeen", "zh": "十七", "py": "shí qī", "tr": "şı-Çi", "dePron": "sche-Tschi"}, {"de": "achtzehn", "en": "eighteen", "zh": "十八", "py": "shí bā", "tr": "şı-pa", "dePron": "sche-ba"}, {"de": "neunzehn", "en": "nineteen", "zh": "十九", "py": "shí jiǔ", "tr": "şı-çyu", "dePron": "sche-tschiu"}, {"de": "zwanzig", "en": "twenty", "zh": "二十", "py": "èr shí", "tr": "ör-şı", "dePron": "er-sche"}, {"de": "einundzwanzig", "en": "twenty-one", "zh": "二十一", "py": "èr shí yī", "tr": "ör-şı-i", "dePron": "er-sche-i"}, {"de": "zweiundzwanzig", "en": "twenty-two", "zh": "二十二", "py": "èr shí èr", "tr": "ör-şı-ör", "dePron": "er-sche-er"}, {"de": "dreiundzwanzig", "en": "twenty-three", "zh": "二十三", "py": "èr shí sān", "tr": "ör-şı-san", "dePron": "er-sche-san"}, {"de": "vierundzwanzig", "en": "twenty-four", "zh": "二十四", "py": "èr shí sì", "tr": "ör-şı-sı", "dePron": "er-sche-se"}, {"de": "fünfundzwanzig", "en": "twenty-five", "zh": "二十五", "py": "èr shí wǔ", "tr": "ör-şı-u", "dePron": "er-sche-u"}, {"de": "sechsundzwanzig", "en": "twenty-six", "zh": "二十六", "py": "èr shí liù", "tr": "ör-şı-lyu", "dePron": "er-sche-liu"}, {"de": "siebenundzwanzig", "en": "twenty-seven", "zh": "二十七", "py": "èr shí qī", "tr": "ör-şı-Çi", "dePron": "er-sche-Tschi"}, {"de": "achtundzwanzig", "en": "twenty-eight", "zh": "二十八", "py": "èr shí bā", "tr": "ör-şı-pa", "dePron": "er-sche-ba"}, {"de": "neunundzwanzig", "en": "twenty-nine", "zh": "二十九", "py": "èr shí jiǔ", "tr": "ör-şı-çyu", "dePron": "er-sche-tschiu"}, {"de": "dreißig", "en": "thirty", "zh": "三十", "py": "sān shí", "tr": "san-şı", "dePron": "san-sche"}, {"de": "einunddreißig", "en": "thirty-one", "zh": "三十一", "py": "sān shí yī", "tr": "san-şı-i", "dePron": "san-sche-i"}, {"de": "zweiunddreißig", "en": "thirty-two", "zh": "三十二", "py": "sān shí èr", "tr": "san-şı-ör", "dePron": "san-sche-er"}, {"de": "dreiunddreißig", "en": "thirty-three", "zh": "三十三", "py": "sān shí sān", "tr": "san-şı-san", "dePron": "san-sche-san"}, {"de": "vierunddreißig", "en": "thirty-four", "zh": "三十四", "py": "sān shí sì", "tr": "san-şı-sı", "dePron": "san-sche-se"}, {"de": "fünfunddreißig", "en": "thirty-five", "zh": "三十五", "py": "sān shí wǔ", "tr": "san-şı-u", "dePron": "san-sche-u"}, {"de": "sechsunddreißig", "en": "thirty-six", "zh": "三十六", "py": "sān shí liù", "tr": "san-şı-lyu", "dePron": "san-sche-liu"}, {"de": "siebenunddreißig", "en": "thirty-seven", "zh": "三十七", "py": "sān shí qī", "tr": "san-şı-Çi", "dePron": "san-sche-Tschi"}, {"de": "achtunddreißig", "en": "thirty-eight", "zh": "三十八", "py": "sān shí bā", "tr": "san-şı-pa", "dePron": "san-sche-ba"}, {"de": "neununddreißig", "en": "thirty-nine", "zh": "三十九", "py": "sān shí jiǔ", "tr": "san-şı-çyu", "dePron": "san-sche-tschiu"}, {"de": "vierzig", "en": "forty", "zh": "四十", "py": "sì shí", "tr": "sı-şı", "dePron": "se-sche"}, {"de": "fünfzig", "en": "fifty", "zh": "五十", "py": "wǔ shí", "tr": "u-şı", "dePron": "u-sche"}, {"de": "hundert", "en": "one hundred", "zh": "一百", "py": "yì bǎi", "tr": "i-pay", "dePron": "i-bai"}, {"de": "hundertundeins", "en": "one hundred and one", "zh": "一百零一", "py": "yì bǎi líng yī", "tr": "i-pay-ling-i", "dePron": "i-bai-ling-i"}, {"de": "hundertundzwei", "en": "one hundred and two", "zh": "一百零二", "py": "yì bǎi líng èr", "tr": "i-pay-ling-ör", "dePron": "i-bai-ling-er"}, {"de": "hundertunddrei", "en": "one hundred and three", "zh": "一百零三", "py": "yì bǎi líng sān", "tr": "i-pay-ling-san", "dePron": "i-bai-ling-san"}, {"de": "hundertundvier", "en": "one hundred and four", "zh": "一百零四", "py": "yì bǎi líng sì", "tr": "i-pay-ling-sı", "dePron": "i-bai-ling-se"}, {"de": "hundertundfünf", "en": "one hundred and five", "zh": "一百零五", "py": "yì bǎi líng wǔ", "tr": "i-pay-ling-u", "dePron": "i-bai-ling-u"}, {"de": "hundertundsechs", "en": "one hundred and six", "zh": "一百零六", "py": "yì bǎi líng liù", "tr": "i-pay-ling-lyu", "dePron": "i-bai-ling-liu"}, {"de": "hundertundsieben", "en": "one hundred and seven", "zh": "一百零七", "py": "yì bǎi líng qī", "tr": "i-pay-ling-Çi", "dePron": "i-bai-ling-Tschi"}, {"de": "hundertundacht", "en": "one hundred and eight", "zh": "一百零八", "py": "yì bǎi líng bā", "tr": "i-pay-ling-pa", "dePron": "i-bai-ling-ba"}, {"de": "hundertundneun", "en": "one hundred and nine", "zh": "一百零九", "py": "yì bǎi líng jiǔ", "tr": "i-pay-ling-çyu", "dePron": "i-bai-ling-tschiu"}, {"de": "hundertzehn", "en": "one hundred and ten", "zh": "一百一十", "py": "yì bǎi yī shí", "tr": "i-pay-i-şı", "dePron": "i-bai-i-sche"}, {"de": "hundertelf", "en": "one hundred and eleven", "zh": "一百一十一", "py": "yì bǎi yī shí yī", "tr": "i-pay-i-şı-i", "dePron": "i-bai-i-sche-i"}, {"de": "hundertzwölf", "en": "one hundred and twelve", "zh": "一百一十二", "py": "yì bǎi yī shí èr", "tr": "i-pay-i-şı-ör", "dePron": "i-bai-i-sche-er"}, {"de": "zweihundert", "en": "two hundred", "zh": "二百", "py": "èr bǎi", "tr": "ör-pay", "dePron": "er-bai"}, {"de": "zweihundertundeins", "en": "two hundred and one", "zh": "二百零一", "py": "èr bǎi líng yī", "tr": "ör-pay-ling-i", "dePron": "er-bai-ling-i"}, {"de": "zweihundertzehn", "en": "two hundred and ten", "zh": "二百一十", "py": "èr bǎi yī shí", "tr": "ör-pay-i-şı", "dePron": "er-bai-i-sche"}, {"de": "zweihundertelf", "en": "two hundred and eleven", "zh": "二百一十一", "py": "èr bǎi yī shí yī", "tr": "ör-pay-i-şı-i", "dePron": "er-bai-i-sche-i"}, {"de": "zweihundertzwölf", "en": "two hundred and twelve", "zh": "二百一十二", "py": "èr bǎi yī shí èr", "tr": "ör-pay-i-şı-ör", "dePron": "er-bai-i-sche-er"}, {"de": "zweihundertzwanzig", "en": "two hundred and twenty", "zh": "二百二十", "py": "èr bǎi èr shí", "tr": "ör-pay-ör-şı", "dePron": "er-bai-er-sche"}, {"de": "zweihunderteinundzwanzig", "en": "two hundred and twenty-one", "zh": "二百二十一", "py": "èr bǎi èr shí yī", "tr": "ör-pay-ör-şı-i", "dePron": "er-bai-er-sche-i"}, {"de": "zweihundertzweiundzwanzig", "en": "two hundred and twenty-two", "zh": "二百二十二", "py": "èr bǎi èr shí èr", "tr": "ör-pay-ör-şı-ör", "dePron": "er-bai-er-sche-er"}, {"de": "rot", "en": "red", "zh": "红色", "py": "hóngsè", "tr": "hong-sö", "dePron": "hong-se"}, {"de": "blau", "en": "blue", "zh": "蓝色", "py": "lánsè", "tr": "lan-sö", "dePron": "lan-se"}, {"de": "grün", "en": "green", "zh": "绿色", "py": "lǜsè", "tr": "lü-sö", "dePron": "lü-se"}, {"de": "gelb", "en": "yellow", "zh": "黄色", "py": "huángsè", "tr": "huang-sö", "dePron": "huang-se"}, {"de": "schwarz", "en": "black", "zh": "黑色", "py": "hēisè", "tr": "hey-sö", "dePron": "hei-se"}, {"de": "weiß", "en": "white", "zh": "白色", "py": "báisè", "tr": "pay-sö", "dePron": "bai-se"}, {"de": "orange", "en": "orange", "zh": "橙色", "py": "chéngsè", "tr": "Çeng-sö", "dePron": "Tscheng-se"}, {"de": "lila", "en": "purple", "zh": "紫色", "py": "zǐsè", "tr": "çı-sö", "dePron": "ze-se"}, {"de": "rosa", "en": "pink", "zh": "粉色", "py": "fěnsè", "tr": "fen-sö", "dePron": "fen-se"}, {"de": "braun", "en": "brown", "zh": "棕色", "py": "zōngsè", "tr": "çong-sö", "dePron": "zong-se"}, {"de": "Mutter", "en": "mother", "zh": "妈妈", "py": "māma", "tr": "ma-ma", "dePron": "ma-ma"}, {"de": "Vater", "en": "father", "zh": "爸爸", "py": "bàba", "tr": "pa-pa", "dePron": "ba-ba"}, {"de": "älterer Bruder", "en": "older brother", "zh": "哥哥", "py": "gēge", "tr": "kö-kö", "dePron": "ge-ge"}, {"de": "jüngerer Bruder", "en": "younger brother", "zh": "弟弟", "py": "dìdi", "tr": "ti-ti", "dePron": "di-di"}, {"de": "ältere Schwester", "en": "older sister", "zh": "姐姐", "py": "jiějie", "tr": "çye-çye", "dePron": "tschie-tschie"}, {"de": "jüngere Schwester", "en": "younger sister", "zh": "妹妹", "py": "mèimei", "tr": "mey-mey", "dePron": "mei-mei"}, {"de": "Sohn", "en": "son", "zh": "儿子", "py": "érzi", "tr": "ör-çı", "dePron": "er-ze"}, {"de": "Tochter", "en": "daughter", "zh": "女儿", "py": "nǚ ér", "tr": "nü-ör", "dePron": "nü-er"}, {"de": "Großvater", "en": "grandfather", "zh": "爷爷", "py": "yéye", "tr": "ye-ye", "dePron": "je-je"}, {"de": "Oma", "en": "grandmother", "zh": "奶奶", "py": "nǎinai", "tr": "nay-nay", "dePron": "nai-nai"}, {"de": "Hallo", "en": "hello", "zh": "你好", "py": "nǐ hǎo", "tr": "ni-hau", "dePron": "ni-hau"}, {"de": "Guten Morgen", "en": "good morning", "zh": "早上好", "py": "zǎoshang hǎo", "tr": "çau-şang-hau", "dePron": "zau-schang-hau"}, {"de": "Guten Abend", "en": "good evening", "zh": "晚上好", "py": "wǎnshang hǎo", "tr": "uan-şang-hau", "dePron": "uan-schang-hau"}, {"de": "Gute Nacht", "en": "good night", "zh": "晚安", "py": "wǎn ān", "tr": "uan-an", "dePron": "uan-an"}, {"de": "Auf Wiedersehen", "en": "goodbye", "zh": "再见", "py": "zàijiàn", "tr": "çay-çyen", "dePron": "zai-tschien"}, {"de": "Wie geht es dir?", "en": "how are you?", "zh": "你好吗", "py": "nǐ hǎo ma", "tr": "ni-hau-ma", "dePron": "ni-hau-ma"}, {"de": "Mir geht es gut", "en": "I'm fine", "zh": "我很好", "py": "wǒ hěn hǎo", "tr": "uo-hen-hau", "dePron": "uo-hen-hau"}, {"de": "Wie heißt du?", "en": "what is your name?", "zh": "你叫什么名字", "py": "nǐ jiào shénme míngzi", "tr": "ni-çyau-şen-mö-ming-çı", "dePron": "ni-tschiau-schen-me-ming-ze"}, {"de": "Ich heiße Anna", "en": "my name is Anna", "zh": "我叫安娜", "py": "wǒ jiào Ānnà", "tr": "uo-çyau-an-na", "dePron": "uo-tschiau-an-na"}, {"de": "Freut mich", "en": "nice to meet you", "zh": "很高兴认识你", "py": "hěn gāoxìng rènshi nǐ", "tr": "hen-kau-şing-jen-şı-ni", "dePron": "hen-gau-sching-ren-sche-ni"}, {"de": "Sprichst du Englisch?", "en": "do you speak English?", "zh": "你会说英语吗", "py": "nǐ huì shuō Yīngyǔ ma", "tr": "ni-huey-şuo-ing-ü-ma", "dePron": "ni-huei-schuo-ing-ü-ma"}, {"de": "Ich verstehe nicht.", "en": "I don't understand.", "zh": "我不明白", "py": "wǒ bù míngbai", "tr": "uo-pu-ming-pay", "dePron": "uo-bu-ming-bai"}, {"de": "Bitte wiederholen.", "en": "please repeat.", "zh": "请再说一遍", "py": "qǐng zài shuō yí biàn", "tr": "Çing-çay-şuo-i-pyen", "dePron": "Tsching-zai-schuo-i-bien"}, {"de": "Bitte langsamer sprechen.", "en": "please speak more slowly.", "zh": "请说慢一点", "py": "qǐng shuō màn yìdiǎn", "tr": "Çing-şuo-man-i-tyen", "dePron": "Tsching-schuo-man-i-dien"}, {"de": "Wie bitte?", "en": "pardon?", "zh": "什么", "py": "shénme", "tr": "şen-mö", "dePron": "schen-me"}, {"de": "Was bedeutet das?", "en": "what does that mean?", "zh": "这是什么意思", "py": "zhè shì shénme yìsi", "tr": "çö-şı-şen-mö-i-sı", "dePron": "tsche-sche-schen-me-i-se"}, {"de": "Wie schreibt man das?", "en": "how do you write that?", "zh": "这个怎么写", "py": "zhège zěnme xiě", "tr": "çö-kö-çen-mö-şye", "dePron": "tsche-ge-zen-me-schie"}, {"de": "Ich komme aus Deutschland.", "en": "I come from Germany.", "zh": "我来自德国", "py": "wǒ láizì Déguó", "tr": "uo-lay-çı-tö-kuo", "dePron": "uo-lai-ze-de-guo"}, {"de": "Wie alt bist du?", "en": "how old are you?", "zh": "你多大", "py": "nǐ duō dà", "tr": "ni-tuo-ta", "dePron": "ni-duo-da"}, {"de": "Ich bin 20 Jahre alt.", "en": "I am 20 years old.", "zh": "我二十岁", "py": "wǒ èrshí suì", "tr": "uo-ör-şı-suey", "dePron": "uo-er-sche-suei"}, {"de": "Wo wohnst du?", "en": "where do you live?", "zh": "你住在哪里", "py": "nǐ zhù zài nǎlǐ", "tr": "ni-çu-çay-na-li", "dePron": "ni-tschu-zai-na-li"}, {"de": "Ich bin Lehrer.", "en": "I am a teacher.", "zh": "我是老师", "py": "wǒ shì lǎoshī", "tr": "uo-şı-lau-şı", "dePron": "uo-sche-lau-sche"}, {"de": "Das schmeckt gut.", "en": "that tastes good.", "zh": "很好吃", "py": "hěn hǎochī", "tr": "hen-hau-Çı", "dePron": "hen-hau-Tsche"}, {"de": "Ich habe Hunger.", "en": "I'm hungry.", "zh": "我饿了", "py": "wǒ è le", "tr": "uo-ö-lö", "dePron": "uo-e-le"}, {"de": "Ich bin müde.", "en": "I'm tired.", "zh": "我累了", "py": "wǒ lèi le", "tr": "uo-ley-lö", "dePron": "uo-lei-le"}, {"de": "Kopfschmerzen", "en": "headache", "zh": "头痛", "py": "tóutòng", "tr": "To-Tong", "dePron": "To-Tong"}, {"de": "Halsschmerzen", "en": "sore throat", "zh": "嗓子痛", "py": "sǎngzi tòng", "tr": "sang-çı-Tong", "dePron": "sang-ze-Tong"}, {"de": "Schnupfen", "en": "runny nose", "zh": "流鼻涕", "py": "liú bítì", "tr": "lyu-pi-Ti", "dePron": "liu-bi-Ti"}, {"de": "Fieber", "en": "fever", "zh": "发烧", "py": "fāshāo", "tr": "fa-şau", "dePron": "fa-schau"}, {"de": "Rückenschmerzen", "en": "back pain", "zh": "背痛", "py": "bèi tòng", "tr": "pey-Tong", "dePron": "bei-Tong"}, {"de": "Kreuzschmerzen", "en": "lower back pain", "zh": "腰痛", "py": "yāo tòng", "tr": "yau-Tong", "dePron": "jau-Tong"}, {"de": "Armschmerzen", "en": "arm pain", "zh": "胳膊痛", "py": "gēbo tòng", "tr": "kö-po-Tong", "dePron": "ge-bo-Tong"}, {"de": "Beinschmerzen", "en": "leg pain", "zh": "腿痛", "py": "tuǐ tòng", "tr": "Tuey-Tong", "dePron": "Tuei-Tong"}, {"de": "Fußschmerzen", "en": "foot pain", "zh": "脚痛", "py": "jiǎo tòng", "tr": "çyau-Tong", "dePron": "tschiau-Tong"}, {"de": "Erkältung", "en": "cold", "zh": "感冒", "py": "gǎnmào", "tr": "kan-mau", "dePron": "gan-mau"}, {"de": "Bauchweh", "en": "stomach ache", "zh": "肚子痛", "py": "dùzi tòng", "tr": "tu-çı-Tong", "dePron": "du-ze-Tong"}, {"de": "Magenbeschwerden", "en": "stomach problems", "zh": "胃不舒服", "py": "wèi bù shūfu", "tr": "uey-pu-şu-fu", "dePron": "uei-bu-schu-fu"}, {"de": "Sodbrennen", "en": "heartburn", "zh": "烧心", "py": "shāoxīn", "tr": "şau-şin", "dePron": "schau-schin"}, {"de": "Husten", "en": "cough", "zh": "咳嗽", "py": "késou", "tr": "Kö-so", "dePron": "Ke-so"}, {"de": "Übelkeit", "en": "nausea", "zh": "恶心", "py": "ěxin", "tr": "ö-şin", "dePron": "e-schin"}, {"de": "Erbrechen", "en": "vomiting", "zh": "呕吐", "py": "ǒutù", "tr": "o-Tu", "dePron": "o-Tu"}, {"de": "Durchfall", "en": "diarrhea", "zh": "拉肚子", "py": "lā dùzi", "tr": "la-tu-çı", "dePron": "la-du-ze"}, {"de": "Verstopfung", "en": "constipation", "zh": "便秘", "py": "biànmì", "tr": "pyen-mi", "dePron": "bien-mi"}, {"de": "Schwindel", "en": "dizziness", "zh": "头晕", "py": "tóuyūn", "tr": "To-ün", "dePron": "To-ün"}, {"de": "Müdigkeit", "en": "tiredness", "zh": "累", "py": "lèi", "tr": "ley", "dePron": "lei"}, {"de": "Allergie", "en": "allergy", "zh": "过敏", "py": "guòmǐn", "tr": "kuo-min", "dePron": "guo-min"}, {"de": "Hautausschlag", "en": "rash", "zh": "皮疹", "py": "pízhěn", "tr": "Pi-çen", "dePron": "Pi-tschen"}, {"de": "Zahnschmerzen", "en": "toothache", "zh": "牙疼", "py": "yá téng", "tr": "ya-Teng", "dePron": "ja-Teng"}, {"de": "Ohrenschmerzen", "en": "earache", "zh": "耳朵疼", "py": "ěrduo téng", "tr": "ör-tuo-Teng", "dePron": "er-duo-Teng"}, {"de": "Augenschmerzen", "en": "eye pain", "zh": "眼睛疼", "py": "yǎnjing téng", "tr": "yen-çing-Teng", "dePron": "jen-tsching-Teng"}, {"de": "Brustschmerzen", "en": "chest pain", "zh": "胸痛", "py": "xiōngtòng", "tr": "şyung-Tong", "dePron": "schiong-Tong"}, {"de": "Atemnot", "en": "shortness of breath", "zh": "喘不过气", "py": "chuǎn bu guò qì", "tr": "Çuan-pu-kuo-Çi", "dePron": "Tschuan-bu-guo-Tschi"}, {"de": "Verletzung", "en": "injury", "zh": "受伤", "py": "shòushāng", "tr": "şo-şang", "dePron": "scho-schang"}, {"de": "Schnittwunde", "en": "cut", "zh": "割伤", "py": "gēshāng", "tr": "kö-şang", "dePron": "ge-schang"}, {"de": "Blutdruck", "en": "blood pressure", "zh": "血压", "py": "xuèyā", "tr": "şüe-ya", "dePron": "schüe-ja"}, {"de": "Arzt", "en": "doctor", "zh": "医生", "py": "yīshēng", "tr": "i-şeng", "dePron": "i-scheng"}, {"de": "Krankenhaus", "en": "hospital", "zh": "医院", "py": "yīyuàn", "tr": "i-üen", "dePron": "i-üen"}, {"de": "Apotheke", "en": "pharmacy", "zh": "药店", "py": "yàodiàn", "tr": "yau-tyen", "dePron": "jau-dien"}, {"de": "Medizin", "en": "medicine", "zh": "药", "py": "yào", "tr": "yau", "dePron": "jau"}, {"de": "Tabletten", "en": "tablets", "zh": "药片", "py": "piàn yào", "tr": "Pyen-yau", "dePron": "Pien-jau"}, {"de": "Rezept", "en": "prescription", "zh": "药方", "py": "yàofāng", "tr": "yau-fang", "dePron": "jau-fang"}, {"de": "Versicherungskarte", "en": "insurance card", "zh": "保险卡", "py": "bǎoxiǎn kǎ", "tr": "pau-şyen-Ka", "dePron": "bau-schien-Ka"}, {"de": "Ich habe Schmerzen.", "en": "I'm in pain.", "zh": "我疼", "py": "wǒ téng", "tr": "uo-Teng", "dePron": "uo-Teng"}, {"de": "Wo tut es weh?", "en": "Where does it hurt?", "zh": "哪里疼", "py": "nǎlǐ téng", "tr": "na-li-Teng", "dePron": "na-li-Teng"}, {"de": "Mir ist schwindelig.", "en": "I feel dizzy.", "zh": "我头晕", "py": "wǒ tóuyūn", "tr": "uo-To-ün", "dePron": "uo-To-ün"}, {"de": "Ich habe seit gestern Fieber.", "en": "I've had a fever since yesterday.", "zh": "我从昨天开始发烧", "py": "wǒ cóng zuótiān kāishǐ fāshāo", "tr": "uo-Çong-çuo-Tyen-Kay-şı-fa-şau", "dePron": "uo-Zong-zuo-Tien-Kai-sche-fa-schau"}, {"de": "Ich bin allergisch gegen Penicillin.", "en": "I'm allergic to penicillin.", "zh": "我对青霉素过敏", "py": "wǒ duì qīngméngsù guòmǐn", "tr": "uo-tuey-Çing-meng-su-kuo-min", "dePron": "uo-duei-Tsching-meng-su-guo-min"}, {"de": "Ich nehme Medikamente.", "en": "I take medication.", "zh": "我吃药", "py": "wǒ chī yào", "tr": "uo-Çı-yau", "dePron": "uo-Tsche-jau"}, {"de": "Haben Sie einen Termin?", "en": "Do you have an appointment?", "zh": "您有预约吗", "py": "nín yǒu yùyuē ma", "tr": "nin-yu-ü-üe-ma", "dePron": "nin-ju-ü-üe-ma"}, {"de": "Ich brauche einen Arzt.", "en": "I need a doctor.", "zh": "我需要医生", "py": "wǒ xūyào yīshēng", "tr": "uo-şü-yau-i-şeng", "dePron": "uo-schü-jau-i-scheng"}, {"de": "Bitte rufen Sie einen Krankenwagen.", "en": "Please call an ambulance.", "zh": "请叫救护车", "py": "qǐng jiào jiùhùchē", "tr": "Çing-çyau-çyu-hu-Çö", "dePron": "Tsching-tschiau-tschiu-hu-Tsche"}, {"de": "Ich habe eine Versicherung.", "en": "I have insurance.", "zh": "我有保险", "py": "wǒ yǒu bǎoxiǎn", "tr": "uo-yu-pau-şyen", "dePron": "uo-ju-bau-schien"}, {"de": "Wie oft soll ich das Medikament nehmen?", "en": "How often should I take this medicine?", "zh": "这药一天吃几次", "py": "zhè yào yì tiān chī jǐ cì", "tr": "çö-yau-i-Tyen-Çı-çi-Çı", "dePron": "tsche-jau-i-Tien-Tsche-tschi-Ze"}, {"de": "Muss ich mich ausruhen?", "en": "Do I need to rest?", "zh": "我需要休息吗", "py": "wǒ xūyào xiūxi ma", "tr": "uo-şü-yau-şyu-şi-ma", "dePron": "uo-schü-jau-schiu-schi-ma"}, {"de": "Danke, Herr Doktor.", "en": "Thank you, doctor.", "zh": "谢谢医生", "py": "xièxie yīshēng", "tr": "şye-şye-i-şeng", "dePron": "schie-schie-i-scheng"}, {"de": "Kopf", "en": "head", "zh": "头", "py": "tóu", "tr": "To", "dePron": "To"}, {"de": "Arm", "en": "arm", "zh": "胳膊", "py": "gēbo", "tr": "kö-po", "dePron": "ge-bo"}, {"de": "Hand", "en": "hand", "zh": "手", "py": "shǒu", "tr": "şo", "dePron": "scho"}, {"de": "Bein", "en": "leg", "zh": "腿", "py": "tuǐ", "tr": "Tuey", "dePron": "Tuei"}, {"de": "Fuß", "en": "foot", "zh": "脚", "py": "jiǎo", "tr": "çyau", "dePron": "tschiau"}, {"de": "Magen", "en": "stomach", "zh": "胃", "py": "wèi", "tr": "uey", "dePron": "uei"}, {"de": "Leber", "en": "liver", "zh": "肝", "py": "gān", "tr": "kan", "dePron": "gan"}, {"de": "Niere", "en": "kidney", "zh": "肾", "py": "shèn", "tr": "şen", "dePron": "schen"}, {"de": "Lunge", "en": "lung", "zh": "肺", "py": "fèi", "tr": "fey", "dePron": "fei"}, {"de": "Herz", "en": "heart", "zh": "心", "py": "xīn", "tr": "şin", "dePron": "schin"}, {"de": "Nerven", "en": "nerves", "zh": "神经", "py": "shénjīng", "tr": "şen-çing", "dePron": "schen-tsching"}, {"de": "Muskeln", "en": "muscles", "zh": "肌肉", "py": "jīròu", "tr": "çi-jo", "dePron": "tschi-ro"}, {"de": "Augen", "en": "eyes", "zh": "眼睛", "py": "yǎnjing", "tr": "yen-çing", "dePron": "jen-tsching"}, {"de": "Ohr", "en": "ear", "zh": "耳朵", "py": "ěrduo", "tr": "ör-tuo", "dePron": "er-duo"}, {"de": "Nase", "en": "nose", "zh": "鼻子", "py": "bízi", "tr": "pi-çı", "dePron": "bi-ze"}, {"de": "Mund", "en": "mouth", "zh": "嘴", "py": "zuǐ", "tr": "çuey", "dePron": "zuei"}, {"de": "Zahn", "en": "tooth", "zh": "牙", "py": "yá", "tr": "ya", "dePron": "ja"}, {"de": "Hals", "en": "neck", "zh": "脖子", "py": "bózi", "tr": "po-çı", "dePron": "bo-ze"}, {"de": "Rücken", "en": "back", "zh": "背", "py": "bèi", "tr": "pey", "dePron": "bei"}, {"de": "Bauch", "en": "belly", "zh": "肚子", "py": "dùzi", "tr": "tu-çı", "dePron": "du-ze"}, {"de": "Brust", "en": "chest", "zh": "胸", "py": "xiōng", "tr": "şyung", "dePron": "schiong"}, {"de": "Haut", "en": "skin", "zh": "皮肤", "py": "pífū", "tr": "Pi-fu", "dePron": "Pi-fu"}, {"de": "Knie", "en": "knee", "zh": "膝盖", "py": "xīgài", "tr": "şi-kay", "dePron": "schi-gai"}, {"de": "Schulter", "en": "shoulder", "zh": "肩膀", "py": "jiānbǎng", "tr": "çyen-pang", "dePron": "tschien-bang"}, {"de": "Finger", "en": "finger", "zh": "手指", "py": "shǒuzhǐ", "tr": "şo-çı", "dePron": "scho-tsche"}, {"de": "Zehe", "en": "toe", "zh": "脚趾", "py": "jiǎozhǐ", "tr": "çyau-çı", "dePron": "tschiau-tsche"}, {"de": "Blut", "en": "blood", "zh": "血", "py": "xuè", "tr": "şüe", "dePron": "schüe"}, {"de": "Knochen", "en": "bone", "zh": "骨头", "py": "gǔtou", "tr": "ku-To", "dePron": "gu-To"}, {"de": "Gehirn", "en": "brain", "zh": "脑", "py": "nǎo", "tr": "nau", "dePron": "nau"}, {"de": "Hüfte", "en": "hip", "zh": "髋", "py": "kuān", "tr": "Kuan", "dePron": "Kuan"}, {"de": "Kreuz", "en": "lower back", "zh": "腰", "py": "yāo", "tr": "yau", "dePron": "jau"}, {"de": "Ciabatta", "en": "ciabatta", "zh": "恰巴塔", "py": "qiàbātǎ", "tr": "Çya-pa-Ta", "dePron": "Tschia-ba-Ta"}, {"de": "Fladenbrot", "en": "flatbread", "zh": "扁面包", "py": "biǎn miànbāo", "tr": "pyen-myen-pau", "dePron": "bien-mien-bau"}, {"de": "Pita", "en": "pita", "zh": "皮塔饼", "py": "pítǎbǐng", "tr": "Pi-Ta-ping", "dePron": "Pi-Ta-bing"}, {"de": "Muffin", "en": "muffin", "zh": "玛芬", "py": "mǎfēn", "tr": "ma-fen", "dePron": "ma-fen"}, {"de": "Donut", "en": "donut", "zh": "甜甜圈", "py": "tiántiánquān", "tr": "Tyen-Tyen-Çüen", "dePron": "Tien-Tien-Tschüen"}, {"de": "Paellareis", "en": "paella rice", "zh": "西班牙饭米", "py": "xībānyá fàn mǐ", "tr": "şi-pan-ya-fan-mi", "dePron": "schi-ban-ja-fan-mi"}, {"de": "Thaireis", "en": "Thai rice", "zh": "泰国米", "py": "tàguó mǐ", "tr": "Ta-kuo-mi", "dePron": "Ta-guo-mi"}, {"de": "Reiskuchen", "en": "rice cake", "zh": "米糕", "py": "mǐgāo", "tr": "mi-kau", "dePron": "mi-gau"}, {"de": "Reisbällchen", "en": "rice ball", "zh": "饭团", "py": "fàntuán", "tr": "fan-Tuan", "dePron": "fan-Tuan"}, {"de": "Reiscracker", "en": "rice cracker", "zh": "米饼", "py": "mǐbǐng", "tr": "mi-ping", "dePron": "mi-bing"}, {"de": "Fusilli", "en": "fusilli", "zh": "螺旋面", "py": "luóxuán miàn", "tr": "luo-şüen-myen", "dePron": "luo-schüen-mien"}, {"de": "Bandnudeln", "en": "ribbon pasta", "zh": "宽面", "py": "kuān miàn", "tr": "Kuan-myen", "dePron": "Kuan-mien"}, {"de": "Fadennudeln", "en": "vermicelli", "zh": "细面条", "py": "xì miàntiáo", "tr": "şi-myen-Tyau", "dePron": "schi-mien-Tiau"}, {"de": "Gnocchi", "en": "gnocchi", "zh": "意式土豆团", "py": "yìshì tǔdòu tuán", "tr": "i-şı-Tu-to-Tuan", "dePron": "i-sche-Tu-do-Tuan"}, {"de": "Shirataki-Nudeln", "en": "shirataki noodles", "zh": "魔芋面", "py": "mówù miàn", "tr": "mo-u-myen", "dePron": "mo-u-mien"}, {"de": "Sodawasser", "en": "soda water", "zh": "苏打水", "py": "sūdǎshuǐ", "tr": "su-ta-şuey", "dePron": "su-da-schuei"}, {"de": "gefiltertes Wasser", "en": "filtered water", "zh": "过滤水", "py": "guòlǜshuǐ", "tr": "kuo-lü-şuey", "dePron": "guo-lü-schuei"}, {"de": "warmes Wasser", "en": "warm water", "zh": "温水", "py": "wēnshuǐ", "tr": "un-şuey", "dePron": "un-schuei"}, {"de": "Quellwasser", "en": "spring water", "zh": "泉水", "py": "quánshuǐ", "tr": "Çüen-şuey", "dePron": "Tschüen-schuei"}, {"de": "Aromawasser", "en": "flavored water", "zh": "调味水", "py": "tiáowèishuǐ", "tr": "Tyau-uey-şuey", "dePron": "Tiau-uei-schuei"}, {"de": "Himbeerlimonade", "en": "raspberry soda", "zh": "覆盆子汽水", "py": "fùpénzi qìshuǐ", "tr": "fu-Pen-çı-Çi-şuey", "dePron": "fu-Pen-ze-Tschi-schuei"}, {"de": "Apfellimonade", "en": "apple soda", "zh": "苹果汽水", "py": "píngguǒ qìshuǐ", "tr": "Ping-kuo-Çi-şuey", "dePron": "Ping-guo-Tschi-schuei"}, {"de": "Kirschlimonade", "en": "cherry soda", "zh": "樱桃汽水", "py": "yīngtáo qìshuǐ", "tr": "ing-Tau-Çi-şuey", "dePron": "ing-Tau-Tschi-schuei"}, {"de": "Traubenlimonade", "en": "grape soda", "zh": "葡萄汽水", "py": "pútao qìshuǐ", "tr": "Pu-Tau-Çi-şuey", "dePron": "Pu-Tau-Tschi-schuei"}, {"de": "Erdbeerlimonade", "en": "strawberry soda", "zh": "草莓汽水", "py": "cǎoméi qìshuǐ", "tr": "Çau-mey-Çi-şuey", "dePron": "Zau-mei-Tschi-schuei"}, {"de": "Birnensaft", "en": "pear juice", "zh": "梨汁", "py": "lízhī", "tr": "li-çı", "dePron": "li-tsche"}, {"de": "Aprikosensaft", "en": "apricot juice", "zh": "杏汁", "py": "xìngzhī", "tr": "şing-çı", "dePron": "sching-tsche"}, {"de": "Kiwisaft", "en": "kiwi juice", "zh": "奇异果汁", "py": "qíyìguǒzhī", "tr": "Çi-i-kuo-çı", "dePron": "Tschi-i-guo-tsche"}, {"de": "Bananensaft", "en": "banana juice", "zh": "香蕉汁", "py": "xiāngjiāozhī", "tr": "şyang-çyau-çı", "dePron": "schiang-tschiau-tsche"}, {"de": "Maracujasaft", "en": "passion fruit juice", "zh": "百香果汁", "py": "bǎixiāngguǒzhī", "tr": "pay-şyang-kuo-çı", "dePron": "bai-schiang-guo-tsche"}, {"de": "Milchshake", "en": "milkshake", "zh": "奶昔", "py": "nǎixī", "tr": "nay-şi", "dePron": "nai-schi"}, {"de": "Bananenshake", "en": "banana milkshake", "zh": "香蕉奶昔", "py": "xiāngjiāo nǎixī", "tr": "şyang-çyau-nay-şi", "dePron": "schiang-tschiau-nai-schi"}, {"de": "Mangosmoothie", "en": "mango smoothie", "zh": "芒果思慕雪", "py": "mángguǒ sīmùxuě", "tr": "mang-kuo-sı-mu-şüe", "dePron": "mang-guo-se-mu-schüe"}, {"de": "Eistee", "en": "iced tea", "zh": "冰红茶", "py": "bīng hóngchá", "tr": "ping-hong-Ça", "dePron": "bing-hong-Tscha"}, {"de": "Limettensaft", "en": "lime juice", "zh": "青柠汁", "py": "qīngníngzhī", "tr": "Çing-ning-çı", "dePron": "Tsching-ning-tsche"}, {"de": "Löwe", "en": "lion", "zh": "狮子", "py": "shīzi", "tr": "şı-çı", "dePron": "schi-ze"}, {"de": "Elefant", "en": "elephant", "zh": "大象", "py": "dàxiàng", "tr": "ta-şyang", "dePron": "da-schiang"}, {"de": "Giraffe", "en": "giraffe", "zh": "长颈鹿", "py": "chángjǐnglù", "tr": "Çang-çing-lu", "dePron": "Tschang-tsching-lu"}, {"de": "Zebra", "en": "zebra", "zh": "斑马", "py": "bānmǎ", "tr": "pan-ma", "dePron": "ban-ma"}, {"de": "Affe", "en": "monkey", "zh": "猴子", "py": "hóuzi", "tr": "hu-çı", "dePron": "hu-ze"}, {"de": "Bär", "en": "bear", "zh": "熊", "py": "xióng", "tr": "şiung", "dePron": "schiung"}, {"de": "Tiger", "en": "tiger", "zh": "老虎", "py": "lǎohǔ", "tr": "lau-hu", "dePron": "lau-hu"}, {"de": "Fuchs", "en": "fox", "zh": "狐狸", "py": "húli", "tr": "hu-li", "dePron": "hu-li"}, {"de": "Wolf", "en": "wolf", "zh": "狼", "py": "láng", "tr": "lang", "dePron": "lang"}, {"de": "Krokodil", "en": "crocodile", "zh": "鳄鱼", "py": "èyú", "tr": "e-yu", "dePron": "e-ju"}, {"de": "Schlange", "en": "snake", "zh": "蛇", "py": "shé", "tr": "şe", "dePron": "sche"}, {"de": "Adler", "en": "eagle", "zh": "鹰", "py": "yīng", "tr": "ying", "dePron": "jing"}, {"de": "Pinguin", "en": "penguin", "zh": "企鹅", "py": "qǐ é", "tr": "Çi-e", "dePron": "Tschi-e"}, {"de": "Delfin", "en": "dolphin", "zh": "海豚", "py": "hǎitún", "tr": "hay-Tun", "dePron": "hai-Tun"}, {"de": "Kamel", "en": "camel", "zh": "骆驼", "py": "luòtuo", "tr": "luo-Tuo", "dePron": "luo-Tuo"}, {"de": "Biene", "en": "bee", "zh": "蜜蜂", "py": "mìfēng", "tr": "mi-feng", "dePron": "mi-feng"}, {"de": "Ameise", "en": "ant", "zh": "蚂蚁", "py": "mǎyǐ", "tr": "ma-yi", "dePron": "ma-ji"}, {"de": "Schmetterling", "en": "butterfly", "zh": "蝴蝶", "py": "húdié", "tr": "hu-tie", "dePron": "hu-die"}, {"de": "Fliege", "en": "fly", "zh": "苍蝇", "py": "cāngying", "tr": "Çang-ying", "dePron": "Zang-jing"}, {"de": "Mücke", "en": "mosquito", "zh": "蚊子", "py": "wénzi", "tr": "un-çı", "dePron": "un-ze"}, {"de": "Käfer", "en": "beetle", "zh": "甲虫", "py": "jiǎchóng", "tr": "çya-Çong", "dePron": "tschia-Tschong"}, {"de": "Libelle", "en": "dragonfly", "zh": "蜻蜓", "py": "qīngtíng", "tr": "Çing-Ting", "dePron": "Tsching-Ting"}, {"de": "Heuschrecke", "en": "grasshopper", "zh": "蚱蜢", "py": "zhàměng", "tr": "ça-meng", "dePron": "dscha-meng"}, {"de": "Raupe", "en": "caterpillar", "zh": "毛毛虫", "py": "máomaochóng", "tr": "mau-mau-Çong", "dePron": "mau-mau-Tschong"}, {"de": "Wespe", "en": "wasp", "zh": "黄蜂", "py": "huángfēng", "tr": "huang-feng", "dePron": "huang-feng"}, {"de": "Marienkäfer", "en": "ladybug", "zh": "瓢虫", "py": "piáochóng", "tr": "Pyau-Çong", "dePron": "Piau-Tschong"}, {"de": "Grille", "en": "cricket", "zh": "蟋蟀", "py": "xīshuài", "tr": "şi-şuay", "dePron": "schi-schuai"}, {"de": "Hund", "en": "dog", "zh": "狗", "py": "gǒu", "tr": "ku", "dePron": "gu"}, {"de": "Katze", "en": "cat", "zh": "猫", "py": "māo", "tr": "mau", "dePron": "mau"}, {"de": "Hamster", "en": "hamster", "zh": "仓鼠", "py": "cāngshǔ", "tr": "Çang-şu", "dePron": "Zang-schu"}, {"de": "Kaninchen", "en": "rabbit", "zh": "兔子", "py": "tùzi", "tr": "Tu-çı", "dePron": "Tu-ze"}, {"de": "Meerschweinchen", "en": "guinea pig", "zh": "豚鼠", "py": "túnshǔ", "tr": "Tun-şu", "dePron": "Tun-schu"}, {"de": "Wellensittich", "en": "budgie", "zh": "虎皮鹦鹉", "py": "hǔpí yīngwǔ", "tr": "hu-Pi ying-u", "dePron": "hu-Pi jing-u"}, {"de": "Papagei", "en": "parrot", "zh": "鹦鹉", "py": "yīngwǔ", "tr": "ying-u", "dePron": "jing-u"}, {"de": "Goldfisch", "en": "goldfish", "zh": "金鱼", "py": "jīnyú", "tr": "çin-yu", "dePron": "tschin-ju"}, {"de": "Schildkröte", "en": "turtle", "zh": "乌龟", "py": "wūguī", "tr": "u-kuy", "dePron": "u-gui"}, {"de": "Welpe", "en": "puppy", "zh": "小狗", "py": "xiǎogǒu", "tr": "şyau-ku", "dePron": "schiau-gu"}, {"de": "Kätzchen", "en": "kitten", "zh": "小猫", "py": "xiǎomāo", "tr": "şyau-mau", "dePron": "schiau-mau"}, {"de": "Vogel", "en": "bird", "zh": "鸟", "py": "niǎo", "tr": "nyau", "dePron": "niau"}, {"de": "Kuh", "en": "cow", "zh": "牛", "py": "niú", "tr": "nyu", "dePron": "niu"}, {"de": "Schwein", "en": "pig", "zh": "猪", "py": "zhū", "tr": "çu", "dePron": "dschu"}, {"de": "Huhn", "en": "chicken", "zh": "鸡", "py": "jī", "tr": "çi", "dePron": "tschi"}, {"de": "Schaf", "en": "sheep", "zh": "羊", "py": "yáng", "tr": "yang", "dePron": "jang"}, {"de": "Ziege", "en": "goat", "zh": "山羊", "py": "shānyáng", "tr": "şan-yang", "dePron": "schan-jang"}, {"de": "Ente", "en": "duck", "zh": "鸭子", "py": "yāzi", "tr": "ya-çı", "dePron": "ja-ze"}, {"de": "Gans", "en": "goose", "zh": "鹅", "py": "é", "tr": "e", "dePron": "e"}, {"de": "Pute", "en": "turkey", "zh": "火鸡", "py": "huǒjī", "tr": "huo-çi", "dePron": "huo-tschi"}, {"de": "Kalb", "en": "calf", "zh": "小牛", "py": "xiǎoniú", "tr": "şyau-nyu", "dePron": "schiau-niu"}, {"de": "Lamm", "en": "lamb", "zh": "小羊", "py": "xiǎoyáng", "tr": "şyau-yang", "dePron": "schiau-jang"}, {"de": "Pferd", "en": "horse", "zh": "马", "py": "mǎ", "tr": "ma", "dePron": "ma"}, {"de": "Hahn", "en": "rooster", "zh": "公鸡", "py": "gōngjī", "tr": "kong-çi", "dePron": "gong-tschi"}, {"de": "Ochse", "en": "ox", "zh": "公牛", "py": "gōngniú", "tr": "kong-nyu", "dePron": "gong-niu"}, {"de": "Wachtel", "en": "quail", "zh": "鹌鹑", "py": "ànchún", "tr": "an-Çun", "dePron": "an-Tschun"}, {"de": "Hirsch", "en": "deer", "zh": "鹿", "py": "lù", "tr": "lu", "dePron": "lu"}];
+// Pinyin ohne Tonzeichen, Leerzeichen, Apostroph und Bindestrich: "píng guǒ" wird "pingguo"
+const normPy = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s'-]/g, '').toLowerCase();
+function findDemo(t) {
+  const q = (t || '').trim().toLowerCase();
+  return DEMO_ROWS.find(r => [r.de, r.en, r.zh].some(v => v.toLowerCase() === q) || normPy(r.py) === normPy(q)) || null;
+}
+const DEMO = {
+  'hallo': ['你好', 'nǐ hǎo', 'Hallo'],
+  'danke': ['谢谢', 'xièxie', 'Danke'],
+  'guten morgen': ['早上好', 'zǎoshang hǎo', 'Guten Morgen'],
+  'apfel': ['苹果', 'píngguǒ', 'Apfel'],
+  'erdbeere': ['草莓', 'cǎoméi', 'Erdbeere'],
+  'fisch': ['鱼', 'yú', 'Fisch'],
+  'ich habe hunger.': ['我饿了', 'wǒ è le', 'Ich habe Hunger.']
+};
+const WORDS = [
+  ['Apfel', 'apple', 'píngguǒ · 苹果'],
+  ['Orange', 'orange', 'chéng · 橙子'],
+  ['Mango', 'mango', 'mángguǒ · 芒果'],
+  ['Erdbeere', 'strawberry', 'cǎoméi · 草莓'],
+  ['Brot', 'bread', 'miànbāo · 面包'],
+  ['Gurke', 'cucumber', 'huángguā · 黄瓜']
+];
+const PAIRS = { 'zh-en': ['Chinese', 'English'], 'en-de': ['English', 'German'], 'de-zh': ['German', 'Chinese'] };
+const redI = t => esc(t).replace(/ı/g, '<span style="color:var(--accent);font-weight:700">ı</span>');
+const WORD_CARDS = [
+  { de: 'Apfel', en: 'apple', zh: '苹果', py: 'píngguǒ', tr: 'Ping-kuo', dePron: 'Ping-guo' },
+  { de: 'Orange', en: 'orange', zh: '橙子', py: 'chéngzi', tr: 'Çeng-çı', dePron: 'tscheng-dsi' },
+  { de: 'Mango', en: 'mango', zh: '芒果', py: 'mángguǒ', tr: 'Man-kuo', dePron: 'Man-guo' },
+  { de: 'Erdbeere', en: 'strawberry', zh: '草莓', py: 'cǎoméi', tr: 'Çau-mey', dePron: 'tsau-mei' },
+  { de: 'Brot', en: 'bread', zh: '面包', py: 'miànbāo', tr: 'myen-Pau', dePron: 'mien-bau' },
+  { de: 'Gurke', en: 'cucumber', zh: '黄瓜', py: 'huángguā', tr: 'Huang-kua', dePron: 'chuang-gua' }
+];
+const TREE = [
+  { id: 'translate', label: 'Translate', kids: [['Input and speaking', 'translate'], ['Result and list', 'translate'], ['Images for words', 'images'], ['Pronunciation help', 'pron'], ['Quiz', 'quiz'], ['myLENS (camera)', 'lens']] },
+  { id: 'lists', label: 'Category', kids: [['All lists (8 groups)', 'lists'], ['Everyday · 107', 'lists'], ['Health · 81', 'lists'], ['Shopping · 30', 'lists'], ['Food · 90', 'lists'], ['Drinks · 60', 'lists'], ['Fruit · 45', 'lists'], ['Vegetables · 30', 'lists'], ['Animals · 54', 'lists'], ['Lessons', 'lessons'], ['HSK levels', 'hsk'], ['Import and export', 'transfer'], ['Import word list', 'bulk']] },
+  { id: 'history', label: 'History', kids: [['Last 50 entries', ''], ['Learning statistics', 'stats'], ['Clear history', '']] },
+  { id: 'more', label: 'More', kids: [['Settings and API keys', ''], ['About the app', '']] }
+];
+const SCREEN_NAMES = [
+  ['translate', 'Translate'], ['lists', 'Category'], ['wordlist', 'Wordlist'], ['zhdetail', 'Chinese word'], ['transfer', 'Import and export'],
+  ['bulk', 'Import word list'], ['images', 'Images for words'], ['pron', 'Pronunciation help'], ['lens', 'myLENS'], ['lessons', 'Lessons'], ['hsk', 'HSK levels'], ['quiz', 'Quiz'], ['stats', 'Learning statistics'], ['menu', 'Menu']
+];
+const TABS = [['translate', 'Translate'], ['lists', 'Category'], ['history', 'History'], ['menu', 'More']];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const go = name => { S.screen = name; render(); document.getElementById('phone').scrollTop = 0; };
+const showToast = msg => { S.toast = msg; render(); setTimeout(() => { S.toast = ''; render(); }, 1500); };
+const later = (ms, fn) => setTimeout(() => { fn(); render(); }, ms);
+
+function back(to, label) {
+  return `<div class="backrow"><div class="row"><button class="backbtn" data-act="go" data-to="${to}" aria-label="Back">← Back</button><span class="muted">${label}</span></div></div>`;
+}
+
+function fileBlock() {
+  return S.file
+    ? `<div class="card item" style="padding:14px 0;border:0"><div class="badge">CSV</div><div class="grow"><div style="font-size:15px;font-weight:600">wortliste.csv</div><div class="muted">548 entries · first column is used</div></div><button class="ibtn" data-act="removefile" aria-label="Remove file" style="border:0;background:transparent">✕</button></div>`
+    : `<button class="drop" data-act="pickfile"><div style="font-size:15px;font-weight:600">Choose a file</div><div class="muted">.csv or .txt, one word per line</div></button>`;
+}
+
+function langNames(l) {
+  return { de: ['German', 'English', 'Chinese'], en: ['English', 'German', 'Chinese'], zh: ['Chinese', 'German', 'English'] }[l];
+}
+
+function bottomOutHTML() {
+  const q = (S.input || '').trim();
+  const hit = q ? findDemo(q) : null;
+  if (!hit) return '';
+  const typedEnglish = q.toLowerCase() === hit.en.toLowerCase();
+  const other = typedEnglish
+    ? `<div style="font-size:15px;color:#EEF3F0;margin-top:6px">German: ${esc(hit.de)}</div>`
+    : `<div style="font-size:15px;color:#EEF3F0;margin-top:6px">English: ${esc(hit.en)}</div>`;
+  return `<div style="border-top:1px solid #1E2823;margin-top:12px;padding-top:12px;display:flex;align-items:flex-start;gap:14px">
+    <div style="flex:none"><div style="font-size:28px;font-weight:500;color:#EEF3F0">${esc(hit.zh)}</div><div style="font-size:15px;color:#A7B4AD">${esc(hit.py)}</div>${other}</div>
+    <div style="font-size:15px;line-height:1.6;color:#EEF3F0;padding-top:4px"><div><span style="color:#8A9891">Turkish:</span> ${redI(hit.tr)}</div><div><span style="color:#8A9891">German:</span> ${esc(hit.dePron)}</div></div>
+  </div>`;
+}
+
+function resultBlock() {
+  const q = S.input.trim();
+  if (!q) return '';
+  const hit = findDemo(q);
+  if (!hit) return '<div class="card"><div class="muted">Not in the word list yet. The online translator is used.</div></div>';
+  const pron = (label, v) => `<div style="font-size:15px;line-height:1.5"><span class="muted">${label}:</span> ${redI(v)}</div>`;
+  return `<div class="card">
+    <div style="font-size:18px;font-weight:600">English: ${esc(hit.en)}</div>
+    <div style="font-size:30px;margin-top:6px">${esc(hit.zh)}</div>
+    <div style="font-size:16px;margin-bottom:6px">${esc(hit.py)}</div>
+    ${pron('Turkish', hit.tr)}
+    ${pron('German', hit.dePron)}
+  </div>`;
+}
+
+function fromTopHTML() {
+  const q = (S.topInput || '').trim();
+  if (!q) return '';
+  const hit = findDemo(q);
+  if (!hit) return `<div class="muted" style="font-size:14px;margin-bottom:10px">Other side: Not in the word list yet</div>`;
+  return `<div style="padding:10px 12px;border-radius:12px;background:#0E2A21;margin-bottom:10px">
+    <div style="font-size:11px;font-weight:600;color:#34D399;text-transform:uppercase;letter-spacing:.04em">Other side typed</div>
+    <div style="font-size:18px;margin-top:4px">German: ${esc(hit.de)}</div>
+    <div style="font-size:18px;margin-top:2px">English: ${esc(hit.en)}</div>
+  </div>`;
+}
+function lensBody(mode) {
+  const e = DEMO_ROWS.find(r => r.de === 'Apfel');
+  if (mode === 'search') {
+    if (!S.lensShot) return '';
+    const rows = [['Apple (fruit)', 'Facts, varieties and nutrition'], ['Apple tree', 'Growing and pruning guide'], ['Buy apples', 'Shops near you (sample)']];
+    return `<div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Results for “Apfel”</div>
+      ${rows.map(([t, d]) => `<div class="item" style="padding:8px 0"><div class="grow"><div style="font-size:15px;font-weight:600">${t}</div><div class="muted" style="font-size:13px">${d}</div></div></div>`).join('')}</div>`;
+  }
+  if (mode === 'translate') return S.lensShot ? lensResultHTML(e) : '';
+  if (mode === 'speak') {
+    const btn = `<div style="display:flex;justify-content:center;margin-top:8px"><button data-act="lensspeak" aria-label="Speak" style="width:64px;height:64px;border-radius:999px;border:0;background:${S.lensSpoken ? '#059669' : '#18211D'};color:#34D399;font-size:22px;cursor:pointer">●</button></div>`;
+    return btn + (S.lensSpoken ? `<div class="muted" style="font-size:13px;text-align:center;margin-top:6px">Heard: Apfel</div>` + lensResultHTML(e) : '');
+  }
+  if (mode === 'create') {
+    return `<div class="card" style="padding:12px">
+      <textarea id="lenscreate" rows="2" placeholder="Describe what to create, e.g. a fruit label" style="width:100%;box-sizing:border-box;border:2px solid #059669;border-radius:12px;background:#0E2A21;color:#EEF3F0;padding:10px;font:inherit">${esc(S.lensCreate || '')}</textarea>
+      <button class="btn" data-act="lensgen" style="margin-top:8px">Generate</button>
+      ${S.lensGen ? `<div class="card" style="padding:12px;margin-top:10px;background:#0E2A21"><div class="muted" style="font-size:12px">Sample result</div><div style="height:90px;border-radius:12px;background:#18211D;margin-top:6px;display:flex;align-items:center;justify-content:center;color:#66756E">Generated image (placeholder)</div></div>` : ''}
+    </div>`;
+  }
+  return '';
+}
+function lensResultHTML(e) {
+  return `<div class="card" style="transform:rotate(180deg);padding:14px 16px;background:#0E2A21">
+      <div style="font-size:44px;font-weight:600;line-height:1.2;color:#EEF3F0">${esc(e.zh)}</div>
+      <div style="font-size:16px;color:#A7B4AD">${esc(e.py)}</div>
+      <div style="font-size:18px;margin-top:6px;color:#EEF3F0">${esc(e.en)}</div>
+    </div>
+    <div class="card" style="padding:14px 16px;margin-top:8px">
+      <div style="font-size:18px;font-weight:500">${esc(e.de)}</div>
+      <div style="display:flex;align-items:flex-start;gap:14px;margin-top:8px;border-top:1px solid #1E2823;padding-top:8px">
+        <div style="flex:none"><div style="font-size:28px;font-weight:500">${esc(e.zh)}</div><div style="font-size:15px;color:#A7B4AD">${esc(e.py)}</div><div style="font-size:15px;margin-top:6px">English: ${esc(e.en)}</div></div>
+        <div style="font-size:15px;line-height:1.6;padding-top:4px"><div><span style="color:#8A9891">Turkish:</span> ${redI(e.tr)}</div><div><span style="color:#8A9891">German:</span> ${esc(e.dePron)}</div></div>
+      </div>
+    </div>`;
+}
+function topHalfHTML() {
+  const q = (S.input || '').trim();
+  if (!q) return `<div class="muted" style="font-size:14px">Chinese will appear here</div>`;
+  const hit = findDemo(q);
+  if (!hit) return `<div style="font-size:18px;color:#EEF3F0">Not in the word list yet</div>`;
+  return `<div data-act="zhfromdemo" data-i="${DEMO_ROWS.indexOf(hit)}" role="button" tabindex="0" style="font-size:56px;font-weight:600;line-height:1.2;color:#EEF3F0;cursor:pointer">${esc(hit.zh)}</div>
+    <div style="font-size:18px;color:#A7B4AD;margin-top:4px">${esc(hit.py)}</div>
+    <div style="font-size:20px;color:#EEF3F0;margin-top:8px">${esc(hit.en)}</div>`;
+}
+function resultCard(hit) {
+  const pr = PAIRS[S.tpair || 'de-zh'];
+  const src = S.swap ? pr[1] : pr[0];
+  const text = { German: hit ? hit.de : (S.input || 'No text'), English: hit ? hit.en : 'Not in the word list yet', Chinese: hit ? hit.zh : 'Not in the word list yet' };
+  const label = l => `<div style="font-size:12px;font-weight:600;color:#059669;text-transform:uppercase">${l}</div>`;
+  const others = ['German', 'English', 'Chinese'].filter(l => l !== src);
+  const theySee = others.map(l => `
+    <div style="padding:6px 0">
+      ${label(l)}
+      <div style="font-size:${l === 'Chinese' ? '28' : '18'}px;line-height:1.3;font-weight:500;margin-top:2px"${l === 'Chinese' && hit ? ` data-act="zhfromdemo" data-i="${DEMO_ROWS.indexOf(hit)}" role="button" tabindex="0" style="cursor:pointer"` : ''}>${esc(text[l])}</div>
+      ${l === 'Chinese' && hit ? `<div class="muted" style="font-size:14px">${esc(hit.py)}</div>` : ''}
+    </div>`).join('');
+  const youSee = `
+    <div style="padding:6px 0">
+      ${label(src)}
+      <div style="font-size:18px;font-weight:500;margin-top:2px">${esc(text[src])}</div>
+    </div>
+    ${src !== 'Chinese' && hit ? `<div style="padding:6px 0">${label('Chinese · Turkish pronunciation')}<div style="font-size:16px;margin-top:2px">${redI(hit.tr)}</div></div>` : ''}`;
+  return `<div class="card" style="border-left:3px solid #059669">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><div class="muted" style="font-size:12px;margin-bottom:4px">THEY SEE</div>${theySee}</div>
+      <div><div class="muted" style="font-size:12px;margin-bottom:4px">YOU SEE</div>${youSee}</div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" data-act="speak">${S.spoken ? 'Playing …' : 'Read aloud'}</button>
+      <button class="ghost" data-act="copy">${S.copied ? 'Copied ✓' : 'Copy'}</button>
+      <button class="ghost" data-act="save">${S.saved ? 'Saved ✓' : '+ List'}</button>
+    </div></div>`;
+}
+
+const PRON = {
+  tones: [
+    ['ā', '1st tone: high and level'],
+    ['á', '2nd tone: rising, like a questioning “Huh?”'],
+    ['ǎ', '3rd tone: low, first falling, then briefly rising'],
+    ['à', '4th tone: short and sharp falling, like a “No!”'],
+    ['a', 'Neutral tone: short and light']
+  ],
+  initials: [
+    ['b', 'unaspirated, similar to Turkish p (pak). German: “p” in “Sport”'],
+    ['p', 'strongly aspirated, like German “p” in “Post”. Turkish p is unaspirated, so it sounds more like b'],
+    ['m', 'like “m” (de and tr)'],
+    ['f', 'like “f” (de and tr)'],
+    ['d', 'unaspirated, similar to Turkish t (tat). German: “t” in “Stadt”'],
+    ['t', 'aspirated, like German “t” in “Tag”. Turkish t is unaspirated, so it sounds more like d'],
+    ['n', 'like “n” (de and tr)'],
+    ['l', 'like “l” (de and tr)'],
+    ['g', 'unaspirated, similar to Turkish k (kedi). German: “k” in “Skat”'],
+    ['k', 'aspirated, like German “k” in “Kind”'],
+    ['h', 'like “ch” in “Bach”, at the back of the throat. Not like Turkish h (hayat)'],
+    ['j', 'unaspirated, similar to Turkish c in “cam”, but voiceless (no humming)'],
+    ['q', 'strongly aspirated, similar to Turkish ç in “çay”, but with more air'],
+    ['x', 'similar to Turkish ş in “şapka”, but softer, tongue flat. German: “ich” sound with a hiss'],
+    ['zh', 'voiceless, unaspirated. Like Turkish ç in “çay”, but the tongue tip curled up and back'],
+    ['ch', 'voiceless, strongly aspirated. Like Turkish ç, but the tongue tip curled up and back'],
+    ['sh', 'voiceless. Like Turkish ş in “şapka”, but the tongue tip curled up and back'],
+    ['r', 'voiced. Like Turkish j (as in “Journal”), but the tongue tip curled up and back. Not like the rolled Turkish r'],
+    ['z', 'unaspirated, voiceless. Similar to “ds”. Not like Turkish z (zarf)'],
+    ['c', 'aspirated, similar to German “z” in “Zeit” (more like “ts”). Not like Turkish c in “cam”'],
+    ['s', 'like “s” in “Haus” (de and tr)']
+  ],
+  finals: [
+    ['a', 'like “a” in “Vater” (de and tr: “ay” occurs with ai)'],
+    ['o', 'like Turkish o in “ok”, rounded'],
+    ['e', 'dull, similar to “ö” in “zwölf”, but lips not rounded. Turkish: similar to ı'],
+    ['i', 'like Turkish i in “bir” or German “ie” in “Biene”'],
+    ['ı', 'Dotless i. Write i after z, c, s, zh, ch, sh, r. Like Turkish ı in “kız”: a short, dull sound'],
+    ['u', 'like Turkish u in “su” (water) or German “u” in “Schuh”'],
+    ['ü', 'exactly like Turkish ü in “üç” (three). After j, q, x you write u but say ü'],
+    ['ai', 'like Turkish “ay” in “ay” (moon) or German “ai” in “Mai”'],
+    ['ei', 'like Turkish “ey” in “ey” or German “ei” in “Wein”'],
+    ['ao', 'like “au” in “Haus”'],
+    ['ou', 'like “o” in “so”'],
+    ['an / en / in / un', 'like in Turkish and German, with a nasal n at the end'],
+    ['ang / eng / ong', 'nasal at the back of the palate: “ng” as in “Ding”, not like “n”']
+  ]
+};
+
+
+// Word counts per HSK level (HSK 2.0 standard, new words per level).
+// Progress numbers are example data for the mockup only.
+const HSK = [
+  { lv: 1, words: 150, learned: 96, recognized: 88, correct: 71 },
+  { lv: 2, words: 150, learned: 42, recognized: 39, correct: 30 },
+  { lv: 3, words: 300, learned: 0, recognized: 0, correct: 0 },
+  { lv: 4, words: 600, learned: 0, recognized: 0, correct: 0 },
+  { lv: 5, words: 1300, learned: 0, recognized: 0, correct: 0 },
+  { lv: 6, words: 2500, learned: 0, recognized: 0, correct: 0 }
+];
+const bar = (v, max, color) => `<div style="height:8px;border-radius:999px;background:#18211D;overflow:hidden"><div style="height:100%;width:${Math.min(100, Math.round(v / max * 100))}%;background:${color}"></div></div>`;
+
+
+// Sample words for the quiz. Options are shuffled for every question,
+// and the correct answer is compared by value, not by position.
+const QUIZ_WORDS = [
+  { de: 'Apfel', en: 'apple', zh: '苹果' }, { de: 'Banane', en: 'banana', zh: '香蕉' },
+  { de: 'Wasser', en: 'water', zh: '水' }, { de: 'Tee', en: 'tea', zh: '茶' },
+  { de: 'Reis', en: 'rice', zh: '米饭' }, { de: 'Fisch', en: 'fish', zh: '鱼' },
+  { de: 'Rind', en: 'beef', zh: '牛肉' }, { de: 'Huhn', en: 'chicken', zh: '鸡' },
+  { de: 'Brot', en: 'bread', zh: '面包' }, { de: 'Milch', en: 'milk', zh: '牛奶' }
+];
+function shuffle(a) {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function newQuizQuestion(prev) {
+  let target;
+  do { target = shuffle(QUIZ_WORDS)[0]; } while (prev && target.de === prev.de);
+  const distractors = shuffle(QUIZ_WORDS.filter(w => w.zh !== target.zh)).slice(0, 3).map(w => w.zh);
+  return { de: target.de, correct: target.zh, options: shuffle([target.zh, ...distractors]) };
+}
+
+// Word list groups, built from the categories in Wordlist_English.csv (548 entries).
+const GROUPS = [
+  ['Everyday', [['numbers', 'Numbers', 62], ['colors', 'Colors', 10], ['greetings', 'Greetings', 10], ['smalltalk', 'Small talk', 15], ['family', 'Family', 10]]],
+  ['Health', [['doctor', 'Doctor visit', 50], ['body', 'Body parts', 31]]],
+  ['Shopping', [['shopphrases', 'Shopping phrases', 15], ['fabrics', 'Fabrics', 15]]],
+  ['Food', [['meat', 'Meat', 15], ['fish', 'Fish', 15], ['seafood', 'Seafood', 15], ['rice', 'Rice', 15], ['noodles', 'Noodles', 15], ['bread', 'Bread', 15]]],
+  ['Drinks', [['water', 'Water', 15], ['soda', 'Soda', 15], ['fdrinks', 'Fruit drinks', 30]]],
+  ['Fruit', [['fruit', 'Fruit standard', 15], ['morefruit', 'More fruit', 15], ['exotic', 'Exotic fruit', 15]]],
+  ['Vegetables', [['veg', 'Vegetables standard', 15], ['asianveg', 'Asian vegetables', 15]]],
+  ['Animals', [['animals', 'Animals', 15], ['foodanimals', 'Animals for food', 15], ['pets', 'Pets', 12], ['insects', 'Insects', 12]]]
+];
+const LESSON_DATA = [
+  { name: 'Fruit standard', words: 15, day: 'Day 3', done: 0 },
+  { name: 'More fruit', words: 15, day: 'Day 1', done: 0 },
+  { name: 'Water', words: 15, day: 'Done', done: 15 },
+];
+const STEPS = [
+  ['Day 1', 'Study', 'new words, 1 min each'],
+  ['Day 1 + 9 h', 'Review', 'same-day repeat, about 1/3 min each'],
+  ['Day 2', 'Review', 'recall test'],
+  ['Day 4', 'Review', 'recall test'],
+  ['Day 8', 'Review', 'recall test'],
+  ['Day 16', 'Review', 'final check'],
+];
+const rep9 = () => S.rep9 === undefined ? true : S.rep9;
+const extraReps = () => S.extraReps || [];
+
+const LIPS = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12c3-4.2 6-4.2 9.5-1.6 3.5-2.6 6.5-2.6 9.5 1.6-3 4.6-6 4.6-9.5 1.9-3.5 2.7-6.5 2.7-9.5-1.9z"/><path d="M2.5 12h19"/></svg>';
+const lipsBtn = label => `<button data-act="lips" data-label="${esc(label)}" aria-label="Pronunciation of ${esc(label)}" style="border:0;background:#0E2A21;color:#34D399;width:36px;height:36px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none">${LIPS}</button>`;
+
+const screens = {
+  translate() {
+    const inLang = S.inLang || 'German';
+    const chip = l => `<button class="chip ${inLang === l ? 'on' : ''}" data-act="inlang" data-v="${l}">${l}</button>`;
+    return `
+      ${S.mapBig ? '<div class="mapfull" data-act="mapbig"><img src="china_map.png" alt="Map of China"></div>' : ''}
+      <img class="mapimg" src="china_map.png" alt="Map of China, tap to enlarge" data-act="mapbig">
+      <div class="row" style="justify-content:space-between">
+        <div><div class="h1">myMANDARIN v0.23</div><div class="sub">Translate · ${inLang} → ${inLang === 'Chinese' ? 'English + German' : 'Chinese'} · live</div></div>
+        <div class="row"><button class="ibtn" data-act="go" data-to="bulk" aria-label="Import">↑</button><button class="ibtn" data-act="go" data-to="pron" aria-label="Pronunciation">Aa</button></div>
+      </div>
+      <div class="row" style="margin:4px 0">${chip('German')}${chip('English')}${chip('Chinese')}</div>
+      <div class="card" style="transform:rotate(180deg);padding:16px">
+        <textarea id="topsrc" rows="2" placeholder="Other side: type Chinese, pinyin or English" style="width:100%;box-sizing:border-box;margin-bottom:10px;border:2px solid #059669;border-radius:12px;background:#0E2A21;color:#EEF3F0;padding:10px;font:inherit">${esc(S.topInput || '')}</textarea>
+        <div id="top-half">${topHalfHTML()}</div>
+      </div>
+      <div style="height:1px;background:#33413A;margin:2px 0"></div>
+      <div class="card">
+        <div id="lower-from-top">${fromTopHTML()}</div>
+        <div class="muted" style="font-weight:600">${inLang} · Input</div>
+        <textarea class="textarea" id="src" placeholder="Type or speak ${inLang} …" style="border:2px solid #059669;border-radius:12px;background:#0E2A21;color:#EEF3F0">${esc(S.input)}</textarea>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <div class="row">
+            <button class="pill" data-act="mic" style="background:${S.listening ? '#059669' : '#18211D'};color:${S.listening ? '#fff' : '#34D399'}">${S.listening ? 'Listening' : 'Voice input'}</button>
+            <button class="ibtn" data-act="clear" aria-label="Clear input" style="border-radius:999px;width:40px;height:40px">✕</button>
+          </div>
+          <span style="font-size:12px;color:#66756E">${S.input.length} / 5000</span>
+        </div>
+        <div id="bottom-out">${bottomOutHTML()}</div>
+      </div>
+      ${resultBlock()}
+      <div class="lbl" style="margin-top:4px">Theme</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px">${Object.entries(THEMES).map(([k, t]) => `<button class="chip ${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t.label}</button>`).join('')}</div>
+      <div class="lbl" style="margin-top:4px">Favorite lists</div>
+      <div class="row">
+        <input id="favnew" placeholder="New list, e.g. shopping clothes" style="flex:1;min-width:0;border:2px solid #0E5A36;border-radius:12px;background:#DDF6E8;color:#00331C;padding:10px;font:inherit">
+        <button class="pill" data-act="favcreate" style="background:#0E5A36;color:#fff">Create</button>
+      </div>
+      ${S.favs.map(l => `<div class="card">
+        <div class="row" style="justify-content:space-between"><span style="font-weight:700">${esc(l.name)} (${l.entries.length})</span>
+          <div class="row"><button class="chip" data-act="favrename" data-v="${esc(l.name)}">Rename</button><button class="chip" data-act="favdelete" data-v="${esc(l.name)}">Delete list</button></div></div>
+        ${S.renaming === l.name ? `<div class="row" style="margin-top:8px"><input id="favren" value="${esc(l.name)}" style="flex:1;min-width:0;border:2px solid #0E5A36;border-radius:12px;background:#DDF6E8;color:#00331C;padding:8px;font:inherit"><button class="pill" data-act="favsave" data-v="${esc(l.name)}" style="background:#0E5A36;color:#fff">Save</button><button class="pill" data-act="favcancel" style="background:#CFEBDD;color:#00331C">Cancel</button></div>` : ''}
+        ${l.entries.length ? '' : '<div class="muted" style="color:var(--text);margin-top:6px">Empty. Show a translation and tap “Add to favorites”.</div>'}
+      </div>`).join('')}
+      <div class="lbl" style="margin-top:4px">Recent</div>
+      <div class="card">
+        <div class="item"><span class="grow">Thank you</span><span>谢谢 <span class="muted" style="font-size:12px">xièxie</span></span></div>
+        <div class="item"><span class="grow">How much does this cost?</span><span>这个多少钱</span></div>
+      </div>`;
+  },
+
+  lists() {
+    const pinned = id => !!S.pins[id];
+    const body = GROUPS.map(([label, items]) => {
+      const rows = items.filter(([id]) => S.filter === 'all' || pinned(id));
+      if (!rows.length) return '';
+      return `
+        <div class="muted" style="margin:14px 0 6px">${label}</div>
+        <div class="card">
+          ${rows.map(([id, name, n]) => `
+            <div class="item">
+              <div class="badge" style="${pinned(id) ? '' : 'background:#18211D;color:#8A9891'}">${n}</div>
+              <div class="grow" data-act="go" data-to="wordlist" style="cursor:pointer">
+                <div style="font-size:16px;font-weight:600">${name}</div>
+              </div>
+              <button class="ibtn" data-act="pin" data-id="${id}" aria-label="Pin" style="border:0;background:transparent;color:${pinned(id) ? '#34D399' : '#66756E'};font-size:20px">★</button>
+            </div>`).join('')}
+        </div>`;
+    }).join('');
+    return `
+      <div><div class="h1">Category</div><div class="sub">497 words in 27 categories</div></div>
+      <input class="search" placeholder="Search lists">
+      <div class="row">
+        <button class="chip ${S.filter === 'all' ? 'on' : ''}" data-act="filter" data-v="all">All</button>
+        <button class="chip ${S.filter === 'pinned' ? 'on' : ''}" data-act="filter" data-v="pinned">Pinned</button>
+      </div>
+      ${body || '<div class="muted" style="margin-top:14px">No pinned lists yet. Tap ★ on a category.</div>'}
+      <button class="dash" data-act="go" data-to="transfer">+ Import new list or file</button>`;
+  },
+
+  zhdetail() {
+    const pair = () => S.zhPair || 'zh-en';
+    const dir = () => S.zhDir || 0;
+    const w = S.zhRow || WORD_CARDS[S.zh || 0];
+    return `
+      ${back(S.zhBack || 'wordlist', S.zhBack === 'translate' ? 'Translate' : 'Shopping supermarket')}
+      <div class="card" style="padding:22px;text-align:center">
+        <div style="font-size:72px;font-weight:600;line-height:1.1">${w.zh}</div>
+        <div style="margin-top:10px;font-size:16px;text-align:left;line-height:1.7">
+          <div><span class="muted">Turkish:</span> ${redI(w.tr)}</div>
+          <div><span class="muted">German:</span> ${esc(w.dePron)}</div>
+          <div><span class="muted">Pinyin:</span> ${esc(w.py)}</div>
+          <div><span class="muted">German word:</span> ${esc(w.de)}</div>
+          <div><span class="muted">English:</span> ${esc(w.en)}</div>
+        </div>
+        <button class="ibtn" data-act="speakzh" aria-label="Listen" style="margin-top:14px;width:48px;height:48px;border-radius:999px;background:#0E2A21;color:#34D399;border:0">♪</button>
+      </div>
+      <div class="card" style="padding:14px">
+        <div style="font-weight:600">Translate</div>
+        <div class="row" style="margin:8px 0">
+          ${['zh-en', 'en-de', 'de-zh'].map(k => `<button class="chip ${pair() === k ? 'on' : ''}" data-act="zhpair" data-v="${k}">${PAIRS[k][0]} ↔ ${PAIRS[k][1]}</button>`).join('')}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <span class="badge">${PAIRS[pair()][dir()]}</span>
+          <button class="ibtn" data-act="zhswap" aria-label="Swap direction" style="background:#0E2A21;color:#34D399;border:0;border-radius:999px">⇄</button>
+          <span class="badge">${PAIRS[pair()][1 - dir()]}</span>
+        </div>
+        <textarea id="zhq" rows="3" placeholder="Type or speak in ${PAIRS[pair()][dir()]} …" style="width:100%;box-sizing:border-box">${esc(S.zhQ || '')}</textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="pill" data-act="zhmic" style="background:#18211D;color:#34D399">Voice input</button>
+          <button class="btn" data-act="zhtrans" style="flex:1">Translate</button>
+        </div>
+        ${S.zhOut ? S.zhOut.map(([lang, text]) => `<div class="card" style="padding:12px;margin-top:10px;background:#0E2A21"><div class="muted" style="font-size:12px">${lang} · example</div><div style="font-size:16px;margin-top:4px">${redI(text)}</div></div>`).join('') : ''}
+      </div>`;
+  },
+
+  wordlist() {
+    const cards = WORD_CARDS.map((w, i) => `
+      <div class="card" style="padding:12px">
+        <div class="thumb" style="width:100%;height:120px;border-radius:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;color:#66756E;font-size:12px">Image</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <div style="font-size:16px;font-weight:600">${w.de}</div>
+            <div class="muted">${w.en}</div>
+          </div>
+          <div>
+            <div data-act="zhopen" data-i="${i}" role="button" tabindex="0" aria-label="Open ${w.zh} in translator" style="font-size:36px;font-weight:600;line-height:1.2;cursor:pointer">${w.zh}</div>
+            <div class="muted">${w.py}</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-size:13px;line-height:1.6">
+          <div><span class="muted">Turkish:</span> ${w.tr}</div>
+          <div><span class="muted">German:</span> ${w.dePron}</div>
+        </div>
+      </div>`).join('');
+    return `
+      ${back('lists', 'Category')}
+      <div><div class="h2">Shopping supermarket</div><div class="muted">${WORD_CARDS.length} words · with image</div></div>
+      ${cards}
+      <div class="muted" style="font-size:12px">Images for each word are loaded from Wikimedia Commons.</div>`;
+  },
+
+
+  transfer() {
+    const names = langNames(S.lang);
+    const count = { shop: '6 entries', animals: '15 entries', all: '548 entries' }[S.exp];
+    const cols = S.pron ? '5 columns' : '3 columns';
+    const ext = S.fmt;
+    const exportFile = { shop: 'shopping-supermarket', animals: 'animals', all: 'all-words' }[S.exp] + '.' + ext;
+    const dl = S.dl === 'busy' ? 'Preparing …' : S.dl === 'saved' ? 'Saved ✓' : 'Download ' + S.fmt.toUpperCase();
+    const imp = S.imp ? 'Imported ✓' : (S.file ? 'Import 548 words' : 'Choose a file first');
+    return `
+      ${back('lists', 'Category')}
+      <div><div class="h2">Import and export</div><div class="muted">Word lists as CSV or TXT</div></div>
+      <div class="seg">
+        <button class="${S.tab === 'import' ? 'on' : ''}" data-act="tab" data-v="import">Import</button>
+        <button class="${S.tab === 'export' ? 'on' : ''}" data-act="tab" data-v="export">Export</button>
+      </div>
+      ${S.tab === 'import' ? `
+        ${fileBlock()}
+        <div>
+          <div class="lbl">Language of the file</div>
+          <div class="seg">${['de', 'en', 'zh'].map(k => `<button class="${S.lang === k ? 'on' : ''}" data-act="setlang" data-v="${k}">${{ de: 'German', en: 'English', zh: 'Chinese' }[k]}</button>`).join('')}</div>
+          <div class="muted" style="margin-top:8px;font-size:12px">The other two languages are added automatically.</div>
+        </div>
+        <div class="table">
+          <div class="head"><span style="flex:1">${names[0]}</span><span style="flex:1">${names[1]}</span><span style="flex:1.2">${names[2]}</span></div>
+          <div class="r"><span style="flex:1">Apfel</span><span style="flex:1;color:#C5D1CB">apple</span><span style="flex:1.2;font-weight:500">苹果</span></div>
+          <div class="r"><span style="flex:1">Erdbeere</span><span style="flex:1;color:#C5D1CB">strawberry</span><span style="flex:1.2;font-weight:500">草莓</span></div>
+          <div class="r"><span style="flex:1">Fisch</span><span style="flex:1;color:#C5D1CB">fish</span><span style="flex:1.2;font-weight:500">鱼</span></div>
+        </div>
+        <div class="muted">Preview: 3 of 548 entries</div>
+        <div>
+          <div class="lbl">Save as list</div>
+          <input class="input" placeholder="e.g. shopping supermarket">
+        </div>
+        <button class="btn" data-act="import" ${S.file ? '' : 'disabled'} style="${S.file ? '' : 'background:#18211D'}">${imp}</button>
+      ` : `
+        <div>
+          <div class="lbl">Which list</div>
+          <div class="row" style="flex-wrap:wrap">
+            ${[['shop', 'Shopping supermarket'], ['animals', 'Animals'], ['all', 'All words']].map(([k, l]) => `<button class="chip ${S.exp === k ? 'on' : ''}" data-act="exp" data-v="${k}">${l}</button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="lbl">Format</div>
+          <div class="seg">
+            <button class="${S.fmt === 'csv' ? 'on' : ''}" data-act="fmt" data-v="csv">CSV</button>
+            <button class="${S.fmt === 'txt' ? 'on' : ''}" data-act="fmt" data-v="txt">TXT</button>
+          </div>
+        </div>
+        <div class="card row" style="justify-content:space-between">
+          <div><div style="font-size:15px;font-weight:600">Include pronunciation</div><div class="muted">Pinyin, Turkish and German column</div></div>
+          <button class="sw" data-act="pron" aria-label="Include pronunciation" style="background:${S.pron ? '#059669' : '#33413A'}"><span style="left:${S.pron ? '23px' : '3px'}"></span></button>
+        </div>
+        <div class="card row" style="justify-content:space-between">
+          <span class="muted" style="font-size:14px">${count} · ${cols}</span>
+          <span style="font-size:12px;color:#66756E">${exportFile}</span>
+        </div>
+        <button class="btn" data-act="download">${dl}</button>
+        <div class="muted" style="text-align:center;font-size:12px">The file is saved to your Downloads folder.</div>
+      `}`;
+  },
+
+  bulk() {
+    const step = S.bStep;
+    const names = langNames(S.bLang);
+    const label = S.bDone ? 'Saved ✓' : step < 3 ? 'Next' : 'Translate and save 42 words';
+    const seg = (c) => c === step ? '#059669' : '#66756E';
+    return `
+      ${back('lists', 'Category')}
+      <div class="h2">Import word list</div>
+      <div class="row" style="font-size:12px;font-weight:600">
+        <span style="color:${seg(1)}">1 File</span><span style="flex:1;height:2px;background:${step >= 2 ? '#059669' : '#1E2823'}"></span>
+        <span style="color:${step >= 2 ? '#059669' : '#66756E'}">2 Language</span><span style="flex:1;height:2px;background:${step >= 3 ? '#059669' : '#1E2823'}"></span>
+        <span style="color:${seg(3)}">3 Check</span>
+      </div>
+      ${step === 1 ? fileBlock() : ''}
+      ${step >= 2 ? `
+        <div><div class="lbl">The list is in</div>
+          <div class="seg">${['de', 'en', 'zh'].map(k => `<button class="${S.bLang === k ? 'on' : ''}" data-act="blang" data-v="${k}">${{ de: 'German', en: 'English', zh: 'Chinese' }[k]}</button>`).join('')}</div>
+          <div class="muted" style="margin-top:8px;font-size:12px">The other two languages are added automatically.</div>
+        </div>` : ''}
+      ${step === 3 ? `
+        <div class="table">
+          <div class="head"><span style="flex:1">${names[0]}</span><span style="flex:1">${names[1]}</span><span style="flex:1.2">${names[2]}</span></div>
+          <div class="r"><span style="flex:1">Apfel</span><span style="flex:1;color:#C5D1CB">apple</span><span style="flex:1.2;font-weight:500">苹果</span></div>
+          <div class="r"><span style="flex:1">Erdbeere</span><span style="flex:1;color:#C5D1CB">strawberry</span><span style="flex:1.2;font-weight:500">草莓</span></div>
+          <div class="r"><span style="flex:1">Fisch</span><span style="flex:1;color:#C5D1CB">fish</span><span style="flex:1.2;font-weight:500">鱼</span></div>
+        </div>
+        <div class="muted">Preview: 3 of 42 lines</div>` : ''}
+      <div style="margin-top:auto"><button class="btn" data-act="bnext">${label}</button></div>`;
+  },
+
+  images() {
+    const tiles = [['Apfel', 'linear-gradient(160deg,#34D399,#065F46)'], ['Honig', 'linear-gradient(160deg,#A7F3D0,#047857)'], ['Gurke', 'linear-gradient(160deg,#6EE7B7,#064E3B)'], ['Fisch', 'linear-gradient(160deg,#99F6E4,#0F766E)']];
+    return `
+      ${back('translate', 'Translate')}
+      <div class="h2">Images for words</div>
+      <div class="row card" style="padding:0 6px 0 14px">
+        <input id="q" value="${esc(S.q)}" placeholder="English search term, e.g. apple" style="flex:1;border:0;outline:none;font:inherit;font-size:15px;background:transparent;color:#EEF3F0;padding:12px 0">
+        <button class="pill" data-act="search" style="background:#059669;color:#fff">${S.searching ? 'Searching …' : 'Search'}</button>
+      </div>
+      <div class="seg">
+        <button class="${S.src === 'wiki' ? 'on' : ''}" data-act="src" data-v="wiki">Wikimedia Commons</button>
+        <button class="${S.src === 'pix' ? 'on' : ''}" data-act="src" data-v="pix">Pixabay</button>
+      </div>
+      ${S.src === 'pix' ? `<div class="card" style="background:#2A2112;border-color:#5A4416;color:#F3C46B;font-size:13px">Pixabay needs a free key. <span style="font-weight:600;text-decoration:underline">Enter now</span></div>` : ''}
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        ${tiles.map((t, i) => `
+          <button data-act="pick" data-i="${i}" style="padding:0;text-align:left;background:#131A16;border:1px solid #1E2823;border-radius:14px;overflow:hidden;color:#EEF3F0;cursor:pointer;box-shadow:${S.sel === i ? 'inset 0 0 0 2px #059669' : 'none'};font:inherit">
+            <div style="aspect-ratio:4/3;background:${t[1]}"></div>
+            <div style="padding:8px 10px 10px;font-size:12px;font-weight:500">${t[0]}<span style="display:block;color:#66756E;font-weight:400;margin-top:2px">Wikimedia Commons</span></div>
+          </button>`).join('')}
+      </div>
+      <div class="muted" style="text-align:center;font-size:12px">Tap an image to select it. The source opens in the browser.</div>`;
+  },
+
+  pron() {
+    const t = S.ptab;
+    const lists = {
+      a: ['Initials (consonants at the start of a syllable)', PRON.initials],
+      b: ['Finals (vowels and endings)', PRON.finals],
+      c: ['Tone marks', PRON.tones]
+    };
+    const [title, items] = lists[t];
+    return `
+      ${back('translate', 'Translate')}
+      <div class="h2">Pronunciation help</div>
+      <div class="seg">
+        ${[['a', 'Initials'], ['b', 'Finals'], ['c', 'Tones']].map(([k, l]) => `<button class="${t === k ? 'on' : ''}" data-act="ptab" data-v="${k}">${l}</button>`).join('')}
+      </div>
+      <div class="muted" style="font-size:12px;line-height:1.5">These hints are approximations with German and Turkish examples. Some Chinese sounds do not exist in either language. It is best to also listen to the text-to-speech.</div>
+      <div class="lbl">${title}</div>
+      <div class="card">
+        ${items.map(([sym, hint]) => `<div class="item" style="align-items:flex-start"><span class="symbox">${esc(sym)}</span><span style="font-size:14px;color:var(--text);line-height:1.45">${esc(hint)}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="muted" style="font-weight:600">Example</div>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <div><div style="font-size:26px;font-weight:600">zhōngguó</div><div class="muted">中国 · China</div></div>
+          <button class="pill" data-act="play" style="background:#059669;color:#fff;height:44px">${S.playing ? 'Playing …' : 'Listen'}</button>
+        </div>
+      </div>
+      <div class="muted" style="font-size:12px;line-height:1.5">Capital letter = spoken with aspiration. Hold a sheet of paper in front of your mouth: with aspiration it moves.</div>`;
+  },
+
+  hsk() {
+    return `
+      <div>${back('lists', 'Category')}<div class="h1" style="margin-top:8px">HSK levels</div><div class="sub">Official Chinese proficiency levels</div></div>
+      ${HSK.map(h => `
+        <button class="item" data-act="soon" style="width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #1E2823;color:#EEF3F0;font:inherit;cursor:pointer">
+          <div class="grow">
+            <div style="font-size:16px;font-weight:600">HSK ${h.lv}</div>
+            <div class="muted" style="margin:4px 0 8px">${h.learned} of ${h.words} learned</div>
+            ${bar(h.learned, h.words, '#059669')}
+          </div>
+        </button>`).join('')}
+      <div class="muted" style="margin-top:12px">Word counts are the HSK 2.0 targets. Tap a level to see its words (not built yet).</div>`;
+  },
+  lessons() {
+    const sw = on => `<span style="display:inline-block;width:44px;height:26px;border-radius:999px;background:${on ? '#059669' : '#33413A'};position:relative;vertical-align:middle"><span style="position:absolute;top:3px;left:${on ? '21px' : '3px'};width:20px;height:20px;border-radius:999px;background:#fff"></span></span>`;
+    return `
+      <div>${back('lists', 'Category')}<div class="h1" style="margin-top:8px">Lessons</div><div class="sub">Study plan per lesson</div></div>
+      <div class="card" style="padding:14px">
+        <button data-act="rep9" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:0;color:#EEF3F0;font:inherit;cursor:pointer;padding:0;text-align:left">
+          <span><span style="font-weight:600">Repeat every 9 hours</span> <span class="muted">(default)</span><br><span class="muted">On: repeat 9 hours after each study. Off: first review on Day 2.</span></span>${sw(rep9())}
+        </button>
+      </div>
+      <div class="card" style="padding:14px;margin-top:10px">
+        <div style="font-weight:600">Your own repeats</div>
+        <div class="muted" style="margin-bottom:10px">Add a date and time for an extra review.</div>
+        ${extraReps().length ? extraReps().map((r, i) => `
+          <div class="item" style="padding:8px 0">
+            <div class="grow" style="font-size:15px">${esc(r)}</div>
+            <button class="ibtn" data-act="delrep" data-i="${i}" aria-label="Remove repeat" style="border:0;background:transparent">✕</button>
+          </div>`).join('') : '<div class="muted" style="margin-bottom:8px">No extra repeats yet.</div>'}
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="rep-dt" type="datetime-local" style="flex:1;min-width:0">
+          <button class="pill" data-act="addrep" style="background:#059669;color:#fff">Add</button>
+        </div>
+      </div>
+      <div class="muted" style="margin-top:14px">Plan for a lesson of 15 words</div>
+      <div class="card">
+        ${STEPS.filter(([d]) => rep9() || d !== 'Day 1 + 9 h').map(([when, kind, note]) => `
+          <div class="item">
+            <div class="badge" style="width:auto;padding:0 8px">${when}</div>
+            <div class="grow"><div style="font-size:15px;font-weight:600">${kind}</div><div class="muted">${note}</div></div>
+          </div>`).join('')}
+      </div>
+      <div class="muted" style="margin-top:14px">My lessons</div>
+      <div class="card">
+        ${LESSON_DATA.map(l => `
+          <div class="item">
+            <div class="grow">
+              <div style="font-size:16px;font-weight:600">${l.name}</div>
+              <div class="muted">${l.done} of ${l.words} learned · ${l.day}</div>
+              <div style="height:6px;border-radius:999px;background:#18211D;overflow:hidden;margin-top:6px"><div style="height:100%;width:${Math.round(l.done / l.words * 100)}%;background:#059669"></div></div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="muted" style="margin-top:12px">Example data. Study time per lesson = words × 1 min.</div>`;
+  },
+  lens() {
+    const mode = S.lensMode || 'search';
+    const modes = [['search', 'Search'], ['translate', 'Translate'], ['speak', 'Speak'], ['create', 'Create']];
+    const corner = (pos) => `<div style="position:absolute;width:44px;height:44px;${pos}"></div>`;
+    const res = S.lensShot && mode === 'translate';
+    const e = DEMO_ROWS.find(r => r.de === 'Apfel');
+    return `
+      <div class="row" style="justify-content:space-between">
+        <button class="ibtn" data-act="lensflash" aria-label="Flash" style="border:0;background:transparent;font-size:13px;color:#8A9891">${S.lensFlash ? 'Flash on' : 'Flash off'}</button>
+        <div style="font-size:20px;font-weight:600">myLENS</div>
+        <button class="ibtn" data-act="none" aria-label="More" style="border:0;background:transparent;font-size:22px;color:#8A9891">⋮</button>
+      </div>
+      <div style="position:relative;height:300px;margin:6px 0;background:#0A0F0C;border-radius:16px;overflow:hidden">
+        <div style="position:absolute;left:24px;top:24px;width:40px;height:40px;border-left:3px solid #E5ECE8;border-top:3px solid #E5ECE8;border-radius:12px 0 0 0"></div>
+        <div style="position:absolute;right:24px;top:24px;width:40px;height:40px;border-right:3px solid #E5ECE8;border-top:3px solid #E5ECE8;border-radius:0 12px 0 0"></div>
+        <div style="position:absolute;left:24px;bottom:24px;width:40px;height:40px;border-left:3px solid #E5ECE8;border-bottom:3px solid #E5ECE8;border-radius:0 0 0 12px"></div>
+        <div style="position:absolute;right:24px;bottom:24px;width:40px;height:40px;border-right:3px solid #E5ECE8;border-bottom:3px solid #E5ECE8;border-radius:0 0 12px 0"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#66756E;font-size:14px">${mode === 'speak' ? 'Listening for speech' : 'Point at text or an object'}</div>
+      </div>
+      ${lensBody(mode)}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding:4px 10px">
+        <button data-act="lensgallery" aria-label="Gallery" style="width:52px;height:52px;border-radius:999px;border:2px solid #E5ECE8;background:transparent;color:#E5ECE8;cursor:pointer">▣</button>
+        <button data-act="lensshot" aria-label="Capture" style="width:76px;height:76px;border-radius:999px;border:4px solid #3A4540;background:#F5F7F6;cursor:pointer"></button>
+        <span style="width:52px"></span>
+      </div>
+      <div class="card" style="padding:6px;display:flex;gap:4px;margin-top:8px">
+        ${modes.map(([k, l]) => `<button data-act="lensmode" data-v="${k}" style="flex:1;border:0;border-radius:999px;padding:10px 4px;font:inherit;font-size:13px;cursor:pointer;background:${mode === k ? '#0E2A21' : 'transparent'};color:${mode === k ? '#34D399' : '#8A9891'}">${l}</button>`).join('')}
+      </div>`;
+  },
+
+  quiz() {
+    if (!S.quiz) S.quiz = { q: newQuizQuestion(), picked: null, score: 0, total: 0 };
+    const Q = S.quiz, q = Q.q;
+    const btn = o => {
+      let style = 'background:#131A16;border:1px solid #1E2823;color:#EEF3F0';
+      if (Q.picked !== null) {
+        if (o === q.correct) style = 'background:#0E2A21;border:1px solid #059669;color:#34D399';
+        else if (o === Q.picked) style = 'background:#2A1414;border:1px solid #B91C1C;color:#FCA5A5';
+      }
+      return `<button class="item" data-act="quizpick" data-v="${esc(o)}" style="width:100%;justify-content:flex-start;font-size:22px;border-radius:14px;padding:14px;${style}">${esc(o)}</button>`;
+    };
+    return `
+      <div>${back('translate', 'Translate')}<div class="h1" style="margin-top:8px">Quiz</div><div class="sub">Score ${Q.score} of ${Q.total}</div></div>
+      <div class="card" style="padding:18px"><div class="muted">Translate into Chinese</div><div style="font-size:26px;font-weight:700;margin-top:6px">${esc(q.de)}</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">${q.options.map(btn).join('')}</div>
+      ${Q.picked !== null ? `<button class="btn" data-act="quiznext" style="margin-top:auto">Next</button>` : ''}
+      <div class="muted" style="margin-top:12px">Options are shuffled for every question, so the position of the answer gives no clue.</div>`;
+  },
+  stats() {
+    const tot = HSK.reduce((a, h) => ({ seen: a.seen + h.learned, rec: a.rec + h.recognized, ok: a.ok + h.correct }), { seen: 0, rec: 0, ok: 0 });
+    const pct = v => tot.seen ? Math.round(v / tot.seen * 100) : 0;
+    const card = (label, v, sub) => `<div class="card" style="padding:14px;flex:1"><div class="muted">${label}</div><div style="font-size:24px;font-weight:700;margin-top:4px">${v}</div><div class="muted">${sub}</div></div>`;
+    return `
+      <div>${back('history', 'History')}<div class="h1" style="margin-top:8px">Learning statistics</div><div class="sub">Example data for the mockup</div></div>
+      <div style="display:flex;gap:8px">
+        ${card('Learned', tot.seen, 'words studied')}
+        ${card('Recognized', tot.rec, pct(tot.rec) + '% of learned')}
+        ${card('Correct', tot.ok, pct(tot.ok) + '% translated right')}
+      </div>
+      <div class="muted" style="margin-top:14px">By HSK level</div>
+      ${HSK.map(h => `
+        <div class="item" style="flex-direction:column;align-items:stretch;gap:6px">
+          <div style="display:flex;justify-content:space-between"><span style="font-weight:600">HSK ${h.lv}</span><span class="muted">${h.correct} correct</span></div>
+          ${bar(h.correct, h.words, '#34D399')}
+        </div>`).join('')}
+      <div class="muted" style="margin-top:12px">Recognized: the word was shown and you knew it. Correct: your typed translation matched.</div>`;
+  },
+  menu() {
+    return `
+      <div><div class="h1">Menu</div><div class="sub">All areas of the app</div></div>
+      <div class="tree">
+        ${TREE.map(g => `
+          <div class="box">
+            <div style="display:flex;align-items:center;gap:8px">
+              <button data-act="toggle" data-id="${g.id}" style="flex:1">${g.label}<span style="float:right;color:#8A9891">${S.open[g.id] ? '▴' : '▾'}</span></button>
+              ${lipsBtn(g.label)}
+            </div>
+            ${S.open[g.id] ? g.kids.map(([l, to]) => `
+              <div class="kid" style="display:flex;align-items:center;gap:8px">
+                <span ${to ? `data-act="go" data-to="${to}"` : `data-act="soon"`} style="flex:1;cursor:pointer;${to ? '' : 'color:#66756E'}">${l}</span>
+                ${lipsBtn(l)}
+              </div>`).join('') : ''}
+          </div>`).join('')}
+      </div>`;
+  }
+};
+
+const THEMES = {
+  china: { label: 'ChinaRED', bg: '#B8200C', card: '#5A0F05', text: '#FFFFFF', accent: '#FFDE00', onaccent: '#5A0F05' },
+  black: { label: 'Black', bg: '#000000', card: '#1A1A1A', text: '#F2F2F2', accent: '#F2F2F2', onaccent: '#000000' },
+  green: { label: 'green', bg: '#187A4B', card: '#00331C', text: '#FFFFFF', accent: '#FFFFFF', onaccent: '#00331C' },
+  blue: { label: 'blue', bg: '#00606B', card: '#003B42', text: '#FFFFFF', accent: '#BFF3F8', onaccent: '#003B42' }
+};
+function applyTheme(k) {
+  const t = THEMES[k], st = document.documentElement.style;
+  st.setProperty('--bg', t.bg); st.setProperty('--card', t.card); st.setProperty('--text', t.text);
+  st.setProperty('--accent', t.accent); st.setProperty('--onaccent', t.onaccent);
+}
+
+const actions = {
+  theme: d => { S.theme = d.v; applyTheme(d.v); render(); },
+  mapbig: () => { S.mapBig = !S.mapBig; render(); },
+  favcreate: () => {
+    const name = ((document.getElementById('favnew') || {}).value || '').trim();
+    if (!name || S.favs.some(l => l.name === name)) return showToast('Name is empty or already taken.');
+    S.favs.push({ name, entries: [] }); render();
+  },
+  favdelete: d => { S.favs = S.favs.filter(l => l.name !== d.v); render(); },
+  favrename: d => { S.renaming = d.v; render(); },
+  favcancel: () => { S.renaming = null; render(); },
+  favsave: d => {
+    const name = ((document.getElementById('favren') || {}).value || '').trim();
+    if (!name || (name !== d.v && S.favs.some(l => l.name === name))) return showToast('Name is empty or already taken.');
+    S.favs = S.favs.map(l => l.name === d.v ? { ...l, name } : l);
+    S.renaming = null; render();
+  },
+  go: d => go(d.to),
+  soon: () => showToast('Not built yet'),
+  lips: d => showToast('Pronunciation: ' + d.label + ' (not built yet)'),
+  none: () => {},
+  lensmode: d => { S.lensMode = d.v; S.lensShot = false; render(); },
+  lensshot: () => { S.lensShot = true; render(); },
+  lensflash: () => { S.lensFlash = !S.lensFlash; render(); },
+  lensspeak: () => { S.lensSpoken = !S.lensSpoken; render(); },
+  lensgen: () => { S.lensCreate = (document.getElementById('lenscreate') || {}).value || S.lensCreate || ''; S.lensGen = true; render(); },
+  lensgallery: () => showToast('Choose a photo (not built yet)'),
+  rep9: () => { S.rep9 = !rep9(); render(); },
+  zhfromdemo: d => { S.zhRow = DEMO_ROWS[Number(d.i)]; S.zhBack = 'translate'; S.zhOut = ''; S.screen = 'zhdetail'; render(); document.getElementById('phone').scrollTop = 0; },
+  zhopen: d => { S.zh = Number(d.i); S.zhRow = null; S.zhBack = 'wordlist'; S.zhOut = ''; S.screen = 'zhdetail'; render(); document.getElementById('phone').scrollTop = 0; },
+  speakzh: () => showToast('Playing audio (not built yet)'),
+  zhmic: () => { S.zhOut = ''; showToast('Listening (example)'); later(1200, () => { S.zhQ = 'Wie viel kostet das?'; }); },
+  zhpair: d => { S.zhPair = d.v; S.zhDir = 0; S.zhOut = ''; render(); },
+  zhswap: () => { S.zhDir = 1 - (S.zhDir || 0); S.zhOut = ''; render(); },
+  zhtrans: () => {
+    const q = S.zhQ || '';
+    if (!q.trim()) return showToast('Type or speak something first');
+    const pr = S.zhPair || 'zh-en', d = S.zhDir || 0;
+    const srcLang = PAIRS[pr][d];
+    const entry = findDemo(q);
+    const text = l => !entry ? 'Not in the word list yet'
+      : l === 'German' ? entry.de : l === 'English' ? entry.en : entry.zh + ' · Turkish: ' + entry.tr + ' · German: ' + entry.dePron;
+    S.zhOut = ['German', 'English', 'Chinese'].filter(l => l !== srcLang).map(l => [l, text(l)]);
+    render();
+  },
+  addrep: () => {
+    const v = document.getElementById('rep-dt').value;
+    if (!v) return showToast('Pick a date and time first');
+    S.extraReps = [...extraReps(), v.replace('T', ' ')];
+    render();
+  },
+  delrep: d => { S.extraReps = extraReps().filter((_, i) => i !== Number(d.i)); render(); },
+  quizpick: d => {
+    const Q = S.quiz;
+    if (!Q || Q.picked !== null) return;
+    Q.picked = d.v; Q.total++;
+    if (d.v === Q.q.correct) Q.score++;
+    render();
+  },
+  quiznext: () => {
+    S.quiz.q = newQuizQuestion(S.quiz.q); S.quiz.picked = null; render();
+  },
+
+  swap: () => { S.swap = !S.swap; render(); },
+  tpair: d => { S.tpair = d.v; S.swap = false; S.done = false; render(); },
+  inlang: d => { S.inLang = d.v; render(); },
+  mic: () => {
+    if (S.listening) return;
+    S.listening = true; render();
+    setTimeout(() => { S.listening = false; S.input = 'Hallo'; S.done = false; render(); }, 1200);
+  },
+  translate: () => {
+    if (S.busy) return;
+    S.busy = true; render();
+    setTimeout(() => { S.busy = false; S.done = true; render(); }, 400);
+  },
+  clear: () => { S.input = ''; S.done = false; S.listening = false; render(); },
+  speak: () => { S.spoken = true; render(); setTimeout(() => { S.spoken = false; render(); }, 1500); },
+  copy: () => { S.copied = true; render(); setTimeout(() => { S.copied = false; render(); }, 1500); },
+  save: () => { S.saved = !S.saved; render(); },
+  filter: d => { S.filter = d.v; render(); },
+  pin: d => { S.pins[d.id] = !S.pins[d.id]; render(); },
+  wl: d => { S.wl = d.v; render(); },
+  tab: d => { S.tab = d.v; render(); },
+  setlang: d => { S.lang = d.v; render(); },
+  exp: d => { S.exp = d.v; render(); },
+  fmt: d => { S.fmt = d.v; render(); },
+  pron: () => { S.pron = !S.pron; render(); },
+  pickfile: () => { S.file = true; S.imp = false; render(); },
+  removefile: () => { S.file = false; S.imp = false; render(); },
+  import: () => { if (!S.file) return; S.imp = true; render(); },
+  download: () => {
+    S.dl = 'busy'; render();
+    setTimeout(() => { S.dl = 'saved'; render(); setTimeout(() => { S.dl = ''; render(); }, 2000); }, 900);
+  },
+  blang: d => { S.bLang = d.v; render(); },
+  bnext: () => {
+    if (S.bStep < 3) S.bStep++; else S.bDone = true;
+    render();
+  },
+  src: d => { S.src = d.v; render(); },
+  pick: d => { S.sel = S.sel === +d.i ? -1 : +d.i; render(); },
+  search: () => {
+    S.searching = true; render();
+    setTimeout(() => { S.searching = false; render(); }, 600);
+  },
+  ptab: d => { S.ptab = d.v; render(); },
+  play: () => { S.playing = true; render(); setTimeout(() => { S.playing = false; render(); }, 1800); },
+  toggle: d => { S.open[d.id] = !S.open[d.id]; render(); }
+};
+
+function tabbar() {
+  const active = { translate: 'translate', lists: 'lists', history: 'history', menu: 'menu' }[S.screen];
+  if (!active) return '';
+  return `<div class="tabbar">${TABS.map(([k, l]) => `<button class="${active === k ? 'on' : ''}" data-act="go" data-to="${k}">${l}</button>`).join('')}</div>`;
+}
+
+function render() {
+  document.getElementById('nav').innerHTML = SCREEN_NAMES.map(([k, l]) =>
+    `<button class="${S.screen === k ? 'on' : ''}" data-act="go" data-to="${k}">${l}</button>`).join('');
+  const fn = screens[S.screen] || screens.translate;
+  document.getElementById('phone').innerHTML =
+    `<div class="screen">${fn()}</div>${S.screen === 'menu' ? '' : `<button class="lipsfab" data-act="lips" data-label="${esc((SCREEN_NAMES.find(([k]) => k === S.screen) || [0, 'Translate'])[1])}" aria-label="Pronunciation for this screen">${LIPS}</button>`}${tabbar()}${S.toast ? `<div class="toast">${S.toast}</div>` : ''}`;
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const fn = actions[el.dataset.act];
+  if (fn) fn(el.dataset);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'lenscreate') S.lensCreate = e.target.value;
+  if (e.target.id === 'topsrc') { S.topInput = e.target.value; const lf = document.getElementById('lower-from-top'); if (lf) lf.innerHTML = fromTopHTML(); }
+  if (e.target.id === 'src') { S.input = e.target.value; const top = document.getElementById('top-half'); if (top) top.innerHTML = topHalfHTML(); const bot = document.getElementById('bottom-out'); if (bot) bot.innerHTML = bottomOutHTML(); }
+  if (e.target.id === 'q') S.q = e.target.value;
+  if (e.target.id === 'zhq') S.zhQ = e.target.value;
+});
+
+applyTheme(S.theme);
+render();
+</script>
+</body>
+</html>

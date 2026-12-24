@@ -1,0 +1,103 @@
+import java.net.URL
+import java.security.MessageDigest
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val appVersionName: String = (findProperty("appVersionName") as String?) ?: "0.1"
+val appVersionCode: Int = ((findProperty("appVersionCode") as String?) ?: "1").toInt()
+
+android {
+    namespace = "com.example.mymandarin"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.example.mymandarin.v${appVersionName.replace(".", "")}"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = appVersionCode
+        versionName = appVersionName
+        resValue("string", "app_name", "myMANDARIN v$appVersionName")
+        manifestPlaceholders["appLabel"] = "myMANDARIN v$appVersionName"
+        ndk { abiFilters += "arm64-v8a" }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions { jvmTarget = "17" }
+}
+
+val ggttsAar = layout.buildDirectory.file("downloads/ggtts-v1.1.2-android-arm64.aar")
+val downloadGgttsAar by tasks.registering {
+    outputs.file(ggttsAar)
+    outputs.upToDateWhen { false }
+    doLast {
+        val target = ggttsAar.get().asFile
+        target.parentFile.mkdirs()
+        fun sha256(file: java.io.File): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }
+        }
+        val expected = "7adad890ba14205da35d9fc11498895aa6c4ee8434d208ba415bc381fe1d6046"
+        if (!target.exists() || sha256(target) != expected) {
+            target.delete()
+            val connection = URL("https://github.com/dandelion-love/ggtts/releases/download/v1.1.2/ggtts-v1.1.2-android-arm64.aar").openConnection()
+            connection.connectTimeout = 30_000
+            connection.readTimeout = 180_000
+            connection.getInputStream().use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+        }
+        val actual = sha256(target)
+        check(actual == expected) { "ggtts AAR SHA-256 mismatch: $actual" }
+    }
+}
+
+tasks.matching { it.name.startsWith("preBuild") }.configureEach { dependsOn(downloadGgttsAar) }
+
+configurations.matching {
+    it.name.endsWith("UnitTestRuntimeClasspath") || it.name.endsWith("UnitTestCompileClasspath")
+}.configureEach {
+    exclude(group = "com.microsoft.onnxruntime", module = "onnxruntime-android")
+}
+
+dependencies {
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    implementation("com.google.code.gson:gson:2.11.0")
+    testImplementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation(files(ggttsAar))
+    implementation("com.belerweb:pinyin4j:2.5.1")
+    implementation("com.google.mlkit:translate:17.0.3")
+    implementation("com.github.houbb:opencc4j:1.14.0")
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}

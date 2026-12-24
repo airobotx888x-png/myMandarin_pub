@@ -1,0 +1,1 @@
+Fruit photos: Fruits-360 dataset (Mihai Oltean, Horea Muresan), MIT licence. Source: https://github.com/Horea94/fruit-images-dataset. One whole-fruit photo per file, 100x100 px.
