@@ -34,6 +34,7 @@ android {
             pickFirsts += "META-INF/LGPL2.1"
             // Multiple transitive libraries package the same license text.
             pickFirsts += "META-INF/LICENSE.md"
+            pickFirsts += "META-INF/NOTICE.md"
         }
     }
 
