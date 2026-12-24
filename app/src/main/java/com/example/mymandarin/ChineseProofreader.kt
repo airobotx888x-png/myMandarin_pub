@@ -34,12 +34,13 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
             vocabFile.isFile && vocabFile.length() in 50_000L..300_000L
 
     suspend fun install(onProgress: (Float) -> Unit = {}) = withContext(Dispatchers.IO) {
+        if (isVerifiedInstalled()) { onProgress(1f); return@withContext }
         NetworkCostGuard.requireUnmetered(context)
         if (!modelDir.exists() && !modelDir.mkdirs()) error("Cannot create Chinese proofreading model folder.")
         val base = "https://huggingface.co/$REPO_ID/resolve/$REVISION/onnx"
-        download("$base/model.onnx", modelFile, MIN_MODEL_BYTES, onProgress)
-        download("$base/vocab.txt", vocabFile, 50_000L) { onProgress(0.96f + it * 0.04f) }
-        check(isInstalled()) { "Chinese proofreading model files are incomplete. Retry the download." }
+        download("$base/model.onnx", modelFile, MIN_MODEL_BYTES, verifyRemoteSha256 = true, progress = onProgress)
+        download("$base/vocab.txt", vocabFile, 50_000L, verifyRemoteSha256 = false) { onProgress(0.96f + it * 0.04f) }
+        check(isInstalled() && validVocabulary()) { "Chinese proofreading model files are incomplete or the tokenizer is invalid. Retry the download." }
         // The revision is immutable and fetched over HTTPS. Store a local digest manifest for later
         // corruption detection; the next launch rechecks the exact downloaded bytes.
         File(modelDir, "verified.properties").writeText(
@@ -49,6 +50,7 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
     }
 
     fun isVerifiedInstalled(): Boolean {
+        if (!validVocabulary()) return false
         if (!isInstalled()) return false
         val cacheKey = modelFile.length() to modelFile.lastModified()
         if (verifiedCache == cacheKey) return true
@@ -65,7 +67,7 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
         return valid
     }
 
-    fun propose(originalText: String): List<String> {
+    fun propose(originalText: String, traditional: Boolean = false): List<String> {
         if (originalText.isBlank() || !isVerifiedInstalled()) return emptyList()
         return runCatching {
             val simplified = ChineseScriptConverter.toSimplified(originalText)
@@ -124,17 +126,19 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
                     bestChanges.sortedByDescending { it.confidence }.forEach { change ->
                         if (candidates.size < 3) candidates += applyChanges(simplified, listOf(change))
                     }
-                    return candidates.map { ChineseScriptConverter.toTraditional(it).takeIf { _ -> originalText.any(::isTraditionalHint) } ?: it }
-                        .map { candidate ->
-                            if (originalText.any(::isTraditionalHint)) candidate else candidate
-                        }
-                        .filter { it.isNotBlank() && it != originalText }
-                        .take(3)
+                    return candidates.map { candidate -> if (traditional) ChineseScriptConverter.toTraditional(candidate) else candidate }
+                        .filter { it.isNotBlank() && it != originalText }.take(3)
                 }
             } finally {
                 inputs.values.forEach { runCatching { it.close() } }
             }
         }.getOrDefault(emptyList())
+    }
+
+    private fun validVocabulary(): Boolean {
+        val lines = runCatching { vocabFile.readLines(Charsets.UTF_8) }.getOrNull() ?: return false
+        return lines.size > 10_000 && lines.getOrNull(0) == "[PAD]" &&
+            lines.getOrNull(100) == "[UNK]" && lines.getOrNull(101) == "[CLS]" && lines.getOrNull(102) == "[SEP]"
     }
 
     private fun loadSession(): OrtSession {
@@ -218,8 +222,8 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
             return digest.digest().joinToString("") { "%02x".format(it) }
         }
 
-        private suspend fun download(url: String, target: File, minimumBytes: Long, progress: (Float) -> Unit) {
-            if (target.isFile && target.length() >= minimumBytes) { progress(1f); return }
+        private suspend fun download(url: String, target: File, minimumBytes: Long, verifyRemoteSha256: Boolean, progress: (Float) -> Unit) {
+            target.delete()
             val part = File(target.parentFile, target.name + ".part")
             part.delete()
             val connection = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -231,7 +235,11 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
             try {
                 connection.connect()
                 val length = connection.contentLengthLong
+                val expectedSha = connection.getHeaderField("X-Linked-Etag")?.trim()?.trim('"')
                 if (connection.responseCode !in 200..299) error("Model download failed (HTTP ${connection.responseCode}).")
+                if (verifyRemoteSha256 && (expectedSha.isNullOrBlank() || !expectedSha.matches(Regex("[a-fA-F0-9]{64}")))) {
+                    error("The model host did not provide a valid SHA-256 digest. The model was not installed.")
+                }
                 connection.inputStream.use { input ->
                     part.outputStream().buffered().use { output ->
                         val buffer = ByteArray(128 * 1024)
@@ -247,6 +255,9 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
                 }
                 check(part.length() >= minimumBytes && (length <= 0 || part.length() == length)) {
                     "Downloaded model file has an unexpected size. The incomplete file was discarded."
+                }
+                if (verifyRemoteSha256) check(sha256(part).equals(expectedSha, ignoreCase = true)) {
+                    "MacBERT model SHA-256 verification failed. The downloaded file was discarded."
                 }
                 target.delete()
                 check(part.renameTo(target)) { "Could not install downloaded model file." }
