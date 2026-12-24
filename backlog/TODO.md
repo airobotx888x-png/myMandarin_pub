@@ -19,6 +19,7 @@ Last reviewed: 24 Dec 2026. Priority order: top first.
 - [x] Shared NLLB and Qwen archives in the user-selected Downloads folder; per-APK private working caches and metadata (timestamp, creating app version, revision, licence and file hashes). (Code committed; device verification open.)
 - [x] Verify shared files while restoring, verify local NLLB/Qwen caches before inference, and verify shared copies after publishing. Damaged copies are invalidated for re-download. (Code committed; CI verification open.)
 - [x] Qwen voice downloads now resume interrupted `.part` files with HTTP Range requests, re-check the final SHA-256, and require shared Downloads storage before starting. The Offline models screen disables download buttons until that folder is selected. (Code committed; CI and device verification open.)
+- [x] Verify Qwen private GGUF files by SHA-256 before first voice inference in each app process; damaged same-size files are discarded and restored from the shared master when available. Added JVM tests for valid, same-size-tampered, wrong-length and missing files. (Code committed; CI and device verification open.)
 - [x] Prevent new pushes from cancelling an in-progress Android build on this branch. (Workflow committed; confirm next CI run.)
 - [ ] Verify the NLLB-200 600M engine on a phone: load time, speed on short and long text, memory use.
 - [ ] Decide the offline model set (D-4). Candidates: M2M100 418M (MIT), OPUS-MT pairs (CC-BY-4.0), NLLB (non-commercial licence).
