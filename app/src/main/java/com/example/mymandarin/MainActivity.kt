@@ -620,8 +620,8 @@ fun TranslateScreen(
                     Text("Traditional · 繁體", color = Color.White, fontSize = 12.sp)
                     Text(ChineseScriptConverter.toTraditional(r.zh), color = YellowText, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     ResultLine("Pinyin", r.py)
-                    ResultLine("Turkish pronunciation", r.tr)
-                    ResultLine("German pronunciation", r.dePron)
+                    ResultLine("TR", r.tr)
+                    ResultLine("GER", r.dePron)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (r.de.isNotBlank()) MintButton("🔊 DE") { playVoice(r.de, Lang.DE) }
