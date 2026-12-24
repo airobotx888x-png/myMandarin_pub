@@ -154,6 +154,7 @@ fun OfflineModelsScreen(
         }
         Button(
             colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             enabled = !busy && !s.nllbReady && s.nllb.isSharedModelsFolderConfigured(),
             onClick = {
                 scope.launch {
@@ -234,8 +235,7 @@ fun OfflineModelsScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 enabled = !busy && (if (selectedPack == "NLLB translation") s.nllb.modelSizeBytes() > 0L else qwen.hasLocalWorkingCopy()),
-                onClick = { confirmDeleteLocal = true },
-                modifier = Modifier.fillMaxWidth()
+                onClick = { confirmDeleteLocal = true }
             ) { Text("Delete this APK's local copy…") }
             if (localMessage.isNotBlank()) Text(localMessage)
         }
@@ -243,6 +243,8 @@ fun OfflineModelsScreen(
         GreenTag("Shared model cleanup")
         Text("Deleting shared masters affects every installed APK version that reuses them. Local APK working copies are not deleted by this action.")
         Button(
+            colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             enabled = !busy && s.nllb.isSharedModelsFolderConfigured(),
             onClick = { confirmDeleteShared = true }
         ) { Text("Delete shared NLLB + Qwen masters…") }
