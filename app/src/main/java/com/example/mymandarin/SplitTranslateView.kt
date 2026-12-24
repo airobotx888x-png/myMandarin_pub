@@ -111,7 +111,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
             delay(600)
             if (!s.busy && s.input.trim() == text && s.from.name + ":" + text == requestKey) {
                 lastYourRequest = requestKey
-                translateNow(s, scope)
+                requestTranslation(s, scope)
             }
         }
     }
@@ -124,7 +124,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 s.counterpartyFrom.name + ":" + text == requestKey
             ) {
                 lastCounterpartyRequest = requestKey
-                translateCounterpartyNow(s, scope)
+                requestTranslation(s, scope, counterparty = true)
             }
         }
     }
