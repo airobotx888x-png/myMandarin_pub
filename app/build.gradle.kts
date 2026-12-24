@@ -72,6 +72,14 @@ val downloadGgttsAar by tasks.registering {
     }
 }
 
+// Keep LanguageTool's Android runtime free of duplicate legacy JAXB/annotation artifacts.
+configurations.configureEach {
+    exclude(group = "com.sun.xml.bind", module = "jaxb-core")
+    exclude(group = "com.sun.xml.bind", module = "jaxb-impl")
+    exclude(group = "com.intellij", module = "annotations")
+    exclude(group = "javax.activation", module = "javax.activation-api")
+}
+
 tasks.matching { it.name.startsWith("preBuild") }.configureEach { dependsOn(downloadGgttsAar) }
 
 configurations.matching {
