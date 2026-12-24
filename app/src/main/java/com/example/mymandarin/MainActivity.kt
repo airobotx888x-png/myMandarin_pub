@@ -289,7 +289,7 @@ fun MyMandarinApp() {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
                         s.sub == Sub.PRON -> PronScreen(s, tts)
-                        s.sub == Sub.IMPORT -> BulkScreen(onBack = { s.sub = null })
+                        s.sub == Sub.IMPORT -> ImportExportScreen(onBack = { s.sub = null })
                         s.sub == Sub.MODELS -> OfflineModelsScreen(onBack = { s.sub = null })
                         else -> when (s.tab) {
                             MainTab.TRANSLATE -> TranslateScreen(s, scope, tts, onSpeak)
@@ -809,7 +809,7 @@ fun CategoryScreen(s: AppState) {
                 item { Text("No pinned lists yet. Tap ☆ on a category.", color = Color.White) }
             }
         }
-        MintButton("Import word list", Modifier.fillMaxWidth()) { s.sub = Sub.IMPORT }
+        MintButton("Import / Export word list", Modifier.fillMaxWidth()) { s.sub = Sub.IMPORT }
     }
 }
 

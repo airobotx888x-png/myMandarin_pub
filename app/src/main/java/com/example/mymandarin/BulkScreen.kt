@@ -44,7 +44,7 @@ private fun parseWords(text: String): List<String> =
         .toList()
 
 @Composable
-fun BulkScreen(onBack: () -> Unit) {
+fun BulkScreen(onBack: () -> Unit, showBack: Boolean = true) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -132,7 +132,7 @@ fun BulkScreen(onBack: () -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        BackBar(onBack = onBack)
+        if (showBack) BackBar(onBack = onBack)
         Column(
             modifier = Modifier
                 .weight(1f)
