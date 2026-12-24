@@ -312,7 +312,7 @@ fun MyMandarinApp() {
                     when {
                         s.sub == Sub.PRON -> PronScreen(s, tts)
                         s.sub == Sub.IMPORT -> ImportExportScreen(onBack = { s.sub = null })
-                        s.sub == Sub.MODELS -> OfflineModelsScreen(onBack = { s.sub = null })
+                        s.sub == Sub.MODELS -> OfflineModelsScreen(s, onBack = { s.sub = null }, onChooseSharedModelsFolder = chooseSharedModelsFolder)
                         else -> when (s.tab) {
                             MainTab.TRANSLATE -> TranslateScreen(s, scope, tts, onSpeak, chooseSharedModelsFolder)
                             MainTab.CATEGORY -> CategoryScreen(s)
