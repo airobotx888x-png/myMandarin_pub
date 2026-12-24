@@ -125,23 +125,27 @@ fun CameraTranslateScreen(
                 val analysis = ImageAnalysis.Builder()
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
-                analysis.setAnalyzer(analyzerExecutor) { proxy ->
-                    val mediaImage = proxy.image
-                    if (mediaImage == null || !analyzing.compareAndSet(false, true)) {
-                        proxy.close()
-                    } else {
-                        val image = InputImage.fromMediaImage(mediaImage, proxy.imageInfo.rotationDegrees)
-                        recognizeBoth(latinRecognizer, chineseRecognizer, image) { rawText, blocks ->
-                            val text = formatOcrText(rawText, blocks, mode == CameraTranslateMode.MENU)
-                            if (text.isNotBlank()) {
-                                recognizedText = text
-                                source = guessCameraLanguage(text, source)
-                                status = "Live text detected · tap Translate when ready."
-                            }
-                            analyzing.set(false)
+                if (mode == CameraTranslateMode.LIVE) {
+                    analysis.setAnalyzer(analyzerExecutor) { proxy ->
+                        val mediaImage = proxy.image
+                        if (mediaImage == null || !analyzing.compareAndSet(false, true)) {
                             proxy.close()
+                        } else {
+                            val image = InputImage.fromMediaImage(mediaImage, proxy.imageInfo.rotationDegrees)
+                            recognizeBoth(latinRecognizer, chineseRecognizer, image) { rawText, blocks ->
+                                val text = formatOcrText(rawText, blocks, false)
+                                if (text.isNotBlank()) {
+                                    recognizedText = text
+                                    source = guessCameraLanguage(text, source)
+                                    status = "Live text detected · tap Translate when ready."
+                                }
+                                analyzing.set(false)
+                                proxy.close()
+                            }
                         }
                     }
+                } else {
+                    analysis.clearAnalyzer()
                 }
                 provider.unbindAll()
                 provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
@@ -194,7 +198,7 @@ fun CameraTranslateScreen(
                     if (bitmap == null) status = "Camera image is not ready yet."
                     else {
                         status = "Reading camera image…"
-                        recognizeBitmap(context, latinRecognizer, chineseRecognizer, bitmap) { rawText, blocks ->
+                        recognizeBitmap(latinRecognizer, chineseRecognizer, bitmap) { rawText, blocks ->
                             recognizedText = formatOcrText(rawText, blocks, mode == CameraTranslateMode.MENU)
                             if (recognizedText.isBlank()) status = "No text found. Move closer and try again."
                             else {
@@ -262,7 +266,6 @@ private fun CameraModeButton(selected: Boolean, label: String, modifier: Modifie
 }
 
 private fun recognizeBitmap(
-    context: Context,
     latin: TextRecognizer,
     chinese: TextRecognizer,
     bitmap: Bitmap,
