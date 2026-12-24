@@ -507,3 +507,52 @@ Hotel;Das WLAN im Zimmer funktioniert nicht oder bricht ständig ab.;The Wi-Fi i
 Hotel;Eine oder mehrere Steckdosen / Lampen im Zimmer sind ohne Funktion.;One or more power outlets / lights in the room do not work.;fángjiān lǐ de chāzuò huò dēngjù wú fǎ shǐyòng. | | ;房间里的插座或灯具无法使用。
 Hotel;Im Zimmer riecht es stark nach Rauch, obwohl ein Nichtraucherzimmer gebucht wurde.;The room smells strongly of smoke, although we booked a non-smoking room.;wǒmen yùdìng de shì wúyān fáng, dàn fángjiān yānwèi hěn zhòng. | | ;我们预订的是无烟房，但房间烟味很重。
 Hotel;Ein zugesagtes Ausstattungsmerkmal (z. B. Balkon, Kühlschrank, Safe) fehlt.;A promised room feature (e.g., balcony, fridge, safe) is missing.;yùdìng shí chéngnuò de shèshī (rú yángtái, bīngxiāng, bǎoxiǎnxiāng) quēshī. | | ;预订时承诺的设施（如阳台、冰箱、保险箱）缺失。
+Hotel;Ich habe eine Reservierung;I have a reservation;wǒ yǒu yùdìng | | ;我有预订
+Hotel;Einchecken;Check in;bànlǐ rùzhù | | ;办理入住
+Hotel;Auschecken;Check out;tuìfáng | | ;退房
+Hotel;Zimmer;Room;fángjiān | | ;房间
+Hotel;Zimmernummer;Room number;fángjiān hào | | ;房间号
+Hotel;Schlüssel;Key;yàoshi | | ;钥匙
+Hotel;Kann ich bitte einen Schlüssel haben?;Can I have a key, please?;qǐng gěi wǒ yàoshi | | ;请给我钥匙
+Hotel;Rezeption;Reception;qiántái | | ;前台
+Hotel;Frühstück;Breakfast;zǎocān | | ;早餐
+Hotel;Wann gibt es Frühstück?;When is breakfast?;zǎocān jǐ diǎn kāishǐ? | | ;早餐几点开始？
+Hotel;Handtuch;Towel;máojīn | | ;毛巾
+Hotel;Bettwäsche;Bed linen;chuángdān | | ;床单
+Hotel;Dusche;Shower;línyù | | ;淋浴
+Hotel;Toilette;Toilet;cèsuǒ | | ;厕所
+Hotel;Aufzug;Elevator;diàntī | | ;电梯
+Hotel;Klimaanlage;Air conditioning;kōngtiáo | | ;空调
+Hotel;WLAN-Passwort;Wi-Fi password;wúxiàn wǎng mìmǎ | | ;无线网密码
+Hotel;Das Zimmer ist nicht sauber;The room is not clean;fángjiān bù gānjìng | | ;房间不干净
+Hotel;Die Dusche funktioniert nicht;The shower doesn't work;línyù huài le | | ;淋浴坏了
+Hotel;Können Sie ein Taxi rufen?;Can you call a taxi for me?;néng bāng wǒ jiào liàng chūzūchē ma? | | ;能帮我叫辆出租车吗？
+Hotel;WC funktioniert nicht;The toilet doesn't work;cèsuǒ huài le | | ;厕所坏了
+Hotel;Klimaanlage funktioniert nicht;The air conditioning doesn't work;kōngtiáo huài le | | ;空调坏了
+Airport;Flughafen;airport;jīchǎng | | ;机场
+Airport;Terminal;terminal;hángzhànlóu | | ;航站楼
+Airport;Abflug;departure;chūfā | | ;出发
+Airport;Ankunft;arrival;dàodá | | ;到达
+Airport;Gepäck;luggage;xínglǐ | | ;行李
+Airport;Passkontrolle;passport control;biānjiǎn | | ;边检
+Airport;Bordkarte;boarding pass;dēngjīpái | | ;登机牌
+Airport;Gate;gate;dēngjīkǒu | | ;登机口
+Airport;Wo ist der Check-in?;Where is check-in?;zhíjī guìtái zài nǎlǐ? | | ;值机柜台在哪里？
+Airport;Ich möchte nach …;I want to go to …;wǒ yào qù … | | ;我要去……
+Metro & Train;U-Bahn;metro;dìtiě | | ;地铁
+Metro & Train;Bahnhof;train station;huǒchēzhàn | | ;火车站
+Metro & Train;Zug;train;huǒchē | | ;火车
+Metro & Train;Fahrkarte;ticket;chēpiào | | ;车票
+Metro & Train;Gleis;platform;zhàntái | | ;站台
+Metro & Train;Umsteigen;transfer;huànchéng | | ;换乘
+Metro & Train;Nächste Station?;Next station?;xià yí zhàn shì nǎlǐ? | | ;下一站是哪里？
+Metro & Train;Wo ist der Ausgang?;Where is the exit?;chūkǒu zài nǎlǐ? | | ;出口在哪里？
+Metro & Train;Fährt dieser Zug nach …?;Does this train go to …?;zhè tàng chē qù …ma? | | ;这趟车去……吗？
+Taxi & Didi;Taxi;taxi;chūzūchē | | ;出租车
+Taxi & Didi;Didi (App);Didi (ride app);dīdī | | ;滴滴
+Taxi & Didi;Bitte zu dieser Adresse;Please go to this address;qǐng qù zhège dìzhǐ | | ;请去这个地址
+Taxi & Didi;Wie viel kostet es bis …?;How much to …?;dào … duōshao qián? | | ;到……多少钱？
+Taxi & Didi;Bitte hier anhalten;Please stop here;qǐng zài zhèlǐ tíngchē | | ;请在这里停车
+Taxi & Didi;Können Sie langsamer fahren?;Can you drive more slowly?;néng kāi màn yìdiǎn ma? | | ;能开慢一点吗？
+Taxi & Didi;Quittung, bitte;Receipt, please;qǐng gěi wǒ fāpiào | | ;请给我发票
+Taxi & Didi;Stimmt so;Keep the change;bú yòng zhǎo le | | ;不用找了
