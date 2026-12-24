@@ -30,12 +30,30 @@ class SharedNllbModelStore(private val context: Context) {
         DocumentFile.fromTreeUri(context, uri)
     }.getOrNull()
 
+    /**
+     * A shared pack is reusable only when every file matches its pinned size and SHA-256.
+     * SAF providers can return a file with the expected length but corrupted/truncated content.
+     */
     fun containsCompleteModel(files: List<ModelFileSpec>): Boolean {
         val root = root() ?: return false
+        val metadata = root.findFile(METADATA_FILE)
+        if (metadata?.isFile != true) return false
         return files.all { spec ->
-            val file = root.findFile(spec.name)
-            file != null && file.isFile && file.length() == spec.sizeBytes
-        } && root.findFile(METADATA_FILE)?.isFile == true
+            val file = root.findFile(spec.name) ?: return@all false
+            file.isFile && file.length() == spec.sizeBytes && runCatching {
+                val digest = MessageDigest.getInstance("SHA-256")
+                context.contentResolver.openInputStream(file.uri)?.buffered()?.use { input ->
+                    val buffer = ByteArray(128 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        digest.update(buffer, 0, count)
+                    }
+                } ?: return@runCatching false
+                digest.digest().joinToString("") { "%02x".format(it) }
+                    .equals(spec.sha256, ignoreCase = true)
+            }.getOrDefault(false)
+        }
     }
 
     fun readNllbMetadata(): String? = readMetadata(root()?.findFile(METADATA_FILE))
