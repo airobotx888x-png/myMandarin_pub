@@ -24,8 +24,11 @@ class CorrectionSuggestionsTest {
     }
 
     @Test
-    fun doesNotInventEnglishOrMandarinCorrectionsWithoutAnEngine() {
-        assertTrue(correctionProposals("I has a apple.", Lang.EN).isEmpty())
+    fun usesOfflineEnglishProofreadingAndKeepsChineseSeparate() {
+        val english = correctionProposals("She go to school every day.", Lang.EN)
+        assertTrue(english.size <= 3)
+        assertTrue(english.isNotEmpty())
+        assertTrue(english.any { it.contains("goes", ignoreCase = true) })
         assertTrue(correctionProposals("今天天气很好", Lang.ZH).isEmpty())
         assertTrue(correctionProposals("今天天氣很好", Lang.ZH_HANT).isEmpty())
     }
