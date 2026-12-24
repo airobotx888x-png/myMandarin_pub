@@ -79,6 +79,8 @@ class QwenVoiceEngine(context: Context) {
             File(modelsDir, GENERAL_CODEC).let { it.isFile && it.length() == CODEC_BYTES }) ||
             sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)
 
+    fun sharedModelMetadata(): String? = sharedStore.readExternalMetadata(sharedFolderName, sharedMetadataName)
+
     /** Restore the shared master into this APK's private GGUF working directory. */
     suspend fun prepareSharedModels(): Boolean = withContext(Dispatchers.IO) {
         if (File(modelsDir, GENERAL_TALKER).isFile && File(modelsDir, GENERAL_TALKER).length() == TALKER_BYTES &&
