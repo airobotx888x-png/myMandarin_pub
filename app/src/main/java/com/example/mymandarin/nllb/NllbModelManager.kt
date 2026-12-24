@@ -136,8 +136,11 @@ class NllbModelManager(private val context: Context) {
         var completedPrefixBytes = 0L
         for (spec in NllbModelCatalog.FILES) {
             val f = File(modelDir, spec.name)
-            if (f.isFile && f.length() == spec.sizeBytes) {
+            if (f.isFile && f.length() == spec.sizeBytes && sha256(f).equals(spec.sha256, ignoreCase = true)) {
                 completedPrefixBytes += spec.sizeBytes
+            } else if (f.exists()) {
+                // A same-size but corrupt file must not be treated as a completed download.
+                f.delete()
             }
         }
 
@@ -145,9 +148,12 @@ class NllbModelManager(private val context: Context) {
         for ((index, spec) in NllbModelCatalog.FILES.withIndex()) {
             coroutineContext.ensureActive()
             val finalFile = File(modelDir, spec.name)
-            if (finalFile.isFile && finalFile.length() == spec.sizeBytes) {
+            if (finalFile.isFile && finalFile.length() == spec.sizeBytes &&
+                sha256(finalFile).equals(spec.sha256, ignoreCase = true)
+            ) {
                 continue
             }
+            if (finalFile.exists()) finalFile.delete()
 
             val partFile = File(modelDir, "${spec.name}.part")
             if (partFile.exists() && partFile.length() > spec.sizeBytes) {
