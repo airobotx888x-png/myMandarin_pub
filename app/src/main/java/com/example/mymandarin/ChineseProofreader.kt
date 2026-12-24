@@ -25,7 +25,7 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
     private var session: OrtSession? = null
     private var vocab: Map<String, Int>? = null
     private var reverseVocab: List<String>? = null
-    private var verifiedCache: Pair<Long, Long>? = null
+    private var verifiedCache: String? = null
 
     fun deleteModel(): Boolean { close(); return !modelDir.exists() || modelDir.deleteRecursively() }
 
@@ -38,7 +38,7 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
         NetworkCostGuard.requireUnmetered(context)
         if (!modelDir.exists() && !modelDir.mkdirs()) error("Cannot create Chinese proofreading model folder.")
         val base = "https://huggingface.co/$REPO_ID/resolve/$REVISION/onnx"
-        download("$base/model.onnx", modelFile, MIN_MODEL_BYTES, verifyRemoteSha256 = true, progress = onProgress)
+        download("$base/model.onnx", modelFile, MIN_MODEL_BYTES, verifyRemoteSha256 = true) { onProgress(it * 0.95f) }
         download("$base/vocab.txt", vocabFile, 50_000L, verifyRemoteSha256 = false) { onProgress(0.96f + it * 0.04f) }
         check(isInstalled() && validVocabulary()) { "Chinese proofreading model files are incomplete or the tokenizer is invalid. Retry the download." }
         // The revision is immutable and fetched over HTTPS. Store a local digest manifest for later
@@ -52,7 +52,7 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
     fun isVerifiedInstalled(): Boolean {
         if (!validVocabulary()) return false
         if (!isInstalled()) return false
-        val cacheKey = modelFile.length() to modelFile.lastModified()
+        val cacheKey = listOf(modelFile.length(), modelFile.lastModified(), vocabFile.length(), vocabFile.lastModified()).joinToString(":")
         if (verifiedCache == cacheKey) return true
         val manifest = File(modelDir, "verified.properties")
         if (!manifest.isFile) return false
