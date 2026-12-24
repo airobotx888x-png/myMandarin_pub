@@ -102,7 +102,10 @@ dependencies {
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation(files(ggttsAar))
-    // Offline grammar and spelling suggestions for German and English.\n    implementation("org.languagetool:language-de:6.8")\n    implementation("org.languagetool:language-en:6.8")\n    implementation("com.belerweb:pinyin4j:2.5.1")
+    // Offline grammar and spelling suggestions for German and English.
+    implementation("org.languagetool:language-de:6.8")
+    implementation("org.languagetool:language-en:6.8")
+    implementation("com.belerweb:pinyin4j:2.5.1")
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.github.houbb:opencc4j:1.14.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
