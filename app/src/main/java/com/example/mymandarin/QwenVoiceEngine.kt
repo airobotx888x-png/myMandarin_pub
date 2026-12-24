@@ -141,6 +141,12 @@ class QwenVoiceEngine(context: Context) {
         true
     }
 
+    /** Deletes only this installed APK's private Qwen working copy. Shared master remains reusable. */
+    fun deleteLocalModels(): Boolean {
+        localModelsVerified.set(false)
+        return !modelsDir.exists() || modelsDir.deleteRecursively()
+    }
+
     /** Removes only the shared Qwen master; local APK copies are left untouched. */
     fun deleteSharedModels() = sharedStore.deleteExternalModel(sharedFolderName)
 
