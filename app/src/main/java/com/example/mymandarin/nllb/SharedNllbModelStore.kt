@@ -138,9 +138,23 @@ class SharedNllbModelStore(private val context: Context) {
     /** Shared Qwen voice pack uses its own subfolder so it cannot collide with NLLB files. */
     fun hasExternalModel(folderName: String, files: List<ModelFileSpec>, metadataName: String): Boolean {
         val folder = root()?.findFile(folderName) ?: return false
-        return folder.isDirectory && files.all { spec ->
-            folder.findFile(spec.name)?.let { it.isFile && it.length() == spec.sizeBytes } == true
-        } && folder.findFile(metadataName)?.isFile == true
+        return folder.isDirectory && folder.findFile(metadataName)?.isFile == true &&
+            files.all { spec ->
+                val file = folder.findFile(spec.name) ?: return@all false
+                file.isFile && file.length() == spec.sizeBytes && runCatching {
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    context.contentResolver.openInputStream(file.uri)?.buffered()?.use { input ->
+                        val buffer = ByteArray(128 * 1024)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            digest.update(buffer, 0, count)
+                        }
+                    } ?: return@runCatching false
+                    digest.digest().joinToString("") { "%02x".format(it) }
+                        .equals(spec.sha256, ignoreCase = true)
+                }.getOrDefault(false)
+            }
     }
 
     @Throws(IOException::class)
