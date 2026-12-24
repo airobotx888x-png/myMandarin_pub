@@ -51,6 +51,7 @@ fun OfflineModelsScreen(
     var voiceMessage by remember { mutableStateOf("") }
     var progress by remember { mutableStateOf(0f) }
     var confirmDeleteShared by remember { mutableStateOf(false) }
+    var confirmDeleteLocal by remember { mutableStateOf(false) }
     var selectedMetadata by remember { mutableStateOf<String?>(null) }
 
     fun refresh() {
@@ -209,6 +210,16 @@ fun OfflineModelsScreen(
                 }
             }
         }
+        Text("This APK's local working copy", style = MaterialTheme.typography.titleMedium)
+        Text("Remove only the private working copy for the selected NLLB or Qwen pack. The shared master in Downloads is kept, so this APK can restore it later.")
+        if (selectedPack == "NLLB translation" || selectedPack == "Qwen voice") {
+            Button(
+                enabled = !busy && (if (selectedPack == "NLLB translation") s.nllb.modelSizeBytes() > 0L else qwenReady),
+                onClick = { confirmDeleteLocal = true },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Delete this APK's local copy…") }
+        }
+
         Text("Shared model cleanup", style = MaterialTheme.typography.titleMedium)
         Text("Deleting shared masters affects every installed APK version that reuses them. Local APK working copies are not deleted by this action.")
         Button(
@@ -220,6 +231,39 @@ fun OfflineModelsScreen(
             Button(onClick = { refresh() }, enabled = !busy) { Text("Refresh status") }
             Button(onClick = onBack) { Text("Done") }
         }
+    }
+    if (confirmDeleteLocal) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteLocal = false },
+            title = { Text("Delete local $selectedPack copy?") },
+            text = { Text("Only this installed APK's private working files will be removed. The shared master in Downloads/myMandarin/models and every other installed APK's files remain untouched. You can restore this copy later.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        busy = true
+                        try {
+                            if (selectedPack == "NLLB translation") {
+                                s.nllb.deleteModel()
+                                s.nllbReady = s.nllb.isModelReady()
+                            } else {
+                                val deleted = withContext(Dispatchers.IO) { qwen.deleteLocalModels() }
+                                if (!deleted) throw IllegalStateException("Could not remove the local Qwen working files.")
+                                qwenReady = qwen.hasGeneralModels()
+                            }
+                            nllbMessage = "Local $selectedPack copy removed. Shared master preserved."
+                        } catch (e: Exception) {
+                            nllbMessage = e.message ?: "Could not delete the local model copy."
+                        } finally {
+                            busy = false
+                            confirmDeleteLocal = false
+                        }
+                    }
+                }) { Text("Delete local copy") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeleteLocal = false }) { Text("Cancel") }
+            }
+        )
     }
     if (confirmDeleteShared) {
         AlertDialog(
