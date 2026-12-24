@@ -804,9 +804,9 @@ fun TranslateScreen(
                     scope.launch {
                         s.nllbBusy = true
                         s.nllb.deleteModel()
-                        s.nllbReady = false
+                        s.nllbReady = s.nllb.isModelReady()
                         s.nllbBusy = false
-                        s.nllbMessage = "NLLB model deleted from this device."
+                        s.nllbMessage = if (s.nllbReady) "This APK's NLLB working copy was removed. The shared Downloads master is preserved for this and other APK versions." else "NLLB working copy removed."
                     }
                 }
             }
