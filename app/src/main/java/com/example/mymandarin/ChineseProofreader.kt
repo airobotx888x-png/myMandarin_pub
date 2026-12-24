@@ -226,17 +226,31 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
             target.delete()
             val part = File(target.parentFile, target.name + ".part")
             part.delete()
-            val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            var connection = (URL(url).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 30_000
                 readTimeout = 180_000
-                instanceFollowRedirects = true
+                instanceFollowRedirects = false
                 setRequestProperty("User-Agent", "myMandarin-Android")
             }
             try {
                 connection.connect()
-                val length = connection.contentLengthLong
+                var responseCode = connection.responseCode
                 val expectedSha = connection.getHeaderField("X-Linked-Etag")?.trim()?.trim('"')
-                if (connection.responseCode !in 200..299) error("Model download failed (HTTP ${connection.responseCode}).")
+                if (responseCode in 300..399) {
+                    val redirect = connection.getHeaderField("Location")
+                        ?: error("The model host returned a redirect without a download location.")
+                    connection.disconnect()
+                    connection = (URL(redirect).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 30_000
+                        readTimeout = 180_000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "myMandarin-Android")
+                    }
+                    connection.connect()
+                    responseCode = connection.responseCode
+                }
+                val length = connection.contentLengthLong
+                if (responseCode !in 200..299) error("Model download failed (HTTP $responseCode).")
                 if (verifyRemoteSha256 && (expectedSha.isNullOrBlank() || !expectedSha.matches(Regex("[a-fA-F0-9]{64}")))) {
                     error("The model host did not provide a valid SHA-256 digest. The model was not installed.")
                 }
