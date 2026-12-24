@@ -1,7 +1,6 @@
 package com.example.mymandarin
 
 import android.content.Context
-import com.example.mymandarin.nllb.SharedNllbModelStore
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
@@ -25,12 +24,17 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
     private val vocabFile get() = File(modelDir, "vocab.txt")
     private var session: OrtSession? = null
     private var vocab: Map<String, Int>? = null
+    private var reverseVocab: List<String>? = null
+    private var verifiedCache: Pair<Long, Long>? = null
+
+    fun deleteModel(): Boolean { close(); return !modelDir.exists() || modelDir.deleteRecursively() }
 
     fun isInstalled(): Boolean =
         modelFile.isFile && modelFile.length() >= MIN_MODEL_BYTES &&
             vocabFile.isFile && vocabFile.length() in 50_000L..300_000L
 
     suspend fun install(onProgress: (Float) -> Unit = {}) = withContext(Dispatchers.IO) {
+        NetworkCostGuard.requireUnmetered(context)
         if (!modelDir.exists() && !modelDir.mkdirs()) error("Cannot create Chinese proofreading model folder.")
         val base = "https://huggingface.co/$REPO_ID/resolve/$REVISION/onnx"
         download("$base/model.onnx", modelFile, MIN_MODEL_BYTES, onProgress)
@@ -46,15 +50,19 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
 
     fun isVerifiedInstalled(): Boolean {
         if (!isInstalled()) return false
+        val cacheKey = modelFile.length() to modelFile.lastModified()
+        if (verifiedCache == cacheKey) return true
         val manifest = File(modelDir, "verified.properties")
         if (!manifest.isFile) return false
         val values = manifest.readLines().mapNotNull {
             val p = it.indexOf('=')
             if (p < 1) null else it.substring(0, p) to it.substring(p + 1)
         }.toMap()
-        return values["repo"] == REPO_ID && values["revision"] == REVISION &&
+        val valid = values["repo"] == REPO_ID && values["revision"] == REVISION &&
             values["model.sha256"] == runCatching { sha256(modelFile) }.getOrNull() &&
             values["vocab.sha256"] == runCatching { sha256(vocabFile) }.getOrNull()
+        if (valid) verifiedCache = cacheKey
+        return valid
     }
 
     fun propose(originalText: String): List<String> {
@@ -139,7 +147,7 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
     private fun tokenize(text: String): List<Token> {
         val idsByToken = vocab ?: vocabFile.bufferedReader(Charsets.UTF_8).useLines { lines ->
             lines.mapIndexed { index, token -> token to index }.toMap()
-        }.also { vocab = it }
+        }.also { vocab = it; reverseVocab = it.entries.sortedBy { entry -> entry.value }.map { entry -> entry.key } }
         val unk = idsByToken["[UNK]"] ?: 100
         val out = ArrayList<Token>()
         var index = 0
@@ -154,13 +162,8 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
         return out
     }
 
-    private fun tokenForId(id: Int): String = vocabFile.bufferedReader(Charsets.UTF_8).use { reader ->
-        var current = 0
-        while (true) {
-            val line = reader.readLine() ?: return "[UNK]"
-            if (current++ == id) return line
-        }
-        "[UNK]"
+    private fun tokenForId(id: Int): String = reverseVocab?.getOrNull(id) ?: run {
+        vocabFile.readLines(Charsets.UTF_8).also { reverseVocab = it }.getOrNull(id) ?: "[UNK]"
     }
 
     private fun softmaxConfidence(best: Float, scores: FloatArray): Float {
@@ -185,6 +188,7 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
         runCatching { session?.close() }
         session = null
         vocab = null
+        reverseVocab = null
     }
 
     private data class Token(val id: Int, val text: String, val start: Int, val end: Int)
