@@ -25,6 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 private val PronGreen = Color(0xFF9BD9B5)
 
 /** Mint entry box with black text. */
+@Composable
 private fun splitInputColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Color.Black,
     unfocusedTextColor = Color.Black,
