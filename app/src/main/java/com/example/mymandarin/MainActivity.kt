@@ -744,22 +744,23 @@ private val CATEGORY_GROUPS = listOf(
     "Health" to listOf("Doctor visit", "Body parts"),
     "Shopping" to listOf("Shopping phrases", "Fabrics"),
     "Food" to listOf("Meat", "Fish", "Seafood", "Rice", "Noodles", "Bread"),
-    "Drinks" to listOf("Water", "Soda", "Fruit drinks"),
-    "Fruits" to listOf("Fruit standard", "More fruit", "Exotic fruit"),
+    "Drinks" to listOf("Water", "Soda"),
+    "Fruits" to listOf("Fruit standard", "More fruit", "Exotic fruit", "Fruit drinks"),
     "Vegetables" to listOf("Vegetables standard", "Asian vegetables"),
     "Animals" to listOf("Animals", "Animals for food", "Pets", "Insects")
 )
 
 /**
  * Name shown in the Category screen. Sub-lists of a parent start with the parent name,
- * e.g. "Fruits · Standard fruit". The internal name is still used for search and filtering.
+ * e.g. "Fruits / Standard fruit". The internal name is still used for search and filtering.
  */
 private val CATEGORY_DISPLAY = mapOf(
-    "Fruit standard" to "Fruits · Standard fruit",
-    "More fruit" to "Fruits · More fruit",
-    "Exotic fruit" to "Fruits · Exotic fruit",
-    "Vegetables standard" to "Vegetables · Standard vegetables",
-    "Asian vegetables" to "Vegetables · Asian vegetables"
+    "Fruit standard" to "Fruits / Standard fruit",
+    "More fruit" to "Fruits / More fruit",
+    "Exotic fruit" to "Fruits / Exotic fruit",
+    "Fruit drinks" to "Fruits / Fruit drinks",
+    "Vegetables standard" to "Vegetables / Standard vegetables",
+    "Asian vegetables" to "Vegetables / Asian vegetables"
 )
 
 fun displayCategory(name: String): String = CATEGORY_DISPLAY[name] ?: name
