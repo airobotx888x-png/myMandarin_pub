@@ -611,8 +611,8 @@ fun TranslateScreen(
                 val isFruit = remember(r.en) {
                     WordList.rows(ctx).any { it.en.equals(r.en, ignoreCase = true) && it.cat in FRUIT_CATEGORIES }
                 }
-                ResultLine("English", r.en)
-                ResultLine("German", r.de)
+                ResultLine("EN", r.en)
+                ResultLine("GER", r.de)
                 if (isFruit) FruitPhoto(r.en)
                 if (r.zh.isNotBlank()) {
                     Text("Simplified · 简体", color = Color.White, fontSize = 12.sp)
