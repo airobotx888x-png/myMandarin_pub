@@ -2,6 +2,7 @@ package com.example.mymandarin.nllb
 
 import android.app.ActivityManager
 import android.content.Context
+import android.net.Uri
 import com.example.mymandarin.Lang
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,6 +30,11 @@ class NllbTranslationService(context: Context) {
     @Volatile private var cachedTokenizer: NllbTokenizer? = null
 
     fun isModelReady(): Boolean = modelManager.isModelReady()
+    fun setSharedModelsTreeUri(uri: Uri) = modelManager.setSharedModelsTreeUri(uri)
+    fun isSharedModelsFolderConfigured(): Boolean = modelManager.isSharedModelsFolderConfigured()
+    fun sharedModelMetadata(): String? = modelManager.sharedModelMetadata()
+    suspend fun publishLocalModelToShared(): Boolean = modelManager.publishLocalModelToShared()
+    fun deleteSharedModel(): Unit = modelManager.deleteSharedModel()
     fun modelSizeBytes(): Long = modelManager.installedSizeBytes()
     fun availableStorageBytes(): Long = modelManager.availableFreeBytes()
 
@@ -39,6 +45,7 @@ class NllbTranslationService(context: Context) {
     suspend fun translate(text: String, source: Lang, target: Lang): String {
         if (text.isBlank()) return ""
         if (source == target) return text
+        if (modelManager.isModelReady()) modelManager.prepareModel()
         if (!modelManager.isModelReady()) {
             throw IOException("The offline NLLB model is not installed. Install the 658 MB offline model first.")
         }

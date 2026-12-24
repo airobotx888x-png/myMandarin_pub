@@ -265,6 +265,36 @@ fun MyMandarinApp() {
         val spoken = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (!spoken.isNullOrBlank()) s.input = spoken
     }
+    val sharedModelsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+                s.nllb.setSharedModelsTreeUri(uri)
+                scope.launch {
+                    val nllbPublished = runCatching { s.nllb.publishLocalModelToShared() }.getOrDefault(false)
+                    val qwen = QwenVoiceEngine(context)
+                    val qwenPublished = runCatching { qwen.publishLocalModelsToShared() }.getOrDefault(false)
+                    qwen.close()
+                    s.nllbReady = s.nllb.isModelReady()
+                    s.nllbMessage = when {
+                        nllbPublished && qwenPublished -> "Existing NLLB and Qwen models copied to shared Downloads storage."
+                        nllbPublished -> "Existing NLLB model copied to shared Downloads storage."
+                        qwenPublished -> "Existing Qwen voice model copied to shared Downloads storage."
+                        else -> "Shared model folder selected."
+                    }
+                }
+            }.onFailure { toast(context, it.message ?: "Could not access the selected folder.") }
+        }
+    }
+    val chooseSharedModelsFolder: () -> Unit = {
+        sharedModelsLauncher.launch(null)
+    }
+
     val onSpeak: () -> Unit = {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -290,9 +320,9 @@ fun MyMandarinApp() {
                     when {
                         s.sub == Sub.PRON -> PronScreen(s, tts)
                         s.sub == Sub.IMPORT -> ImportExportScreen(onBack = { s.sub = null })
-                        s.sub == Sub.MODELS -> OfflineModelsScreen(onBack = { s.sub = null })
+                        s.sub == Sub.MODELS -> OfflineModelsScreen(s, onBack = { s.sub = null }, onChooseSharedModelsFolder = chooseSharedModelsFolder)
                         else -> when (s.tab) {
-                            MainTab.TRANSLATE -> TranslateScreen(s, scope, tts, onSpeak)
+                            MainTab.TRANSLATE -> TranslateScreen(s, scope, tts, onSpeak, chooseSharedModelsFolder)
                             MainTab.CATEGORY -> CategoryScreen(s)
                             MainTab.FAVS -> FavoritesScreen(s)
                             MainTab.HISTORY -> HistoryScreen(s)
@@ -432,13 +462,25 @@ fun sourceMismatch(context: Context, text: String, src: Lang): String? {
     val other = if (src == Lang.DE) Lang.EN else Lang.DE
     val trimmed = text.trim()
     val lower = trimmed.lowercase()
+
+    // A confident match for the explicitly selected source always wins over the
+    // heuristic pinyin check. Without this guard, ordinary German words such as
+    // "wie" can match an untoned pinyin syllable and block valid German input.
+    val selectedSourceDetection = LanguageDetector.detect(trimmed)
+    if (selectedSourceDetection.language == src && selectedSourceDetection.confidence >= 0.75f) {
+        return null
+    }
+
     val mandarin = trimmed.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN } ||
         java.text.Normalizer.normalize(trimmed, java.text.Normalizer.Form.NFD).any { it in "\u0300\u0301\u0304\u030C" }
     val tokens = Regex("[\\p{L}]+").findAll(lower).map { it.value }.toList()
-    val pinyinWord = tokens.any { t ->
-        val minLength = if (tokens.size >= 2) 3 else 5
-        t.length >= minLength && PINYIN_FULL.matches(t) && !isKnownWord(context, t)
+    // One Latin token is never enough to identify pinyin: common German/English
+    // words (for example "wie") can also be valid untoned pinyin syllables.
+    // Require at least two unrecognised pinyin syllables before warning.
+    val pinyinMatches = tokens.count { t ->
+        t.length >= 2 && PINYIN_FULL.matches(t) && !isKnownWord(context, t)
     }
+    val pinyinWord = pinyinMatches >= 2
     if (mandarin || pinyinWord) {
         return "\"$trimmed\" looks like Mandarin (pinyin or Chinese), not ${langName(src)}. Choose Mandarin as source to translate it. No translation shown."
     }
@@ -533,7 +575,8 @@ fun TranslateScreen(
     s: AppState,
     scope: CoroutineScope,
     tts: TextToSpeech,
-    onSpeak: () -> Unit
+    onSpeak: () -> Unit,
+    onChooseSharedModelsFolder: () -> Unit
 ) {
     val context = LocalContext.current
     val qwenVoice = remember(context) { QwenVoiceEngine(context) }
@@ -572,6 +615,11 @@ fun TranslateScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        Button(onClick = onChooseSharedModelsFolder, modifier = Modifier.fillMaxWidth()) {
+            Text(if (s.nllb.isSharedModelsFolderConfigured()) "Change shared model folder" else "Choose shared Downloads folder")
+        }
+        Text("Select or create Downloads/myMandarin/models. Other installed APK versions can reuse the verified model from this folder.", color = Color.White, fontSize = 12.sp)
+
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -768,9 +816,9 @@ fun TranslateScreen(
                     scope.launch {
                         s.nllbBusy = true
                         s.nllb.deleteModel()
-                        s.nllbReady = false
+                        s.nllbReady = s.nllb.isModelReady()
                         s.nllbBusy = false
-                        s.nllbMessage = "NLLB model deleted from this device."
+                        s.nllbMessage = if (s.nllbReady) "This APK's NLLB working copy was removed. The shared Downloads master is preserved for this and other APK versions." else "NLLB working copy removed."
                     }
                 }
             }

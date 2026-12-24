@@ -10,6 +10,12 @@ class LanguageDetectorTest {
         assertEquals(Lang.EN, LanguageDetector.detect("I would like to go home today.").language)
     }
 
+    @Test fun recognizesShortGermanQuestionWithUmlautBeforePinyinHeuristics() {
+        val detection = LanguageDetector.detect("wie spät ist es?")
+        assertEquals(Lang.DE, detection.language)
+        assertTrue(detection.confidence >= 0.75f)
+    }
+
     @Test fun detectsSimplifiedScriptAndAsksForTraditionalScriptConfirmation() {
         assertEquals(Lang.ZH, LanguageDetector.detect("这个东西没有问题").language)
         val traditional = LanguageDetector.detect("我不知道這是什麼")

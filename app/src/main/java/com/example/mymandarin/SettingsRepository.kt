@@ -100,7 +100,7 @@ class SettingsRepository private constructor(
     }
 
     companion object {
-        val allowedTranslationProviders: Set<Provider> = setOf(Provider.MYMEMORY, Provider.DEEPL, Provider.OPENROUTER, Provider.GOOGLE)
+        val allowedTranslationProviders: Set<Provider> = setOf(Provider.MYMEMORY)
 
         fun create(context: Context): SettingsRepository =
             SettingsRepository(context.myMandarinSettingsDataStore)
