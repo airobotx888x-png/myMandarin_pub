@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun OfflineModelsScreen(
@@ -46,6 +49,7 @@ fun OfflineModelsScreen(
     var voiceMessage by remember { mutableStateOf("") }
     var progress by remember { mutableStateOf(0f) }
     var confirmDeleteShared by remember { mutableStateOf(false) }
+    var selectedMetadata by remember { mutableStateOf<String?>(null) }
 
     fun refresh() {
         scope.launch {
@@ -71,6 +75,29 @@ fun OfflineModelsScreen(
     }
 
     LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(selectedPack, s.nllbReady, qwenReady) {
+        selectedMetadata = withContext(Dispatchers.IO) {
+            when (selectedPack) {
+                "NLLB translation" -> s.nllb.sharedModelMetadata()
+                "Qwen voice" -> qwen.sharedModelMetadata()
+                else -> null
+            }
+        }
+    }
+
+    fun metadataSummary(raw: String?): String {
+        if (raw.isNullOrBlank()) return "No shared archive metadata (this pack may exist only in this APK's private cache)."
+        val values = raw.lineSequence().mapNotNull { line ->
+            val split = line.indexOf('=')
+            if (split <= 0) null else line.substring(0, split) to line.substring(split + 1)
+        }.toMap()
+        val timestamp = values["created_at_epoch_ms"]?.toLongOrNull()?.let {
+            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(it))
+        } ?: "unknown"
+        val version = values["created_by_app_version"] ?: "unknown"
+        val revision = values["revision"] ?: "unknown"
+        return "Shared copy created: $timestamp · app version $version · revision $revision"
+    }
 
     Column(
         Modifier.fillMaxSize().padding(16.dp),
@@ -103,6 +130,7 @@ fun OfflineModelsScreen(
                 else -> status[Lang.ZH] ?: "Checking…"
             }
         )
+        Text(metadataSummary(selectedMetadata), style = MaterialTheme.typography.bodySmall)
 
         Text("NLLB offline translation", style = MaterialTheme.typography.titleMedium)
         Text(if (s.nllbReady) "Available · German / English / Mandarin" else "Not installed · requires about 658 MB for the model")
