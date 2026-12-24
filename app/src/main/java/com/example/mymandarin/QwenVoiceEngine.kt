@@ -9,6 +9,9 @@ import android.os.StatFs
 import ggtts.Ggtts
 import ggtts.GgttsException
 import ggtts.PieceListener
+import com.example.mymandarin.nllb.ModelFileSpec
+import com.example.mymandarin.nllb.SharedNllbModelStore
+import com.example.mymandarin.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -27,6 +30,13 @@ class QwenVoiceEngine(context: Context) {
     private val app = context.applicationContext
     private val modelsDir = File(app.filesDir, "voice-models")
     private val cacheDir = File(app.filesDir, "qwen-voice-cache")
+    private val sharedStore = SharedNllbModelStore(app)
+    private val sharedFolderName = "qwen3-tts-general"
+    private val sharedMetadataName = "qwen3-tts.properties"
+    private val sharedFiles = listOf(
+        ModelFileSpec(GENERAL_TALKER, TALKER_BYTES, TALKER_SHA),
+        ModelFileSpec(GENERAL_CODEC, CODEC_BYTES, CODEC_SHA)
+    )
     private val cancelled = AtomicBoolean(false)
 
     @Volatile private var activeTrack: AudioTrack? = null
@@ -65,18 +75,41 @@ class QwenVoiceEngine(context: Context) {
     }
 
     fun hasGeneralModels(): Boolean =
+        (File(modelsDir, GENERAL_TALKER).let { it.isFile && it.length() == TALKER_BYTES } &&
+            File(modelsDir, GENERAL_CODEC).let { it.isFile && it.length() == CODEC_BYTES }) ||
+            sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)
+
+    /** Restore the shared master into this APK's private GGUF working directory. */
+    suspend fun prepareSharedModels(): Boolean = withContext(Dispatchers.IO) {
+        if (File(modelsDir, GENERAL_TALKER).isFile && File(modelsDir, GENERAL_TALKER).length() == TALKER_BYTES &&
+            File(modelsDir, GENERAL_CODEC).isFile && File(modelsDir, GENERAL_CODEC).length() == CODEC_BYTES) return@withContext true
+        if (!sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)) return@withContext false
+        sharedStore.restoreExternalInto(sharedFolderName, modelsDir, sharedFiles, sharedMetadataName)
+        hasLocalGeneralModels()
+    }
+
+    private fun hasLocalGeneralModels(): Boolean =
         File(modelsDir, GENERAL_TALKER).let { it.isFile && it.length() == TALKER_BYTES } &&
             File(modelsDir, GENERAL_CODEC).let { it.isFile && it.length() == CODEC_BYTES }
 
     /** Downloads the Apache-2.0 multilingual Qwen model from a pinned HF revision, verifying both SHA-256 hashes. */
     suspend fun installGeneralModels(progress: suspend (Long, Long) -> Unit): String? = withContext(Dispatchers.IO) {
-        val available = StatFs(app.filesDir.absolutePath).availableBytes
-        if (available < GENERAL_REQUIRED_BYTES) {
-            return@withContext "Not enough free storage. At least 1.1 GB is required for the German/English/Mandarin voice pack."
-        }
-        modelsDir.mkdirs()
         val total = TALKER_BYTES + CODEC_BYTES
         try {
+            if (sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)) {
+                val restoreRequired = total + 100L * 1024L * 1024L
+                if (StatFs(app.filesDir.absolutePath).availableBytes < restoreRequired) {
+                    return@withContext "Not enough storage to restore the shared Qwen voice pack. Free at least ${restoreRequired / (1024 * 1024)} MB."
+                }
+                sharedStore.restoreExternalInto(sharedFolderName, modelsDir, sharedFiles, sharedMetadataName)
+                return@withContext null
+            }
+            val required = total * 2L + 150L * 1024L * 1024L
+            val available = StatFs(app.filesDir.absolutePath).availableBytes
+            if (available < required) {
+                return@withContext "Not enough free storage for the Qwen working copy and shared archive. Free at least ${required / (1024 * 1024)} MB."
+            }
+            modelsDir.mkdirs()
             NetworkCostGuard.requireUnmetered(app)
             downloadVerified(BASE_URL + GENERAL_TALKER, File(modelsDir, GENERAL_TALKER), TALKER_BYTES, TALKER_SHA) {
                 copied -> progress(copied, total)
@@ -84,6 +117,11 @@ class QwenVoiceEngine(context: Context) {
             downloadVerified(BASE_URL + GENERAL_CODEC, File(modelsDir, GENERAL_CODEC), CODEC_BYTES, CODEC_SHA) {
                 copied -> progress(TALKER_BYTES + copied, total)
             }
+            sharedStore.publishExternalFrom(
+                sharedFolderName, modelsDir, sharedFiles, sharedMetadataName,
+                "qwen3-tts-general", "Qwen3-TTS GGUF multilingual voice pack",
+                HF_REVISION, "Apache-2.0", BuildConfig.VERSION_NAME
+            )
             null
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
