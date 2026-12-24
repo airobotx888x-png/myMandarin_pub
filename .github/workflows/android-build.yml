@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - work/installation-offline-models-public
+      - work/camera-translate-ocr
   pull_request:
     branches:
       - main
       - work/installation-offline-models-public
+      - work/theme-safe-delete-confirmations
   workflow_dispatch:
 
 permissions:
