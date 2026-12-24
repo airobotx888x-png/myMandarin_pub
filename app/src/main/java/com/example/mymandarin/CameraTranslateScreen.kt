@@ -1,9 +1,9 @@
 package com.example.mymandarin
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -51,6 +51,7 @@ import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import com.google.mlkit.vision.text.TextRecognizer
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 private enum class CameraTranslateMode(val title: String) {
     LIVE("Live Translate"),
@@ -83,6 +84,7 @@ fun CameraTranslateScreen(
     val chineseRecognizer = remember { TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build()) }
     val analyzerExecutor = remember { Executors.newSingleThreadExecutor() }
     val analyzing = remember { AtomicBoolean(false) }
+    val lastOcrAt = remember { AtomicLong(0L) }
 
     DisposableEffect(latinRecognizer, chineseRecognizer, analyzerExecutor) {
         onDispose {
@@ -128,7 +130,7 @@ fun CameraTranslateScreen(
                 if (mode == CameraTranslateMode.LIVE) {
                     analysis.setAnalyzer(analyzerExecutor) { proxy ->
                         val mediaImage = proxy.image
-                        if (mediaImage == null || !analyzing.compareAndSet(false, true)) {
+                        if (mediaImage == null || SystemClock.elapsedRealtime() - lastOcrAt.get() < 700L || !analyzing.compareAndSet(false, true)) {
                             proxy.close()
                         } else {
                             val image = InputImage.fromMediaImage(mediaImage, proxy.imageInfo.rotationDegrees)
@@ -165,6 +167,14 @@ fun CameraTranslateScreen(
             GreenTag("Camera Translate")
         }
         Text("Read and translate signs, menus and documents — directly on this device.", color = Color.White)
+        Text(
+            when (mode) {
+                CameraTranslateMode.LIVE -> "Live Translate · continuously reads text in the viewfinder."
+                CameraTranslateMode.SCAN -> "Scan & Translate · capture a still image or choose a photo."
+                CameraTranslateMode.MENU -> "Menu Mode · keeps menu items on separate lines for easier reading."
+            },
+            color = YellowText
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             CameraModeButton(mode == CameraTranslateMode.LIVE, "Live", Modifier.weight(1f)) { mode = CameraTranslateMode.LIVE }
             CameraModeButton(mode == CameraTranslateMode.SCAN, "Scan", Modifier.weight(1f)) { mode = CameraTranslateMode.SCAN }
