@@ -99,7 +99,9 @@ fun OfflineModelsScreen(
         } ?: "unknown"
         val version = values["created_by_app_version"] ?: "unknown"
         val revision = values["revision"] ?: "unknown"
-        return "Shared copy created: $timestamp · app version $version · revision $revision"
+        val license = values["license"] ?: "unknown"
+        val hashes = values.filterKeys { it.startsWith("sha256.") }.entries.joinToString { entry -> entry.key.removePrefix("sha256.") + ": " + entry.value.take(12) + "…" }
+        return "Shared copy created: $timestamp · app version $version · revision $revision · licence $license" + if (hashes.isBlank()) "" else "\nSHA-256: " + hashes
     }
 
     Column(
@@ -214,7 +216,7 @@ fun OfflineModelsScreen(
         Text("Remove only the private working copy for the selected NLLB or Qwen pack. The shared master in Downloads is kept, so this APK can restore it later.")
         if (selectedPack == "NLLB translation" || selectedPack == "Qwen voice") {
             Button(
-                enabled = !busy && (if (selectedPack == "NLLB translation") s.nllb.modelSizeBytes() > 0L else qwenReady),
+                enabled = !busy && (if (selectedPack == "NLLB translation") s.nllb.modelSizeBytes() > 0L else qwen.hasLocalWorkingCopy()),
                 onClick = { confirmDeleteLocal = true },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Delete this APK's local copy…") }
