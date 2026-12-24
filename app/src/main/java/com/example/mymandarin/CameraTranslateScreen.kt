@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -102,8 +101,8 @@ fun CameraTranslateScreen(
             status = "Reading image…"
             runCatching { InputImage.fromFilePath(context, uri) }
                 .onSuccess { image ->
-                    recognizeBoth(latinRecognizer, chineseRecognizer, image) { result, blocks ->
-                        recognizedText = formatOcrText(result, blocks, mode == CameraTranslateMode.MENU)
+                    recognizeBoth(latinRecognizer, chineseRecognizer, image) { text, blocks ->
+                        recognizedText = formatOcrText(text, blocks, mode == CameraTranslateMode.MENU)
                         if (recognizedText.isBlank()) status = "No readable text found. Try a sharper, closer photo."
                         else {
                             source = guessCameraLanguage(recognizedText, source)
@@ -115,7 +114,7 @@ fun CameraTranslateScreen(
         }
     }
 
-    LaunchedEffect(cameraPermission) {
+    LaunchedEffect(cameraPermission, previewView, mode) {
         if (!cameraPermission) return@LaunchedEffect
         val view = previewView ?: return@LaunchedEffect
         val providerFuture = ProcessCameraProvider.getInstance(context)
@@ -132,8 +131,8 @@ fun CameraTranslateScreen(
                         proxy.close()
                     } else {
                         val image = InputImage.fromMediaImage(mediaImage, proxy.imageInfo.rotationDegrees)
-                        recognizeBoth(latinRecognizer, chineseRecognizer, image) { result, blocks ->
-                            val text = formatOcrText(result, blocks, mode == CameraTranslateMode.MENU)
+                        recognizeBoth(latinRecognizer, chineseRecognizer, image) { rawText, blocks ->
+                            val text = formatOcrText(rawText, blocks, mode == CameraTranslateMode.MENU)
                             if (text.isNotBlank()) {
                                 recognizedText = text
                                 source = guessCameraLanguage(text, source)
@@ -163,9 +162,9 @@ fun CameraTranslateScreen(
         }
         Text("Read and translate signs, menus and documents — directly on this device.", color = Color.White)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            CameraModeButton(mode == CameraTranslateMode.LIVE, "Live") { mode = CameraTranslateMode.LIVE }
-            CameraModeButton(mode == CameraTranslateMode.SCAN, "Scan") { mode = CameraTranslateMode.SCAN }
-            CameraModeButton(mode == CameraTranslateMode.MENU, "Menu") { mode = CameraTranslateMode.MENU }
+            CameraModeButton(mode == CameraTranslateMode.LIVE, "Live", Modifier.weight(1f)) { mode = CameraTranslateMode.LIVE }
+            CameraModeButton(mode == CameraTranslateMode.SCAN, "Scan", Modifier.weight(1f)) { mode = CameraTranslateMode.SCAN }
+            CameraModeButton(mode == CameraTranslateMode.MENU, "Menu", Modifier.weight(1f)) { mode = CameraTranslateMode.MENU }
         }
         if (cameraPermission) {
             AndroidView(
@@ -195,8 +194,8 @@ fun CameraTranslateScreen(
                     if (bitmap == null) status = "Camera image is not ready yet."
                     else {
                         status = "Reading camera image…"
-                        recognizeBitmap(context, latinRecognizer, chineseRecognizer, bitmap) { result, blocks ->
-                            recognizedText = formatOcrText(result, blocks, mode == CameraTranslateMode.MENU)
+                        recognizeBitmap(context, latinRecognizer, chineseRecognizer, bitmap) { rawText, blocks ->
+                            recognizedText = formatOcrText(rawText, blocks, mode == CameraTranslateMode.MENU)
                             if (recognizedText.isBlank()) status = "No text found. Move closer and try again."
                             else {
                                 source = guessCameraLanguage(recognizedText, source)
@@ -249,9 +248,9 @@ fun CameraTranslateScreen(
 }
 
 @Composable
-private fun CameraModeButton(selected: Boolean, label: String, onClick: () -> Unit) {
+private fun CameraModeButton(selected: Boolean, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
+        modifier.clip(RoundedCornerShape(9.dp))
             .background(if (selected) DarkGreen else MintBtn)
             .padding(vertical = 10.dp),
         contentAlignment = Alignment.Center
@@ -267,7 +266,7 @@ private fun recognizeBitmap(
     latin: TextRecognizer,
     chinese: TextRecognizer,
     bitmap: Bitmap,
-    onResult: (MlText, List<MlText.TextBlock>) -> Unit
+    onResult: (String, List<MlText.TextBlock>) -> Unit
 ) {
     recognizeBoth(latin, chinese, InputImage.fromBitmap(bitmap, 0), onResult)
 }
@@ -287,24 +286,24 @@ private fun recognizeBoth(
             chineseResult != null && chineseResult.text.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN } -> chineseResult
             latinResult != null && latinResult.text.isNotBlank() -> latinResult
             else -> chineseResult ?: latinResult
-        } ?: MlText("", emptyList())
-        onResult(best, best.textBlocks)
+        }
+        onResult(best?.text.orEmpty(), best?.textBlocks.orEmpty())
     }
 }
 
 private fun formatOcrText(
-    result: MlText,
+    rawText: String,
     blocks: List<MlText.TextBlock>,
     menuMode: Boolean
 ): String {
     if (menuMode) {
         return blocks.joinToString("\n\n") { block ->
             block.lines.joinToString("\n") { line -> line.text }
-        }.ifBlank { result.text }
+        }.ifBlank { rawText }
     }
     return blocks.joinToString("\n") { block ->
         block.lines.joinToString(" ") { line -> line.text }
-    }.ifBlank { result.text }
+    }.ifBlank { rawText }
 }
 
 private fun guessCameraLanguage(text: String, fallback: Lang): Lang {
