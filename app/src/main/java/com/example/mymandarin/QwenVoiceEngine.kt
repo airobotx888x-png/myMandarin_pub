@@ -38,6 +38,8 @@ class QwenVoiceEngine(context: Context) {
         ModelFileSpec(GENERAL_CODEC, CODEC_BYTES, CODEC_SHA)
     )
     private val cancelled = AtomicBoolean(false)
+    // Expensive full-file SHA checks are done once per process before first inference.
+    private val localModelsVerified = AtomicBoolean(false)
 
     @Volatile private var activeTrack: AudioTrack? = null
 
@@ -92,7 +94,10 @@ class QwenVoiceEngine(context: Context) {
             val file = File(modelsDir, name)
             file.isFile && file.length() == expected.first && sha256File(file) == expected.second
         }
-        if (localValid) return@withContext true
+        if (localValid) {
+            localModelsVerified.set(true)
+            return@withContext true
+        }
         // Remove damaged local copies so the verified shared archive can restore cleanly.
         localFiles.forEach { (name, expected) ->
             val file = File(modelsDir, name)
@@ -103,10 +108,12 @@ class QwenVoiceEngine(context: Context) {
         }
         if (!sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)) return@withContext false
         sharedStore.restoreExternalInto(sharedFolderName, modelsDir, sharedFiles, sharedMetadataName)
-        localFiles.all { (name, expected) ->
+        val restoredValid = localFiles.all { (name, expected) ->
             val file = File(modelsDir, name)
             file.isFile && file.length() == expected.first && sha256File(file) == expected.second
         }
+        localModelsVerified.set(restoredValid)
+        restoredValid
     }
 
     private fun sha256File(file: File): String {
@@ -173,6 +180,7 @@ class QwenVoiceEngine(context: Context) {
                 "qwen3-tts-general", "Qwen3-TTS GGUF multilingual voice pack",
                 HF_REVISION, "Apache-2.0", BuildConfig.VERSION_NAME
             )
+            localModelsVerified.set(true)
             null
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
@@ -184,11 +192,20 @@ class QwenVoiceEngine(context: Context) {
         withContext(Dispatchers.IO) {
             if (text.isBlank()) return@withContext QwenVoiceResult(QwenVoiceStatus.FAILED, "There is no text to speak.")
             cancelled.set(false)
-            if (!hasLocalGeneralModels() && sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)) {
-                runCatching { prepareSharedModels() }
+            // Never infer from file sizes alone: verify both GGUF hashes before the first
+            // model load in this process, restoring a clean local copy from shared storage if needed.
+            if (!localModelsVerified.get()) {
+                val verified = runCatching { prepareSharedModels() }.getOrDefault(false)
+                if (!verified) {
+                    return@withContext QwenVoiceResult(
+                        QwenVoiceStatus.MODEL_MISSING,
+                        "The Qwen voice files are missing or failed SHA-256 verification. Open Offline models and restore or download the pack again."
+                    )
+                }
             }
             if (!hasLocalGeneralModels()) {
-                return@withContext QwenVoiceResult(QwenVoiceStatus.MODEL_MISSING, "The shared Qwen voice pack could not be restored and verified. Open Offline models and retry.")
+                localModelsVerified.set(false)
+                return@withContext QwenVoiceResult(QwenVoiceStatus.MODEL_MISSING, "The verified Qwen voice files are no longer available. Open Offline models and retry.")
             }
             var engine: Ggtts? = null
             var track: AudioTrack? = null
