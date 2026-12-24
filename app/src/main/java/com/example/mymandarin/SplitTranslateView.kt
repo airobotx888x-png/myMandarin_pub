@@ -178,6 +178,12 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 minLines = 2,
                 maxLines = 5
             )
+            if (s.counterpartyFrom.isMandarin && s.counterpartyInput.isNotBlank()) {
+                val py = toPinyin(ChineseScriptConverter.toSimplified(s.counterpartyInput))
+                Text("Pinyin: $py", color = DarkGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Turkish pronunciation: ${PinyinPronunciation.turkish(py)}", color = DarkGreen, fontSize = 12.sp)
+                Text("German pronunciation: ${PinyinPronunciation.german(py)}", color = DarkGreen, fontSize = 12.sp)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Live translation · updates after 600 ms pause", color = DarkGreen, fontSize = 11.sp)
                 MintButton("Clear") {
@@ -222,6 +228,12 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 minLines = 2,
                 maxLines = 5
             )
+            if (s.from.isMandarin && s.input.isNotBlank()) {
+                val py = toPinyin(ChineseScriptConverter.toSimplified(s.input))
+                Text("Pinyin: $py", color = YellowText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Turkish pronunciation: ${PinyinPronunciation.turkish(py)}", color = YellowText, fontSize = 12.sp)
+                Text("German pronunciation: ${PinyinPronunciation.german(py)}", color = YellowText, fontSize = 12.sp)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Live translation · updates after 600 ms pause", color = YellowText, fontSize = 11.sp)
                 MintButton("Clear") {
