@@ -5,6 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CorrectionSuggestionsTest {
+    // Regression coverage: Mandarin proofreading is intentionally disabled.
     @Test
     fun proposesTheKnownGermanTypoWithoutChangingTheOriginal() {
         val original = "was ist gesternmlos gew3sen"
