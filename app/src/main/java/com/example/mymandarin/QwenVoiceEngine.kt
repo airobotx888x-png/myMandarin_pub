@@ -325,6 +325,7 @@ class QwenVoiceEngine(context: Context) {
             var response = connection.responseCode
             if (response == 416 && resumeFrom > 0L) {
                 connection.disconnect()
+                part.delete()
                 connection = openRedirectedConnection(url, 0L)
                 resumeFrom = 0L
                 response = connection.responseCode
