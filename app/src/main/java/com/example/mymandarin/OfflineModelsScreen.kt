@@ -13,9 +13,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -39,6 +41,7 @@ fun OfflineModelsScreen(
     onBack: () -> Unit,
     onChooseSharedModelsFolder: () -> Unit
 ) {
+    CompositionLocalProvider(LocalContentColor provides YellowText) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val qwen = remember(context) { QwenVoiceEngine(context) }
@@ -288,5 +291,6 @@ fun OfflineModelsScreen(
                 TextButton(onClick = { confirmDeleteShared = false }) { Text("Cancel") }
             }
         )
+    }
     }
 }
