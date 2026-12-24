@@ -95,7 +95,7 @@ class ChineseProofreader(private val context: Context) : AutoCloseable {
                 val outputName = model.outputNames.firstOrNull { it.contains("logits", ignoreCase = true) }
                     ?: model.outputNames.first()
                 model.run(inputs).use { result ->
-                    val logits = result.get(outputName).value as Array<Array<FloatArray>>
+                    val logits = result.get(outputName).get().value as Array<Array<FloatArray>>
                     val bestChanges = mutableListOf<Change>()
                     for (i in tokens.indices) {
                         val token = tokens[i]
