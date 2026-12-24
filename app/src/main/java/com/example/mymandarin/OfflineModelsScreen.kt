@@ -232,23 +232,13 @@ fun OfflineModelsScreen(
         GreenTag("This APK's local working copy")
         Text("Remove only the private working copy for the selected NLLB or Qwen pack. The shared master in Downloads is kept, so this APK can restore it later.")
         if (selectedPack == "NLLB translation" || selectedPack == "Qwen voice") {
-            Button(
-                colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                enabled = !busy && (if (selectedPack == "NLLB translation") s.nllb.modelSizeBytes() > 0L else qwen.hasLocalWorkingCopy()),
-                onClick = { confirmDeleteLocal = true }
-            ) { Text("Delete this APK's local copy…") }
+            DangerButton("Delete this APK's local copy…", Modifier.fillMaxWidth()) { confirmDeleteLocal = true }
             if (localMessage.isNotBlank()) Text(localMessage)
         }
 
         GreenTag("Shared model cleanup")
         Text("Deleting shared masters affects every installed APK version that reuses them. Local APK working copies are not deleted by this action.")
-        Button(
-            colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack, disabledContainerColor = Color(0xFFB8C9BE), disabledContentColor = Color(0xFF46534B)),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            enabled = !busy && s.nllb.isSharedModelsFolderConfigured(),
-            onClick = { confirmDeleteShared = true }
-        ) { Text("Delete shared NLLB + Qwen masters…") }
+        DangerButton("Delete shared NLLB + Qwen masters…", Modifier.fillMaxWidth()) { confirmDeleteShared = true }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
@@ -266,13 +256,14 @@ fun OfflineModelsScreen(
     }
     if (confirmDeleteLocal) {
         AlertDialog(
-            titleContentColor = YellowText,
-            textContentColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            textContentColor = MaterialTheme.colorScheme.onSurface,
             onDismissRequest = { confirmDeleteLocal = false },
             title = { Text("Delete local $selectedPack copy?") },
             text = { Text("Only this installed APK's private working files will be removed. The shared master in Downloads/myMandarin/models and every other installed APK's files remain untouched. You can restore this copy later.") },
             confirmButton = {
-                TextButton(onClick = {
+                DangerButton("Apply / Delete") {
                     scope.launch {
                         busy = true
                         try {
@@ -292,32 +283,33 @@ fun OfflineModelsScreen(
                             confirmDeleteLocal = false
                         }
                     }
-                }) { Text("Delete local copy") }
+                }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDeleteLocal = false }) { Text("Cancel") }
+                TextButton(onClick = { confirmDeleteLocal = false }) { Text("Abort · Keep data") }
             }
         )
     }
     if (confirmDeleteShared) {
         AlertDialog(
-            titleContentColor = YellowText,
-            textContentColor = YellowText,
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            textContentColor = MaterialTheme.colorScheme.onSurface,
             onDismissRequest = { confirmDeleteShared = false },
             title = { Text("Delete shared offline models?") },
             text = { Text("This removes the shared NLLB and Qwen master files from Downloads/myMandarin/models. Every APK version will lose access to those shared copies. Local copies already installed inside each APK remain untouched. ML Kit models are not affected.") },
             confirmButton = {
-                TextButton(onClick = {
+                DangerButton("Apply / Delete shared masters") {
                     s.nllb.deleteSharedModel()
                     qwen.deleteSharedModels()
                     s.nllbReady = s.nllb.isModelReady()
                     qwenReady = qwen.hasGeneralModels()
                     confirmDeleteShared = false
                     nllbMessage = "Shared NLLB and Qwen master files deleted. Local APK copies were kept."
-                }) { Text("Delete shared masters") }
+                }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDeleteShared = false }) { Text("Cancel") }
+                TextButton(onClick = { confirmDeleteShared = false }) { Text("Abort · Keep data") }
             }
         )
     }
