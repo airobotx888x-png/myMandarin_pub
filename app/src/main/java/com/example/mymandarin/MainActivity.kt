@@ -462,6 +462,15 @@ fun sourceMismatch(context: Context, text: String, src: Lang): String? {
     val other = if (src == Lang.DE) Lang.EN else Lang.DE
     val trimmed = text.trim()
     val lower = trimmed.lowercase()
+
+    // A confident match for the explicitly selected source always wins over the
+    // heuristic pinyin check. Without this guard, ordinary German words such as
+    // "wie" can match an untoned pinyin syllable and block valid German input.
+    val selectedSourceDetection = LanguageDetector.detect(trimmed)
+    if (selectedSourceDetection.language == src && selectedSourceDetection.confidence >= 0.75f) {
+        return null
+    }
+
     val mandarin = trimmed.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN } ||
         java.text.Normalizer.normalize(trimmed, java.text.Normalizer.Form.NFD).any { it in "\u0300\u0301\u0304\u030C" }
     val tokens = Regex("[\\p{L}]+").findAll(lower).map { it.value }.toList()
