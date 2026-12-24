@@ -152,6 +152,9 @@ class QwenVoiceEngine(context: Context) {
             if (!hasLocalGeneralModels() && sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)) {
                 runCatching { prepareSharedModels() }
             }
+            if (!hasLocalGeneralModels()) {
+                return@withContext QwenVoiceResult(QwenVoiceStatus.MODEL_MISSING, "The shared Qwen voice pack could not be restored and verified. Open Offline models and retry.")
+            }
             var engine: Ggtts? = null
             var track: AudioTrack? = null
             try {
@@ -160,7 +163,7 @@ class QwenVoiceEngine(context: Context) {
                     return@withContext QwenVoiceResult(QwenVoiceStatus.FAILED, "This legacy language entry is not supported.")
                 }
                 engine = run {
-                    if (!hasGeneralModels()) {
+                    if (!hasLocalGeneralModels()) {
                         return@withContext QwenVoiceResult(QwenVoiceStatus.MODEL_MISSING, "Install the Qwen German/English/Mandarin voice pack first.")
                     }
                     val languageCode = when (language) {
