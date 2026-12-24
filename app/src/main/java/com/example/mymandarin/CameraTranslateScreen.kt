@@ -275,7 +275,7 @@ private fun recognizeBoth(
     latin: TextRecognizer,
     chinese: TextRecognizer,
     image: InputImage,
-    onResult: (MlText, List<MlText.TextBlock>) -> Unit
+    onResult: (String, List<MlText.TextBlock>) -> Unit
 ) {
     val latinTask = latin.process(image)
     val chineseTask = chinese.process(image)
