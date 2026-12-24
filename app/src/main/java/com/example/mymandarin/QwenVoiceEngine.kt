@@ -94,9 +94,10 @@ class QwenVoiceEngine(context: Context) {
         }
         if (localValid) return@withContext true
         // Remove damaged local copies so the verified shared archive can restore cleanly.
-        localFiles.forEach { (name, _) ->
+        localFiles.forEach { (name, expected) ->
             val file = File(modelsDir, name)
-            if (file.exists() && (!file.isFile || file.length() != localFiles.first { it.first == name }.second.first)) {
+            if (file.exists() && (!file.isFile || file.length() != expected.first ||
+                    runCatching { sha256File(file) != expected.second }.getOrDefault(true))) {
                 file.delete()
             }
         }
