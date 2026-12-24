@@ -344,7 +344,7 @@ fun TabBar(current: MainTab, onSelect: (MainTab) -> Unit) {
     }
 }
 
-/** Blue moving block shown while a translation request is running. */
+/** Moving bar shown while a translation request is running; label is yellow on black for readability. */
 @Composable
 private fun WorkingIndicator(label: String = "Working…") {
     val transition = rememberInfiniteTransition(label = "working-indicator")
@@ -358,7 +358,13 @@ private fun WorkingIndicator(label: String = "Working…") {
         label = "working-position"
     )
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, color = Color(0xFF2196F3), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            label,
+            color = Color(0xFFFFDE00),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.background(Color.Black, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp)
+        )
         BoxWithConstraints(
             Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFDCEEFF))
         ) {
