@@ -140,6 +140,7 @@ fun CameraTranslateScreen(
                         if (mediaImage == null || SystemClock.elapsedRealtime() - lastOcrAt.get() < 700L || !analyzing.compareAndSet(false, true)) {
                             proxy.close()
                         } else {
+                            lastOcrAt.set(SystemClock.elapsedRealtime())
                             val image = InputImage.fromMediaImage(mediaImage, proxy.imageInfo.rotationDegrees)
                             recognizeBoth(latinRecognizer, chineseRecognizer, image) { rawText, blocks ->
                                 val text = formatOcrText(rawText, blocks, false)
