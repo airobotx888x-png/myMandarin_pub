@@ -336,9 +336,8 @@ class QwenVoiceEngine(context: Context) {
                 else -> throw IllegalStateException("Download failed for ${target.name} (HTTP $response).")
             }
 
-            val output = java.io.FileOutputStream(part, append)
             connection.inputStream.use { input ->
-                output.use { sink ->
+                java.io.FileOutputStream(part, append).use { sink ->
                     val buffer = ByteArray(1024 * 1024)
                     var copied = resumeFrom
                     while (true) {
