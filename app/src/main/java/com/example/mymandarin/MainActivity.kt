@@ -744,8 +744,8 @@ private val CATEGORY_GROUPS = listOf(
     "Health" to listOf("Doctor visit", "Body parts"),
     "Shopping" to listOf("Shopping phrases", "Fabrics"),
     "Food" to listOf("Meat", "Fish", "Seafood", "Rice", "Noodles", "Bread"),
-    "Drinks" to listOf("Water", "Soda"),
-    "Fruits" to listOf("Fruit standard", "More fruit", "Exotic fruit", "Fruit drinks"),
+    "Drinks" to listOf("Water", "Soda", "Fruit drinks"),
+    "Fruits" to listOf("Fruit standard", "More fruit", "Exotic fruit"),
     "Vegetables" to listOf("Vegetables standard", "Asian vegetables"),
     "Animals" to listOf("Animals", "Animals for food", "Pets", "Insects")
 )
@@ -758,7 +758,7 @@ private val CATEGORY_DISPLAY = mapOf(
     "Fruit standard" to "Fruits / Standard fruit",
     "More fruit" to "Fruits / More fruit",
     "Exotic fruit" to "Fruits / Exotic fruit",
-    "Fruit drinks" to "Fruits / Fruit drinks",
+    "Fruit drinks" to "Drinks / Fruit drinks",
     "Vegetables standard" to "Vegetables / Standard vegetables",
     "Asian vegetables" to "Vegetables / Asian vegetables"
 )
