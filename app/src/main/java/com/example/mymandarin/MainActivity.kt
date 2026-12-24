@@ -342,7 +342,7 @@ fun MyMandarinApp() {
             }
 
             s.ask?.let { AskOverlay(it) { s.ask = null } }
-            s.correctionPrompt?.let { prompt -> CorrectionOverlay(prompt, onChoose = { chosen -> if (prompt.counterparty) { s.counterpartyInput = chosen; s.correctionPrompt = null; translateCounterpartyNow(s, scope) } else { s.input = chosen; s.correctionPrompt = null; translateNow(s, scope) } }, onKeepOriginal = { s.correctionPrompt = null; if (prompt.counterparty) translateCounterpartyNow(s, scope) else translateNow(s, scope) }) }
+            s.correctionPrompt?.let { prompt -> CorrectionOverlay(prompt, onChoose = { chosen -> if (prompt.counterparty) { s.counterpartyInput = chosen; s.correctionPrompt = null; translateCounterpartyNow(s, scope) } else { s.input = chosen; s.correctionPrompt = null; translateNow(s, scope) } }, onKeepOriginal = { s.correctionPrompt = null; if (prompt.counterparty) translateCounterpartyNow(s, scope) else translateNow(s, scope) }, onAbort = { s.correctionPrompt = null }) }
             if (s.showMap) MapOverlay { s.showMap = false }
             if (s.showFavPicker) s.result?.let { FavPickerOverlay(s, it) }
         }
@@ -1744,9 +1744,9 @@ fun PronSection(title: String, items: List<Pair<String, String>>) {
 }
 
 @Composable
-private fun CorrectionOverlay(prompt: CorrectionPrompt, onChoose: (String) -> Unit, onKeepOriginal: () -> Unit) {
+private fun CorrectionOverlay(prompt: CorrectionPrompt, onChoose: (String) -> Unit, onKeepOriginal: () -> Unit, onAbort: () -> Unit) {
     androidx.compose.material3.AlertDialog(
-        onDismissRequest = onKeepOriginal,
+        onDismissRequest = onAbort,
         title = { Text("Check your text", color = YellowText, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1759,7 +1759,7 @@ private fun CorrectionOverlay(prompt: CorrectionPrompt, onChoose: (String) -> Un
             }
         },
         confirmButton = { TextButton(onClick = onKeepOriginal) { Text("Keep original", color = YellowText) } },
-        dismissButton = { TextButton(onClick = onKeepOriginal) { Text("Abort", color = Color.White) } },
+        dismissButton = { TextButton(onClick = onAbort) { Text("Abort", color = Color.White) } },
         containerColor = MaterialTheme.colorScheme.surface
     )
 }
