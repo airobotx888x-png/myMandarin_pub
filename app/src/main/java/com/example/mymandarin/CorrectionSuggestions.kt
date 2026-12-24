@@ -16,9 +16,12 @@ object CorrectionSuggestions {
     private val english by lazy { JLanguageTool(AmericanEnglish()) }
 
     @Synchronized
-    fun propose(text: String, source: Lang): List<String> {
+    fun propose(text: String, source: Lang, chineseProofreader: ChineseProofreader? = null): List<String> {
         if (text.isBlank()) return emptyList()
         val original = text.trim()
+        if (source == Lang.ZH || source == Lang.ZH_HANT) {
+            return chineseProofreader?.propose(original)?.filter { it.isNotBlank() && it != original }?.distinct()?.take(3).orEmpty()
+        }
         val normalized = original.replace(Regex("\\s+"), " ").trim()
         val candidates = linkedSetOf<String>()
 
@@ -64,7 +67,7 @@ object CorrectionSuggestions {
 }
 
 /** Kept as a small compatibility wrapper for existing call sites and tests. */
-fun correctionProposals(text: String, source: Lang): List<String> =
-    CorrectionSuggestions.propose(text, source)
+fun correctionProposals(text: String, source: Lang, chineseProofreader: ChineseProofreader? = null): List<String> =
+    CorrectionSuggestions.propose(text, source, chineseProofreader)
 
 data class CorrectionPrompt(val original: String, val proposals: List<String>, val counterparty: Boolean)
