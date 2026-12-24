@@ -510,9 +510,25 @@ fun sourceMismatch(context: Context, text: String, src: Lang): String? {
 fun requestTranslation(s: AppState, scope: CoroutineScope, counterparty: Boolean = false) {
     val text = (if (counterparty) s.counterpartyInput else s.input).trim()
     val source = if (counterparty) s.counterpartyFrom else s.from
-    val proposals = correctionProposals(text, source)
-    if (proposals.isNotEmpty()) s.correctionPrompt = CorrectionPrompt(text, proposals, counterparty)
-    else if (counterparty) translateCounterpartyNow(s, scope) else translateNow(s, scope)
+    if (text.isEmpty()) return
+
+    // LanguageTool initializes rule data on first use; keep that work off the UI thread.
+    scope.launch {
+        val proposals = withContext(Dispatchers.IO) {
+            correctionProposals(text, source)
+        }
+        val currentText = (if (counterparty) s.counterpartyInput else s.input).trim()
+        val currentSource = if (counterparty) s.counterpartyFrom else s.from
+        if (currentText != text || currentSource != source) return@launch
+
+        if (proposals.isNotEmpty()) {
+            s.correctionPrompt = CorrectionPrompt(text, proposals.take(3), counterparty)
+        } else if (counterparty) {
+            translateCounterpartyNow(s, scope)
+        } else {
+            translateNow(s, scope)
+        }
+    }
 }
 
 fun translateNow(s: AppState, scope: CoroutineScope) {
