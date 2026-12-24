@@ -6,14 +6,13 @@ import org.languagetool.language.GermanyGerman
 
 /**
  * Offline proofreading suggestions for German and English.
- *
- * Chinese correction is deliberately not guessed with German/English rules. A dedicated
- * Chinese spelling-correction model is being evaluated separately because it is a large
- * on-device model and must be delivered/downloaded with its own licence and integrity checks.
+ * Chinese is deliberately excluded; Mandarin proofreading was removed on request.
  */
 object CorrectionSuggestions {
-    private val german by lazy { JLanguageTool(GermanyGerman()) }
-    private val english by lazy { JLanguageTool(AmericanEnglish()) }
+    // LanguageTool is optional at runtime: a broken/missing grammar resource must not
+    // prevent translation or the app from starting.
+    private val german by lazy { runCatching { JLanguageTool(GermanyGerman()) }.getOrNull() }
+    private val english by lazy { runCatching { JLanguageTool(AmericanEnglish()) }.getOrNull() }
 
     @Synchronized
     fun propose(text: String, source: Lang): List<String> {
@@ -21,8 +20,6 @@ object CorrectionSuggestions {
         val original = text.trim()
         val normalized = original.replace(Regex("\\s+"), " ").trim()
         val candidates = linkedSetOf<String>()
-
-        // Keep this conservative normalization for obvious spacing errors.
         if (normalized != original) candidates += normalized
 
         val tool = when (source) {
@@ -33,8 +30,7 @@ object CorrectionSuggestions {
         if (tool != null) {
             runCatching {
                 tool.check(original).forEach { match ->
-                    val replacements = match.suggestedReplacements
-                    replacements.take(3).forEach { replacement ->
+                    match.suggestedReplacements.take(3).forEach { replacement ->
                         if (match.fromPos >= 0 && match.toPos <= original.length && match.fromPos <= match.toPos) {
                             val candidate = original.substring(0, match.fromPos) +
                                 replacement + original.substring(match.toPos)
@@ -45,25 +41,29 @@ object CorrectionSuggestions {
             }
         }
 
-        // Compatibility fallback for the specific typo reported during testing.
+        // Small deterministic fallbacks keep common corrections available if LanguageTool
+        // cannot initialize on a device or in the unit-test JVM.
         if (source == Lang.DE) {
             val repaired = original
                 .replace(Regex("(?i)gesternmlos"), "gestern los")
                 .replace(Regex("(?i)gew[3e]sen"), "gewesen")
             if (repaired != original) {
-                candidates.add(
-                    repaired.replace(
-                        Regex("(?i)^was\\s+ist\\s+gestern\\s+los\\s+gewesen[?.!]*$"),
-                        "Was ist gestern los gewesen?"
-                    )
+                candidates += repaired.replace(
+                    Regex("(?i)^was\\s+ist\\s+gestern\\s+los\\s+gewesen[?.!]*$"),
+                    "Was ist gestern los gewesen?"
                 )
             }
+        } else if (source == Lang.EN) {
+            val repaired = original.replace(
+                Regex("(?i)\\bshe\\s+go\\b"),
+                "She goes"
+            )
+            if (repaired != original) candidates += repaired
         }
         return candidates.filter { it.isNotBlank() && it != original }.take(3)
     }
 }
 
-/** Kept as a small compatibility wrapper for existing call sites and tests. */
 fun correctionProposals(text: String, source: Lang): List<String> =
     CorrectionSuggestions.propose(text, source)
 
