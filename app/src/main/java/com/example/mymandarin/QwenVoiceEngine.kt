@@ -287,6 +287,11 @@ class QwenVoiceEngine(context: Context) {
 
     fun close() = stop()
 
+    /**
+     * Resumable, pinned download. A network interruption leaves the verified-length
+     * prefix in .part so the next attempt can continue with an HTTP Range request.
+     * A full-size file is still SHA-256 checked before it is promoted to the model.
+     */
     private suspend fun downloadVerified(
         url: String,
         target: File,
@@ -294,65 +299,114 @@ class QwenVoiceEngine(context: Context) {
         expectedSha: String,
         progress: suspend (Long) -> Unit
     ) {
-        if (target.isFile && target.length() == expectedBytes) {
-            val existingDigest = MessageDigest.getInstance("SHA-256")
-            target.inputStream().use { input ->
-                val buffer = ByteArray(1024 * 1024)
-                while (true) {
-                    currentCoroutineContext().ensureActive()
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    existingDigest.update(buffer, 0, count)
-                }
-            }
-            val existingSha = existingDigest.digest().joinToString("") { "%02x".format(it) }
-            if (existingSha == expectedSha) return
-        }
+        if (target.isFile && target.length() == expectedBytes &&
+            runCatching { sha256File(target) == expectedSha }.getOrDefault(false)
+        ) return
+
         target.parentFile?.mkdirs()
-        target.delete()
         val part = File(target.parentFile, target.name + ".part")
-        part.delete()
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 30_000
-            readTimeout = 120_000
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "myMandarin-Android/1.0")
+        if (part.exists() && part.length() > expectedBytes) part.delete()
+
+        if (part.isFile && part.length() == expectedBytes) {
+            if (sha256File(part) == expectedSha) {
+                target.delete()
+                if (!part.renameTo(target)) throw IllegalStateException("Could not finalize ${target.name}.")
+                return
+            }
+            part.delete()
         }
+
+        var resumeFrom = if (part.isFile) part.length() else 0L
+        var connection = openRedirectedConnection(url, resumeFrom)
         try {
+            var response = connection.responseCode
+            if (response == 416 && resumeFrom > 0L) {
+                connection.disconnect()
+                connection = openRedirectedConnection(url, 0L)
+                resumeFrom = 0L
+                response = connection.responseCode
+            }
+            val append = when (response) {
+                HttpURLConnection.HTTP_PARTIAL -> true
+                HttpURLConnection.HTTP_OK -> {
+                    // The server ignored Range: restart this file rather than append a duplicate.
+                    resumeFrom = 0L
+                    false
+                }
+                else -> throw IllegalStateException("Download failed for ${target.name} (HTTP $response).")
+            }
+
+            val output = java.io.FileOutputStream(part, append)
             connection.inputStream.use { input ->
-                part.outputStream().use { output ->
+                output.use { sink ->
                     val buffer = ByteArray(1024 * 1024)
-                    var copied = 0L
+                    var copied = resumeFrom
                     while (true) {
                         currentCoroutineContext().ensureActive()
-                        val n = input.read(buffer)
-                        if (n < 0) break
-                        output.write(buffer, 0, n)
-                        copied += n
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        sink.write(buffer, 0, count)
+                        copied += count
+                        if (copied > expectedBytes) {
+                            part.delete()
+                            throw IllegalStateException("Downloaded ${target.name} exceeds its expected size.")
+                        }
                         progress(copied)
                     }
-                    output.fd.sync()
-                    if (copied != expectedBytes) throw IllegalStateException("Downloaded ${target.name}: $copied bytes, expected $expectedBytes.")
+                    sink.flush()
+                    sink.fd.sync()
                 }
             }
-            val digest = MessageDigest.getInstance("SHA-256")
-            part.inputStream().use { input ->
-                val buffer = ByteArray(1024 * 1024)
-                while (true) {
-                    currentCoroutineContext().ensureActive()
-                    val n = input.read(buffer)
-                    if (n < 0) break
-                    digest.update(buffer, 0, n)
-                }
+
+            if (part.length() != expectedBytes) {
+                // Keep the partial file. A later attempt can resume from this exact byte offset.
+                throw IllegalStateException("Download interrupted for ${target.name}: ${part.length()} / $expectedBytes bytes. Retry to resume.")
             }
-            val actual = digest.digest().joinToString("") { "%02x".format(it) }
-            if (actual != expectedSha) throw IllegalStateException("SHA-256 mismatch for ${target.name}; download discarded.")
+
+            val actual = sha256File(part)
+            if (actual != expectedSha) {
+                part.delete()
+                throw IllegalStateException("SHA-256 mismatch for ${target.name}; the incomplete/corrupt download was discarded.")
+            }
+            target.delete()
             if (!part.renameTo(target)) throw IllegalStateException("Could not finalize ${target.name}.")
         } catch (e: Exception) {
-            part.delete()
+            // Preserve a bounded partial download for retry, but never keep an oversized file.
+            if (part.exists() && part.length() > expectedBytes) part.delete()
             throw e
         } finally {
             connection.disconnect()
         }
     }
+
+    /** Follow Hugging Face/CDN redirects manually so the Range header survives each hop. */
+    private fun openRedirectedConnection(startUrl: String, rangeStart: Long): HttpURLConnection {
+        var currentUrl = startUrl
+        repeat(10) {
+            val connection = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
+                connectTimeout = 30_000
+                readTimeout = 120_000
+                setRequestProperty("User-Agent", "myMandarin-Android/1.0")
+                if (rangeStart > 0L) setRequestProperty("Range", "bytes=$rangeStart-")
+            }
+            val code = connection.responseCode
+            if (code == HttpURLConnection.HTTP_MOVED_PERM ||
+                code == HttpURLConnection.HTTP_MOVED_TEMP ||
+                code == HttpURLConnection.HTTP_SEE_OTHER ||
+                code == 307 || code == 308
+            ) {
+                val location = connection.getHeaderField("Location")
+                connection.disconnect()
+                if (location.isNullOrBlank()) {
+                    throw IllegalStateException("Redirect without Location header from $currentUrl.")
+                }
+                currentUrl = URL(URL(currentUrl), location).toString()
+            } else {
+                return connection
+            }
+        }
+        throw IllegalStateException("Too many redirects while downloading $startUrl.")
+    }
+}
 }
