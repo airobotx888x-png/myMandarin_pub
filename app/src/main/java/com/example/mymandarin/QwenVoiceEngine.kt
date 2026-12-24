@@ -126,6 +126,8 @@ class QwenVoiceEngine(context: Context) {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
+    fun hasLocalWorkingCopy(): Boolean = hasLocalGeneralModels()
+
     private fun hasLocalGeneralModels(): Boolean =
         File(modelsDir, GENERAL_TALKER).let { it.isFile && it.length() == TALKER_BYTES } &&
             File(modelsDir, GENERAL_CODEC).let { it.isFile && it.length() == CODEC_BYTES }
