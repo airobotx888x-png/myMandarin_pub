@@ -454,8 +454,8 @@ fun translateNow(s: AppState, scope: CoroutineScope) {
                 de = de,
                 zh = zh,
                 py = py,
-                tr = row?.tr.orEmpty(),
-                dePron = row?.dePron.orEmpty(),
+                tr = row?.tr?.takeIf { it.isNotBlank() } ?: PinyinPronunciation.turkish(py),
+                dePron = row?.dePron?.takeIf { it.isNotBlank() } ?: PinyinPronunciation.german(py),
             )
             s.result = entry
             s.history = Storage.addHistory(context, entry)
