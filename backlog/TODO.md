@@ -16,6 +16,9 @@ Last reviewed: 24 Dec 2026. Priority order: top first.
 
 ## Offline translation
 
+- [x] Shared NLLB and Qwen archives in the user-selected Downloads folder; per-APK private working caches and metadata (timestamp, creating app version, revision, licence and file hashes). (Code committed; device verification open.)
+- [x] Verify shared files while restoring, verify local NLLB/Qwen caches before inference, and verify shared copies after publishing. Damaged copies are invalidated for re-download. (Code committed; CI verification open.)
+- [x] Prevent new pushes from cancelling an in-progress Android build on this branch. (Workflow committed; confirm next CI run.)
 - [ ] Verify the NLLB-200 600M engine on a phone: load time, speed on short and long text, memory use.
 - [ ] Decide the offline model set (D-4). Candidates: M2M100 418M (MIT), OPUS-MT pairs (CC-BY-4.0), NLLB (non-commercial licence).
 
