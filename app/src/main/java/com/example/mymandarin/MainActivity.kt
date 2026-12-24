@@ -776,7 +776,7 @@ fun CategoryScreen(s: AppState) {
     val wordCount = CATEGORY_GROUPS.sumOf { g -> g.second.sumOf { counts[it] ?: 0 } }
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GreenTag("Category")
+        GreenTag("Home · Category")
         Text("$wordCount words in $categoryCount categories", color = YellowText, fontSize = 13.sp)
         OutlinedTextField(
             value = s.catQuery,
