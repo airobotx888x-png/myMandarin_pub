@@ -28,8 +28,9 @@ jobs:
 
       - name: Set version
         run: |
-          echo "VERSION_NAME=1.${{ github.run_number }}" >> "$GITHUB_ENV"
-          echo "VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
+          # Explicit release version: keep APK name/versionCode aligned with the published sequence.
+          echo "VERSION_NAME=1.33" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=33" >> "$GITHUB_ENV"
 
       - name: Build debug APK
         run: >-
