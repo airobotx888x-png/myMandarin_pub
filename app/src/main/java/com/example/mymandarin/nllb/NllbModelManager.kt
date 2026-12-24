@@ -1,6 +1,8 @@
 package com.example.mymandarin.nllb
 
 import android.content.Context
+import android.net.Uri
+import com.example.mymandarin.BuildConfig
 import com.example.mymandarin.NetworkCostGuard
 import android.os.StatFs
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +35,10 @@ data class DownloadProgress(
  * pinned NLLB-200-distilled-600M INT8 mobile ONNX model.
  */
 class NllbModelManager(private val context: Context) {
+    private val sharedStore = SharedNllbModelStore(context)
+
+    fun setSharedModelsTreeUri(uri: Uri) = sharedStore.setTreeUri(uri)
+    fun isSharedModelsFolderConfigured(): Boolean = sharedStore.isConfigured()
 
     val modelDir: File
         get() = File(context.filesDir, "models/nllb-200-distilled-600M-mobile")
@@ -40,13 +46,31 @@ class NllbModelManager(private val context: Context) {
     private val verifiedMarker: File
         get() = File(modelDir, ".verified_${NllbModelCatalog.PINNED_REVISION.take(12)}")
 
-    fun isModelReady(): Boolean {
+    private fun isLocalModelReady(): Boolean {
         val hasMarker = modelDir.listFiles()?.any { it.isFile && it.name.startsWith(".verified") } == true
         if (!hasMarker) return false
         return NllbModelCatalog.FILES.all { spec ->
             val file = File(modelDir, spec.name)
             file.isFile && file.length() == spec.sizeBytes
         }
+    }
+
+    /** Ready means either this APK has a local working copy or the shared Downloads archive is complete. */
+    fun isModelReady(): Boolean = isLocalModelReady() ||
+        sharedStore.containsCompleteModel(NllbModelCatalog.FILES)
+
+    /** Materialize the shared archive into this APK's private cache for ONNX file-path loading. */
+    suspend fun prepareModel() = withContext(Dispatchers.IO) {
+        if (isLocalModelReady()) return@withContext
+        if (!sharedStore.containsCompleteModel(NllbModelCatalog.FILES)) {
+            throw IOException("The offline model is not installed. Choose the shared Downloads/myMandarin/models folder or download the model first.")
+        }
+        val restoreSpace = NllbModelCatalog.TOTAL_BYTES + 100L * 1024L * 1024L
+        if (availableFreeBytes() < restoreSpace) {
+            throw IOException("Not enough free storage to prepare this APK's ONNX working copy. Free at least ${restoreSpace / (1024 * 1024)} MB and retry.")
+        }
+        sharedStore.restoreInto(modelDir, NllbModelCatalog.FILES, NllbModelCatalog.PINNED_REVISION)
+        if (!isLocalModelReady()) throw IOException("The shared model could not be restored and verified.")
     }
 
     fun installedSizeBytes(): Long {
@@ -61,20 +85,48 @@ class NllbModelManager(private val context: Context) {
     }
 
     fun deleteModel(): Boolean {
+        sharedStore.deleteSharedModel(NllbModelCatalog.FILES)
         if (!modelDir.exists()) return true
         return modelDir.deleteRecursively()
     }
 
+    suspend fun publishLocalModelToShared(): Boolean = withContext(Dispatchers.IO) {
+        if (!isLocalModelReady()) return@withContext false
+        if (!sharedStore.isConfigured()) throw IOException("Choose Downloads/myMandarin/models first.")
+        val publishSpace = NllbModelCatalog.TOTAL_BYTES + 150L * 1024L * 1024L
+        if (availableFreeBytes() < publishSpace) throw IOException("Not enough free storage to create the shared model copy. Free at least ${publishSpace / (1024 * 1024)} MB and retry.")
+        sharedStore.publishFrom(modelDir, NllbModelCatalog.FILES, NllbModelCatalog.PINNED_REVISION, BuildConfig.VERSION_NAME)
+        true
+    }
+
     suspend fun downloadModel(onProgress: (DownloadProgress) -> Unit) = withContext(Dispatchers.IO) {
+        if (!sharedStore.isConfigured()) {
+            throw IOException("Choose the shared Downloads/myMandarin/models folder before downloading. This lets your other APK versions reuse the model.")
+        }
+        if (isLocalModelReady()) {
+            if (!sharedStore.containsCompleteModel(NllbModelCatalog.FILES)) {
+                sharedStore.publishFrom(modelDir, NllbModelCatalog.FILES, NllbModelCatalog.PINNED_REVISION, BuildConfig.VERSION_NAME)
+            }
+            return@withContext
+        }
+        if (sharedStore.containsCompleteModel(NllbModelCatalog.FILES)) {
+            val restoreSpace = NllbModelCatalog.TOTAL_BYTES + 100L * 1024L * 1024L
+            if (availableFreeBytes() < restoreSpace) {
+                throw IOException("Not enough free storage to prepare this APK's ONNX working copy. Free at least ${restoreSpace / (1024 * 1024)} MB and retry.")
+            }
+            sharedStore.restoreInto(modelDir, NllbModelCatalog.FILES, NllbModelCatalog.PINNED_REVISION)
+            return@withContext
+        }
         NetworkCostGuard.requireUnmetered(context)
         if (!modelDir.exists() && !modelDir.mkdirs()) {
             throw IOException("Unable to create model directory: ${modelDir.absolutePath}")
         }
 
-        val requiredFree = NllbModelCatalog.TOTAL_BYTES - installedSizeBytes() + 100L * 1024L * 1024L
-        if (availableFreeBytes() < requiredFree.coerceAtLeast(150L * 1024L * 1024L)) {
-            val needMb = (requiredFree.coerceAtLeast(150L * 1024L * 1024L) / (1024 * 1024))
-            throw IOException("Not enough free storage. Please free at least $needMb MB and try again.")
+        // First download needs a private ONNX working copy plus the shared Downloads archive.
+        val requiredFree = (NllbModelCatalog.TOTAL_BYTES * 2L) - installedSizeBytes() + 150L * 1024L * 1024L
+        if (availableFreeBytes() < requiredFree) {
+            val needMb = requiredFree / (1024 * 1024)
+            throw IOException("Not enough free storage for both the app working copy and shared Downloads model. Free at least $needMb MB and try again.")
         }
 
         var completedPrefixBytes = 0L
@@ -145,6 +197,11 @@ class NllbModelManager(private val context: Context) {
         // Remove stale markers and write current verified marker
         modelDir.listFiles()?.filter { it.name.startsWith(".verified") }?.forEach { it.delete() }
         verifiedMarker.writeText("${NllbModelCatalog.REPO_ID}@${NllbModelCatalog.PINNED_REVISION}\n")
+        // Publish the verified model into the user-selected Downloads folder so other
+        // side-by-side APK versions can reuse it without another network download.
+        if (sharedStore.isConfigured()) {
+            sharedStore.publishFrom(modelDir, NllbModelCatalog.FILES, NllbModelCatalog.PINNED_REVISION, BuildConfig.VERSION_NAME)
+        }
     }
 
     private fun fetchConfigForTracking() {
