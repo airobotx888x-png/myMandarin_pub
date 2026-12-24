@@ -262,7 +262,20 @@ class QwenVoiceEngine(context: Context) {
         expectedSha: String,
         progress: suspend (Long) -> Unit
     ) {
-        if (target.isFile && target.length() == expectedBytes) return
+        if (target.isFile && target.length() == expectedBytes) {
+            val existingDigest = MessageDigest.getInstance("SHA-256")
+            target.inputStream().use { input ->
+                val buffer = ByteArray(1024 * 1024)
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    existingDigest.update(buffer, 0, count)
+                }
+            }
+            val existingSha = existingDigest.digest().joinToString("") { "%02x".format(it) }
+            if (existingSha == expectedSha) return
+        }
         target.parentFile?.mkdirs()
         target.delete()
         val part = File(target.parentFile, target.name + ".part")
