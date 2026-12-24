@@ -496,3 +496,14 @@ Animals for food;Hahn;rooster;gōngjī | kong-çi | gong-tschi;公鸡
 Animals for food;Ochse;ox;gōngniú | kong-nyu | gong-niu;公牛
 Animals for food;Wachtel;quail;ànchún | an-Çun | an-Tschun;鹌鹑
 Animals for food;Hirsch;deer;lù | lu | lu;鹿
+Hotel;Die Klimaanlage funktioniert nicht richtig / kühlt nicht. Bitte prüfen Sie das.;The air conditioning is not working properly / not cooling. Please check it.;kōngtiáo gùzhàng bù zhìlěng, qǐng pài rén chákàn. | | ;空调故障/不制冷，请派人查看。
+Hotel;Die Heizung wird nicht warm / funktioniert nicht.;The heating is not working / not getting warm.;nuǎnqì bù rè wú fǎ shǐyòng. | | ;暖气不热/无法使用。
+Hotel;Im Zimmer ist es durch Straßen- oder Baulärm extrem laut.;The room is extremely loud due to street or construction noise.;fángjiān shòu jiēdào huò shīgōng zàoyīn yǐngxiǎng fēicháng chǎo. | | ;房间受街道或施工噪音影响非常吵。
+Hotel;Es gibt erhebliche Lärmbelästigung durch Technik, Flur oder Nachbarzimmer.;There is heavy noise from hotel equipment, the hallway, or neighboring rooms.;zǒuláng, shèbèi huò gébì fángjiān de zàoyīn fēicháng dà. | | ;走廊、设备或隔壁房间的噪音非常大。
+Hotel;Die Vorhänge/Rolläden schließen nicht richtig, das Zimmer lässt sich nicht abdunkeln.;The curtains/blinds do not close properly, so the room cannot be darkened.;chuānglián bǎiyèchuāng guān bù yán, fángjiān wú fǎ zhēguāng. | | ;窗帘/百叶窗关不严，房间无法遮光。
+Hotel;Das Fenster schließt nicht richtig (Zugluft oder Lärm).;The window does not close properly (draft or noise).;chuānghu guān bù yán (lòu fēng huò gé yīn chà). | | ;窗户关不严（漏风或隔音差）。
+Hotel;Die Zimmertür / das Schloss lässt sich nicht sicher abschließen.;The room door / lock cannot be locked securely.;fángmén mén suǒ wú fǎ ānquán suǒ shàng. | | ;房门/门锁无法安全锁上。
+Hotel;Das WLAN im Zimmer funktioniert nicht oder bricht ständig ab.;The Wi-Fi in the room is not working or keeps disconnecting.;fángjiān Wi-Fi wú fǎ shǐyòng huò jīngcháng duànxiàn. | | ;房间Wi-Fi无法使用或经常断线。
+Hotel;Eine oder mehrere Steckdosen / Lampen im Zimmer sind ohne Funktion.;One or more power outlets / lights in the room do not work.;fángjiān lǐ de chāzuò huò dēngjù wú fǎ shǐyòng. | | ;房间里的插座或灯具无法使用。
+Hotel;Im Zimmer riecht es stark nach Rauch, obwohl ein Nichtraucherzimmer gebucht wurde.;The room smells strongly of smoke, although we booked a non-smoking room.;wǒmen yùdìng de shì wúyān fáng, dàn fángjiān yānwèi hěn zhòng. | | ;我们预订的是无烟房，但房间烟味很重。
+Hotel;Ein zugesagtes Ausstattungsmerkmal (z. B. Balkon, Kühlschrank, Safe) fehlt.;A promised room feature (e.g., balcony, fridge, safe) is missing.;yùdìng shí chéngnuò de shèshī (rú yángtái, bīngxiāng, bǎoxiǎnxiāng) quēshī. | | ;预订时承诺的设施（如阳台、冰箱、保险箱）缺失。

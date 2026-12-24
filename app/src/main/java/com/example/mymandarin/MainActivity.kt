@@ -747,7 +747,8 @@ private val CATEGORY_GROUPS = listOf(
     "Drinks" to listOf("Water", "Soda", "Fruit drinks"),
     "Fruits" to listOf("Fruit standard", "More fruit", "Exotic fruit"),
     "Vegetables" to listOf("Vegetables standard", "Asian vegetables"),
-    "Animals" to listOf("Animals", "Animals for food", "Pets", "Insects")
+    "Animals" to listOf("Animals", "Animals for food", "Pets", "Insects"),
+    "Hotel" to listOf("Hotel")
 )
 
 /**
