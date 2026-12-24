@@ -1350,7 +1350,7 @@ fun MenuScreen(s: AppState) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)).background(CardRed).padding(12.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text("myMANDARIN v${BuildConfig.VERSION_NAME}", color = YellowText, fontWeight = FontWeight.Bold, fontSize = 20.sp)
@@ -1385,7 +1385,7 @@ fun MenuScreen(s: AppState) {
         Text("Translation provider", color = YellowText, fontWeight = FontWeight.Bold)
         Text(
             "MyMemory · key-free free tier. Daily limits apply. No API key, paid provider, billing or paid fallback is configured.",
-            color = YellowText
+            color = Color.White
         )
         DeeplKeyField()
         GoogleKeyField()
@@ -1394,7 +1394,7 @@ fun MenuScreen(s: AppState) {
         MintButton("Offline translation models", Modifier.fillMaxWidth()) { s.sub = Sub.MODELS }
         Text(
             "Translations run on this device after the selected language models have been downloaded. Model downloads are user-triggered and Wi-Fi-only. No API key, account, paid provider, or paid fallback is used.",
-            color = YellowText
+            color = Color.White
         )
     }
 }
