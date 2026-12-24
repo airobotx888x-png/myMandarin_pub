@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -76,6 +77,8 @@ fun CameraTranslateScreen(
     var recognizedText by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Point the camera at printed text.") }
     var previewView by remember { mutableStateOf<PreviewView?>(null) }
+    var boundCameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
+    var lastAutoTranslated by remember { mutableStateOf("") }
     var cameraPermission by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
@@ -85,6 +88,10 @@ fun CameraTranslateScreen(
     val analyzerExecutor = remember { Executors.newSingleThreadExecutor() }
     val analyzing = remember { AtomicBoolean(false) }
     val lastOcrAt = remember { AtomicLong(0L) }
+
+    DisposableEffect(boundCameraProvider) {
+        onDispose { boundCameraProvider?.unbindAll() }
+    }
 
     DisposableEffect(latinRecognizer, chineseRecognizer, analyzerExecutor) {
         onDispose {
@@ -123,6 +130,7 @@ fun CameraTranslateScreen(
         providerFuture.addListener({
             runCatching {
                 val provider = providerFuture.get()
+                boundCameraProvider = provider
                 val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
                 val analysis = ImageAnalysis.Builder()
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -157,6 +165,21 @@ fun CameraTranslateScreen(
         }, ContextCompat.getMainExecutor(context))
     }
 
+    LaunchedEffect(recognizedText, mode, source) {
+        if (mode == CameraTranslateMode.LIVE && recognizedText.isNotBlank() &&
+            recognizedText != lastAutoTranslated && recognizedText.length >= 3
+        ) {
+            val candidate = recognizedText.trim()
+            kotlinx.coroutines.delay(1300)
+            if (mode == CameraTranslateMode.LIVE && recognizedText.trim() == candidate &&
+                candidate != lastAutoTranslated
+            ) {
+                lastAutoTranslated = candidate
+                onTranslate(candidate, source)
+            }
+        }
+    }
+
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(9.dp)
@@ -169,7 +192,7 @@ fun CameraTranslateScreen(
         Text("Read and translate signs, menus and documents — directly on this device.", color = Color.White)
         Text(
             when (mode) {
-                CameraTranslateMode.LIVE -> "Live Translate · continuously reads text in the viewfinder."
+                CameraTranslateMode.LIVE -> "Live Translate · reads text and translates automatically when the view is steady."
                 CameraTranslateMode.SCAN -> "Scan & Translate · capture a still image or choose a photo."
                 CameraTranslateMode.MENU -> "Menu Mode · keeps menu items on separate lines for easier reading."
             },
@@ -222,7 +245,7 @@ fun CameraTranslateScreen(
             MintButton("Choose photo", Modifier.weight(1f)) { imagePicker.launch("image/*") }
         }
         Text(status, color = YellowText)
-        Text("Text language", color = YellowText)
+        Text(if (mode == CameraTranslateMode.LIVE) "Detected source language" else "Text language", color = YellowText)
         LangPicker(source, Modifier.fillMaxWidth()) { source = it }
         OutlinedTextField(
             value = recognizedText,
@@ -320,8 +343,10 @@ private fun formatOcrText(
 }
 
 private fun guessCameraLanguage(text: String, fallback: Lang): Lang {
-    if (text.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN }) {
-        return if (fallback == Lang.ZH_HANT) Lang.ZH_HANT else Lang.ZH
+    val han = text.filter { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN }
+    if (han.isNotEmpty()) {
+        val traditionalMarkers = setOf('這', '個', '嗎', '們', '為', '沒', '發', '後', '裡', '與', '從', '說', '國', '門', '車', '學')
+        return if (han.any { it in traditionalMarkers } || fallback == Lang.ZH_HANT) Lang.ZH_HANT else Lang.ZH
     }
     return LanguageDetector.detect(text).language
         ?.takeIf { it == Lang.DE || it == Lang.EN }
