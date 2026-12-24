@@ -133,6 +133,9 @@ class QwenVoiceEngine(context: Context) {
         withContext(Dispatchers.IO) {
             if (text.isBlank()) return@withContext QwenVoiceResult(QwenVoiceStatus.FAILED, "There is no text to speak.")
             cancelled.set(false)
+            if (!hasLocalGeneralModels() && sharedStore.hasExternalModel(sharedFolderName, sharedFiles, sharedMetadataName)) {
+                runCatching { prepareSharedModels() }
+            }
             var engine: Ggtts? = null
             var track: AudioTrack? = null
             try {
