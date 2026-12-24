@@ -92,6 +92,17 @@ class QwenVoiceEngine(context: Context) {
         File(modelsDir, GENERAL_TALKER).let { it.isFile && it.length() == TALKER_BYTES } &&
             File(modelsDir, GENERAL_CODEC).let { it.isFile && it.length() == CODEC_BYTES }
 
+    /** Publish an already-installed local voice pack after the user selects the shared folder. */
+    suspend fun publishLocalModelsToShared(): Boolean = withContext(Dispatchers.IO) {
+        if (!hasLocalGeneralModels()) return@withContext false
+        sharedStore.publishExternalFrom(
+            sharedFolderName, modelsDir, sharedFiles, sharedMetadataName,
+            "qwen3-tts-general", "Qwen3-TTS GGUF multilingual voice pack",
+            HF_REVISION, "Apache-2.0", BuildConfig.VERSION_NAME
+        )
+        true
+    }
+
     /** Downloads the Apache-2.0 multilingual Qwen model from a pinned HF revision, verifying both SHA-256 hashes. */
     suspend fun installGeneralModels(progress: suspend (Long, Long) -> Unit): String? = withContext(Dispatchers.IO) {
         val total = TALKER_BYTES + CODEC_BYTES
