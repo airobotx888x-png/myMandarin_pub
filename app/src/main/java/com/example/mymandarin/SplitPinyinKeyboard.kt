@@ -85,9 +85,9 @@ fun SplitPinyinKeyboard(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("简", Modifier.weight(1f).background(Color.White, RoundedCornerShape(5.dp)).clickable { onValueChange(value + "，") }.padding(7.dp), color = Color.Black)
             Text("空格 / commit", Modifier.weight(3f).background(Color.White, RoundedCornerShape(5.dp)).clickable {
-                if (composing.isNotBlank()) onValueChange(value + composing)
+                val committed = value + composing
+                onValueChange(committed)
                 composing = ""
-                onValueChange(onValueChangeValue(value, composing))
             }.padding(7.dp), color = Color.Black, fontSize = 12.sp)
             Text("↵", Modifier.weight(1f).background(Color.White, RoundedCornerShape(5.dp)).clickable { onValueChange(value + "\n") }.padding(7.dp), color = Color.Black)
             Text("清空", Modifier.weight(1.2f).background(Color(0xFFC8DCCF), RoundedCornerShape(5.dp)).clickable { composing = ""; onValueChange("") }.padding(7.dp), color = Color.Black, fontSize = 12.sp)
@@ -98,4 +98,3 @@ fun SplitPinyinKeyboard(
     }
 }
 
-private fun onValueChangeValue(value: String, composing: String): String = value + composing
