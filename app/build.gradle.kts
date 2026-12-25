@@ -39,6 +39,17 @@ android {
             pickFirsts += "README.md"
             // Keep both German and English LanguageTool module descriptors in the APK.
             merges += "META-INF/org/languagetool/language-module.properties"
+
+            // This APK targets Android ARM64 only. Drop desktop-only native payloads
+            // shipped transitively by JNA, gRPC Netty, and LanguageTool/Hunspell.
+            // Keep Android/Linux runtime resources and all language data intact.
+            excludes += "META-INF/native/*windows*.dll"
+            excludes += "META-INF/native/*osx*.jnilib"
+            excludes += "com/sun/jna/darwin-*/**"
+            excludes += "com/sun/jna/win32-*/**"
+            excludes += "com/sun/jna/platform/win32/**"
+            excludes += "darwin-*/**"
+            excludes += "win32-*/**"
         }
     }
 
