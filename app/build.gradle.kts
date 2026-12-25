@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.mymandarin.v${appVersionName.replace(".", "")}"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersionName
@@ -25,6 +25,21 @@ android {
         manifestPlaceholders["appLabel"] = "myMANDARIN v$appVersionName"
         ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    packaging {
+        resources {
+            // JNA and jna-platform both ship the same license metadata.
+            pickFirsts += "META-INF/AL2.0"
+            pickFirsts += "META-INF/LGPL2.1"
+            // Multiple transitive libraries package the same license text.
+            pickFirsts += "META-INF/LICENSE.md"
+            pickFirsts += "META-INF/NOTICE.md"
+            // Two language-detection dependencies bundle a README at the same archive path.
+            pickFirsts += "README.md"
+            // Keep both German and English LanguageTool module descriptors in the APK.
+            merges += "META-INF/org/languagetool/language-module.properties"
+        }
     }
 
     buildFeatures {
@@ -72,6 +87,14 @@ val downloadGgttsAar by tasks.registering {
     }
 }
 
+// Keep LanguageTool's Android runtime free of duplicate legacy JAXB/annotation artifacts; retest on CI.
+configurations.configureEach {
+    exclude(group = "com.sun.xml.bind", module = "jaxb-core")
+    exclude(group = "com.sun.xml.bind", module = "jaxb-impl")
+    exclude(group = "com.intellij", module = "annotations")
+    exclude(group = "javax.activation", module = "javax.activation-api")
+}
+
 tasks.matching { it.name.startsWith("preBuild") }.configureEach { dependsOn(downloadGgttsAar) }
 
 configurations.matching {
@@ -92,8 +115,19 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     kapt("androidx.room:room-compiler:2.6.1")
     implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.camera:camera-core:1.4.2")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
+    // Bundled models: OCR remains available offline without a first-run Play Services download.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation(files(ggttsAar))
+    // Offline grammar and spelling suggestions for German and English.
+    implementation("org.languagetool:language-de:6.8")
+    implementation("org.languagetool:language-en:6.8")
     implementation("com.belerweb:pinyin4j:2.5.1")
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.github.houbb:opencc4j:1.14.0")

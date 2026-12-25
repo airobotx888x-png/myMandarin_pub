@@ -1,7 +1,6 @@
 package com.example.mymandarin
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -111,7 +110,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
             delay(600)
             if (!s.busy && s.input.trim() == text && s.from.name + ":" + text == requestKey) {
                 lastYourRequest = requestKey
-                translateNow(s, scope)
+                requestTranslation(s, scope)
             }
         }
     }
@@ -124,7 +123,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 s.counterpartyFrom.name + ":" + text == requestKey
             ) {
                 lastCounterpartyRequest = requestKey
-                translateCounterpartyNow(s, scope)
+                requestTranslation(s, scope, counterparty = true)
             }
         }
     }
@@ -178,12 +177,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 2,
                 maxLines = 5,
-                readOnly = s.counterpartyFrom.isMandarin
-            )
-            SplitPinyinKeyboard(
-                enabled = s.counterpartyFrom.isMandarin,
-                value = s.counterpartyInput,
-                onValueChange = { s.counterpartyInput = it }
+
             )
             if (s.counterpartyFrom.isMandarin && s.counterpartyInput.isNotBlank()) {
                 val py = toPinyin(ChineseScriptConverter.toSimplified(s.counterpartyInput))

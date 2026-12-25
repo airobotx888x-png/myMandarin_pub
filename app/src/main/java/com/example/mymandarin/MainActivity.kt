@@ -105,7 +105,7 @@ enum class MainTab(val label: String) {
 }
 
 /** Vollbild-Seiten, die eine Leiste ersetzen. */
-enum class Sub { PRON, IMPORT, MODELS }
+enum class Sub { PRON, IMPORT, MODELS, CAMERA }
 
 /** Aussprache-Beispiele: Pinyin, Schriftzeichen, Erklärung. */
 private val PRON_EXAMPLES = listOf(
@@ -160,6 +160,7 @@ class AppState(val context: Context) {
     var counterpartyResult by mutableStateOf<HistoryEntry?>(null)
     var counterpartyError by mutableStateOf("")
     var counterpartyBusy by mutableStateOf(false)
+    var correctionPrompt by mutableStateOf<CorrectionPrompt?>(null)
     var result by mutableStateOf<HistoryEntry?>(null)
     var splitMode by mutableStateOf(false)
     var error by mutableStateOf("")
@@ -326,6 +327,16 @@ fun MyMandarinApp() {
                         s.sub == Sub.PRON -> PronScreen(s, tts)
                         s.sub == Sub.IMPORT -> ImportExportScreen(onBack = { s.sub = null })
                         s.sub == Sub.MODELS -> OfflineModelsScreen(s, onBack = { s.sub = null }, onChooseSharedModelsFolder = chooseSharedModelsFolder)
+                        s.sub == Sub.CAMERA -> CameraTranslateScreen(
+                            s = s,
+                            onBack = { s.sub = null },
+                            onTranslate = { text, source ->
+                                s.input = text
+                                s.from = source
+                                s.error = ""
+                                requestTranslation(s, scope)
+                            }
+                        )
                         else -> when (s.tab) {
                             MainTab.TRANSLATE -> TranslateScreen(s, scope, tts, onSpeak, chooseSharedModelsFolder)
                             MainTab.CATEGORY -> CategoryScreen(s)
@@ -341,6 +352,7 @@ fun MyMandarinApp() {
             }
 
             s.ask?.let { AskOverlay(it) { s.ask = null } }
+            s.correctionPrompt?.let { prompt -> CorrectionOverlay(prompt, onChoose = { chosen -> if (prompt.counterparty) { s.counterpartyInput = chosen; s.correctionPrompt = null; translateCounterpartyNow(s, scope) } else { s.input = chosen; s.correctionPrompt = null; translateNow(s, scope) } }, onKeepOriginal = { s.correctionPrompt = null; if (prompt.counterparty) translateCounterpartyNow(s, scope) else translateNow(s, scope) }, onAbort = { s.correctionPrompt = null }) }
             if (s.showMap) MapOverlay { s.showMap = false }
             if (s.showFavPicker) s.result?.let { FavPickerOverlay(s, it) }
         }
@@ -493,6 +505,30 @@ fun sourceMismatch(context: Context, text: String, src: Lang): String? {
     val isOther = (curatedOther != null && (if (src == Lang.DE) curatedOther.de else curatedOther.en).lowercase() != lower) ||
         LanguageDetector.detect(trimmed).let { it.language == other && it.confidence >= 0.7f }
     return if (isOther) "\"$trimmed\" looks like ${langName(other)}, not ${langName(src)}. Choose ${langName(other)} as source or use Auto-detect. No translation shown." else null
+}
+
+fun requestTranslation(s: AppState, scope: CoroutineScope, counterparty: Boolean = false) {
+    val text = (if (counterparty) s.counterpartyInput else s.input).trim()
+    val source = if (counterparty) s.counterpartyFrom else s.from
+    if (text.isEmpty()) return
+
+    // LanguageTool initializes rule data on first use; keep that work off the UI thread.
+    scope.launch {
+        val proposals = withContext(Dispatchers.IO) {
+            correctionProposals(text, source)
+        }
+        val currentText = (if (counterparty) s.counterpartyInput else s.input).trim()
+        val currentSource = if (counterparty) s.counterpartyFrom else s.from
+        if (currentText != text || currentSource != source) return@launch
+
+        if (proposals.isNotEmpty()) {
+            s.correctionPrompt = CorrectionPrompt(text, proposals.take(3), counterparty)
+        } else if (counterparty) {
+            translateCounterpartyNow(s, scope)
+        } else {
+            translateNow(s, scope)
+        }
+    }
 }
 
 fun translateNow(s: AppState, scope: CoroutineScope) {
@@ -759,7 +795,7 @@ fun TranslateScreen(
             Text("${s.input.length}", color = YellowText, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
             MintButton(if (s.busy) "…" else "Submit") {
-                if (!s.busy && s.input.isNotBlank()) translateNow(s, scope)
+                if (!s.busy && s.input.isNotBlank()) requestTranslation(s, scope)
             }
         }
 
@@ -891,13 +927,15 @@ fun TranslateScreen(
                 }
             }
             if (s.nllbReady) {
-                MintButton("Delete model") {
-                    scope.launch {
-                        s.nllbBusy = true
-                        s.nllb.deleteModel()
-                        s.nllbReady = s.nllb.isModelReady()
-                        s.nllbBusy = false
-                        s.nllbMessage = if (s.nllbReady) "This APK's NLLB working copy was removed. The shared Downloads master is preserved for this and other APK versions." else "NLLB working copy removed."
+                DangerButton("Delete model") {
+                    s.ask = Ask("Delete this APK's local NLLB model copy? The shared Downloads master and other APK versions will remain untouched. Apply to delete this local copy, or Abort to keep it.") {
+                        scope.launch {
+                            s.nllbBusy = true
+                            s.nllb.deleteModel()
+                            s.nllbReady = s.nllb.isModelReady()
+                            s.nllbBusy = false
+                            s.nllbMessage = if (s.nllbReady) "This APK's NLLB working copy was removed. The shared Downloads master is preserved for this and other APK versions." else "NLLB working copy removed."
+                        }
                     }
                 }
             }
@@ -1219,7 +1257,7 @@ fun FavoritesScreen(s: AppState) {
                     }
                 }
             }
-            MintButton("Delete list", Modifier.weight(1f)) {
+            DangerButton("Delete list", Modifier.weight(1f)) {
                 if (current == null) {
                     toast(context, "Create a list first.")
                 } else {
@@ -1352,7 +1390,7 @@ fun HistoryScreen(s: AppState) {
                         s.histSelecting = false
                         s.histSel = emptySet()
                     }
-                    MintButton("Delete ${s.histSel.size}") {
+                    DangerButton("Delete ${s.histSel.size}") {
                         if (s.histSel.isNotEmpty()) {
                             s.ask = Ask("Delete ${s.histSel.size} selected entries?") { _ ->
                                 s.history = Storage.removeHistory(context, s.histSel)
@@ -1365,7 +1403,7 @@ fun HistoryScreen(s: AppState) {
             } else if (s.history.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MintButton("Select") { s.histSelecting = true }
-                    MintButton("Clear all") {
+                    DangerButton("Clear all") {
                         s.ask = Ask("Clear the whole history?") { _ ->
                             Storage.clearHistory(context)
                             s.history = emptyList()
@@ -1469,6 +1507,7 @@ fun MenuScreen(s: AppState) {
         DeeplKeyField()
         GoogleKeyField()
         OpenRouterKeyField()
+        MintButton("Camera Translate · Lens", Modifier.fillMaxWidth()) { s.sub = Sub.CAMERA }
         MintButton("Pronunciation help", Modifier.fillMaxWidth()) { s.sub = Sub.PRON }
         MintButton("Offline translation models", Modifier.fillMaxWidth()) { s.sub = Sub.MODELS }
         Text(
@@ -1729,6 +1768,27 @@ fun PronSection(title: String, items: List<Pair<String, String>>) {
             }
         }
     }
+}
+
+@Composable
+private fun CorrectionOverlay(prompt: CorrectionPrompt, onChoose: (String) -> Unit, onKeepOriginal: () -> Unit, onAbort: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onAbort,
+        title = { Text("Check your text", color = YellowText, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Original", color = Color(0xFFFF5252), fontWeight = FontWeight.Bold)
+                Text(prompt.original, color = Color(0xFFFF5252), fontSize = 17.sp)
+                Text("Suggested corrections", color = Color(0xFF35C76F), fontWeight = FontWeight.Bold)
+                prompt.proposals.take(3).forEachIndexed { index, proposal ->
+                    MintButton("${index + 1}. $proposal", Modifier.fillMaxWidth()) { onChoose(proposal) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onKeepOriginal) { Text("Keep original", color = YellowText) } },
+        dismissButton = { TextButton(onClick = onAbort) { Text("Abort", color = Color.White) } },
+        containerColor = MaterialTheme.colorScheme.surface
+    )
 }
 
 /* ---------- Overlays ---------- */

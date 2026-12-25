@@ -93,6 +93,14 @@ fun MintButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit)
     }
 }
 
+/** Destructive action button: red in every theme, with high-contrast white text. */
+@Composable
+fun DangerButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(modifier = modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFB3261E)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+        Text(text, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    }
+}
+
 /** Selectable item: mint when not selected, dark green with yellow text when selected. */
 @Composable
 fun SelPill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -316,7 +324,7 @@ fun AskOverlay(ask: Ask, onClose: () -> Unit) {
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                 MintButton("Deny") { onClose() }
                 Spacer(Modifier.width(10.dp))
-                MintButton("Accept") {
+                DangerButton("Apply / Confirm") {
                     ask.onAccept(text)
                     onClose()
                 }
