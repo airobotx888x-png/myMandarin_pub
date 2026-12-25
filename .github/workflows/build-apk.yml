@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,42 +38,43 @@ jobs:
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "Release version: $VERSION_NAME (code $VERSION_CODE)"
+
       - name: Build debug APK
         run: >-
           gradle :app:assembleDebug --no-daemon
           -PappVersionName=$VERSION_NAME
           -PappVersionCode=$VERSION_CODE
 
-      - name: Copy APK to myAPK with version in the file name
+      - name: Prepare release assets
         run: |
-          mkdir -p myAPK
-          cp app/build/outputs/apk/debug/app-debug.apk "myAPK/myMANDARIN-v$VERSION_NAME.apk"
+          mkdir -p release-assets
+          APK="release-assets/myMANDARIN-v$VERSION_NAME.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          sha256sum "$APK" > "$APK.sha256"
+          ls -lh release-assets
+          cat "$APK.sha256"
 
-      - name: Commit APK to myAPK folder
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Keep only the 3 newest APKs (and their checksums) in the repository.
-          ls -1 myAPK/*.apk 2>/dev/null | sort -V | head -n -3 | while read -r f; do
-            git rm -q -f "$f" 2>/dev/null || rm -f "$f"
-            git rm -q -f "$f.sha256" 2>/dev/null || rm -f "$f.sha256"
-          done
-          git add -f myAPK
-          git commit -m "Add myMANDARIN v$VERSION_NAME APK [skip ci]"
-          git push
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: myMANDARIN-v${{ env.VERSION_NAME }}-apk
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v$VERSION_NAME"
-          APK="myAPK/myMANDARIN-v$VERSION_NAME.apk"
-          NOTES="Automatic build #${{ github.run_number }} (commit ${{ github.sha }})"
+          APK="release-assets/myMANDARIN-v$VERSION_NAME.apk"
+          CHECKSUM="$APK.sha256"
+          NOTES="Automatic build #${{ github.run_number }} (source commit ${{ github.sha }}). APK is distributed as a release asset; it is not committed to Git because it exceeds GitHub's 100 MB Git file limit."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
+            gh release upload "$TAG" "$APK" "$CHECKSUM" --clobber
             gh release edit "$TAG" --title "myMANDARIN v$VERSION_NAME" --notes "$NOTES"
           else
-            gh release create "$TAG" "$APK" \
+            gh release create "$TAG" "$APK" "$CHECKSUM" \
               --title "myMANDARIN v$VERSION_NAME" \
               --notes "$NOTES"
           fi
