@@ -41,15 +41,15 @@ jobs:
           gradle-version: '8.10.2'
 
       - name: Run unit tests
-        run: gradle --no-daemon -PappVersionName=1.38 -PappVersionCode=1038000 :app:testDebugUnitTest
+        run: gradle --no-daemon -PappVersionName=1.39 -PappVersionCode=1039000 :app:testDebugUnitTest
 
       - name: Assemble debug APK
-        run: gradle --no-daemon -PappVersionName=1.38 -PappVersionCode=1038000 :app:assembleDebug
+        run: gradle --no-daemon -PappVersionName=1.39 -PappVersionCode=1039000 :app:assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: myMANDARIN-v1.38-apk
+          name: myMANDARIN-v1.39-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
