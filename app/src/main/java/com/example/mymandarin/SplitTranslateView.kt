@@ -180,10 +180,9 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 value = s.counterpartyInput,
                 onValueChange = { s.counterpartyInput = it },
                 label = { Text("Counterparty text", fontWeight = FontWeight.Bold) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { counterpartyInputFocused = it.isFocused },
                 minLines = 2,
                 maxLines = 5,
-                modifier = Modifier.fillMaxWidth().onFocusChanged { counterpartyInputFocused = it.isFocused },
             )
             if (counterpartyInputFocused && imeVisible) {
                 Text(
