@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -101,6 +105,8 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
     var mandarinMenu by remember { mutableStateOf(false) }
     var lastYourRequest by remember { mutableStateOf("") }
     var lastCounterpartyRequest by remember { mutableStateOf("") }
+    var counterpartyInputFocused by remember { mutableStateOf(false) }
+    val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
     // Debounced live translation on both sides; retry automatically after an in-flight request ends.
     LaunchedEffect(s.input, s.from, s.splitMode, s.busy) {
@@ -174,11 +180,18 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 value = s.counterpartyInput,
                 onValueChange = { s.counterpartyInput = it },
                 label = { Text("Counterparty text", fontWeight = FontWeight.Bold) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { counterpartyInputFocused = it.isFocused },
                 minLines = 2,
                 maxLines = 5,
-
             )
+            if (counterpartyInputFocused && imeVisible) {
+                Text(
+                    "Upper keyboard test: this is your Android system keyboard. If your keyboard offers a Floating option, try it from the keyboard toolbar. myMandarin cannot force the system keyboard to rotate 180°; its orientation is controlled by Android and the keyboard app.",
+                    color = DarkGreen,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             if (s.counterpartyFrom.isMandarin && s.counterpartyInput.isNotBlank()) {
                 val py = toPinyin(ChineseScriptConverter.toSimplified(s.counterpartyInput))
                 Text("Pinyin: $py", color = DarkGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold)

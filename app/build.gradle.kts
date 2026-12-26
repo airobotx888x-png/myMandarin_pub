@@ -37,8 +37,6 @@ android {
             pickFirsts += "META-INF/NOTICE.md"
             // Two language-detection dependencies bundle a README at the same archive path.
             pickFirsts += "README.md"
-            // Keep both German and English LanguageTool module descriptors in the APK.
-            merges += "META-INF/org/languagetool/language-module.properties"
         }
     }
 
@@ -87,14 +85,6 @@ val downloadGgttsAar by tasks.registering {
     }
 }
 
-// Keep LanguageTool's Android runtime free of duplicate legacy JAXB/annotation artifacts; retest on CI.
-configurations.configureEach {
-    exclude(group = "com.sun.xml.bind", module = "jaxb-core")
-    exclude(group = "com.sun.xml.bind", module = "jaxb-impl")
-    exclude(group = "com.intellij", module = "annotations")
-    exclude(group = "javax.activation", module = "javax.activation-api")
-}
-
 tasks.matching { it.name.startsWith("preBuild") }.configureEach { dependsOn(downloadGgttsAar) }
 
 configurations.matching {
@@ -120,14 +110,11 @@ dependencies {
     implementation("androidx.camera:camera-camera2:1.4.2")
     implementation("androidx.camera:camera-lifecycle:1.4.2")
     implementation("androidx.camera:camera-view:1.4.2")
-    // Bundled models: OCR remains available offline without a first-run Play Services download.
-    implementation("com.google.mlkit:text-recognition:16.0.1")
-    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    // Unbundled OCR: Latin and Chinese recognition models are downloaded by Google Play services on first use.
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.2")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.2")
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation(files(ggttsAar))
-    // Offline grammar and spelling suggestions for German and English.
-    implementation("org.languagetool:language-de:6.8")
-    implementation("org.languagetool:language-en:6.8")
     implementation("com.belerweb:pinyin4j:2.5.1")
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.github.houbb:opencc4j:1.14.0")

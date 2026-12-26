@@ -60,8 +60,8 @@ private enum class CameraTranslateMode(val title: String) {
 }
 
 /**
- * Camera OCR is fully on-device. Bundled ML Kit Latin and Chinese recognizers
- * mean first-use OCR does not require a Play Services model download.
+ * Camera OCR runs on-device. The unbundled Latin and Chinese ML Kit models
+ * are downloaded by Google Play services when the user first opens Camera Translate.
  */
 @Composable
 fun CameraTranslateScreen(
@@ -293,7 +293,7 @@ fun CameraTranslateScreen(
             }
         }
         Text(
-            "Offline note: OCR runs locally using bundled Latin and Chinese models. Translation uses your installed offline translation model when available.",
+            "OCR runs on-device. Latin and Chinese recognition models are downloaded by Google Play services on first use. Translation uses your installed offline model when available.",
             color = Color.LightGray
         )
     }

@@ -160,7 +160,6 @@ class AppState(val context: Context) {
     var counterpartyResult by mutableStateOf<HistoryEntry?>(null)
     var counterpartyError by mutableStateOf("")
     var counterpartyBusy by mutableStateOf(false)
-    var correctionPrompt by mutableStateOf<CorrectionPrompt?>(null)
     var result by mutableStateOf<HistoryEntry?>(null)
     var splitMode by mutableStateOf(false)
     var error by mutableStateOf("")
@@ -352,7 +351,6 @@ fun MyMandarinApp() {
             }
 
             s.ask?.let { AskOverlay(it) { s.ask = null } }
-            s.correctionPrompt?.let { prompt -> CorrectionOverlay(prompt, onChoose = { chosen -> if (prompt.counterparty) { s.counterpartyInput = chosen; s.correctionPrompt = null; translateCounterpartyNow(s, scope) } else { s.input = chosen; s.correctionPrompt = null; translateNow(s, scope) } }, onKeepOriginal = { s.correctionPrompt = null; if (prompt.counterparty) translateCounterpartyNow(s, scope) else translateNow(s, scope) }, onAbort = { s.correctionPrompt = null }) }
             if (s.showMap) MapOverlay { s.showMap = false }
             if (s.showFavPicker) s.result?.let { FavPickerOverlay(s, it) }
         }
@@ -509,28 +507,9 @@ fun sourceMismatch(context: Context, text: String, src: Lang): String? {
 
 fun requestTranslation(s: AppState, scope: CoroutineScope, counterparty: Boolean = false) {
     val text = (if (counterparty) s.counterpartyInput else s.input).trim()
-    val source = if (counterparty) s.counterpartyFrom else s.from
     if (text.isEmpty()) return
-
-    // LanguageTool initializes rule data on first use; keep that work off the UI thread.
-    scope.launch {
-        val proposals = withContext(Dispatchers.IO) {
-            correctionProposals(text, source)
-        }
-        val currentText = (if (counterparty) s.counterpartyInput else s.input).trim()
-        val currentSource = if (counterparty) s.counterpartyFrom else s.from
-        if (currentText != text || currentSource != source) return@launch
-
-        if (proposals.isNotEmpty()) {
-            s.correctionPrompt = CorrectionPrompt(text, proposals.take(3), counterparty)
-        } else if (counterparty) {
-            translateCounterpartyNow(s, scope)
-        } else {
-            translateNow(s, scope)
-        }
-    }
+    if (counterparty) translateCounterpartyNow(s, scope) else translateNow(s, scope)
 }
-
 fun translateNow(s: AppState, scope: CoroutineScope) {
     val text = s.input.trim()
     if (text.isEmpty()) return
@@ -1768,27 +1747,6 @@ fun PronSection(title: String, items: List<Pair<String, String>>) {
             }
         }
     }
-}
-
-@Composable
-private fun CorrectionOverlay(prompt: CorrectionPrompt, onChoose: (String) -> Unit, onKeepOriginal: () -> Unit, onAbort: () -> Unit) {
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onAbort,
-        title = { Text("Check your text", color = YellowText, fontWeight = FontWeight.Bold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Original", color = Color(0xFFFF5252), fontWeight = FontWeight.Bold)
-                Text(prompt.original, color = Color(0xFFFF5252), fontSize = 17.sp)
-                Text("Suggested corrections", color = Color(0xFF35C76F), fontWeight = FontWeight.Bold)
-                prompt.proposals.take(3).forEachIndexed { index, proposal ->
-                    MintButton("${index + 1}. $proposal", Modifier.fillMaxWidth()) { onChoose(proposal) }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onKeepOriginal) { Text("Keep original", color = YellowText) } },
-        dismissButton = { TextButton(onClick = onAbort) { Text("Abort", color = Color.White) } },
-        containerColor = MaterialTheme.colorScheme.surface
-    )
 }
 
 /* ---------- Overlays ---------- */
