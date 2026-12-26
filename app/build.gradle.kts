@@ -110,9 +110,9 @@ dependencies {
     implementation("androidx.camera:camera-camera2:1.4.2")
     implementation("androidx.camera:camera-lifecycle:1.4.2")
     implementation("androidx.camera:camera-view:1.4.2")
-    // Bundled models: OCR remains available offline without a first-run Play Services download.
-    implementation("com.google.mlkit:text-recognition:16.0.1")
-    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    // Unbundled OCR: Latin and Chinese recognition models are downloaded by Google Play services on first use.
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.2")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.2")
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation(files(ggttsAar))
     implementation("com.belerweb:pinyin4j:2.5.1")
