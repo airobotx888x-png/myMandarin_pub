@@ -202,6 +202,15 @@ fun OfflineModelsScreen(
         ) { Text(if (qwenReady) "Qwen voice ready" else "Download / restore Qwen voice") }
         if (voiceMessage.isNotBlank()) Text(voiceMessage)
 
+        GreenTag("Optional OCR package")
+        Text("Latin + Chinese OCR models are not bundled in the APK. Google Play services downloads them when Camera Translate is first used. The models then run on-device; Google Play services manages their storage and updates.", color = Color.White, fontSize = 14.sp)
+        Button(
+            colors = ButtonDefaults.buttonColors(containerColor = MintBtn, contentColor = InkBlack),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            enabled = !busy,
+            onClick = { s.sub = Sub.CAMERA }
+        ) { Text("Open Camera to download / activate OCR") }
+
         GreenTag("ML Kit translation models")
         Text("Google ML Kit manages these language files internally. They cannot be moved into the shared Downloads folder by this app. They remain managed by Android/ML Kit for each installation.", color = Color.White, fontSize = 14.sp)
         listOf(Lang.EN, Lang.DE, Lang.ZH, Lang.ZH_HANT).forEach { lang ->
