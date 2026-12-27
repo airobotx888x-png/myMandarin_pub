@@ -283,11 +283,11 @@ fun CameraTranslateScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text("Translation", color = YellowText)
-                if (result.de.isNotBlank()) Text("German: ${result.de}", color = Color.White)
-                if (result.en.isNotBlank()) Text("English: ${result.en}", color = Color.White)
+                if (result.de.isNotBlank()) Text("GER: ${result.de}", color = Color.White)
+                if (result.en.isNotBlank()) Text("ENG: ${result.en}", color = Color.White)
                 if (result.zh.isNotBlank()) {
-                    Text("简体中文: ${result.zh}", color = Color.White)
-                    Text("繁體中文: ${ChineseScriptConverter.toTraditional(result.zh)}", color = Color.White)
+                    Text("CN · 简体中文: ${result.zh}", color = Color.White)
+                    Text("CN · 繁體中文: ${ChineseScriptConverter.toTraditional(result.zh)}", color = Color.White)
                     Text("Pinyin: ${result.py}", color = Color(0xFF9BD9B5))
                 }
             }
