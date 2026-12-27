@@ -829,13 +829,13 @@ fun TranslateScreen(
                 val isFruit = remember(r.en) {
                     WordList.rows(ctx).any { it.en.equals(r.en, ignoreCase = true) && it.cat in FRUIT_CATEGORIES }
                 }
-                ResultLine("EN", r.en)
+                ResultLine("ENG", r.en)
                 ResultLine("GER", r.de)
                 if (isFruit) FruitPhoto(r.en)
                 if (r.zh.isNotBlank()) {
-                    Text("Simplified · 简体", color = Color.White, fontSize = 12.sp)
+                    Text("CN · Simplified · 简体", color = Color.White, fontSize = 12.sp)
                     Text(r.zh, color = YellowText, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                    Text("Traditional · 繁體", color = Color.White, fontSize = 12.sp)
+                    Text("CN · Traditional · 繁體", color = Color.White, fontSize = 12.sp)
                     Text(ChineseScriptConverter.toTraditional(r.zh), color = YellowText, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     ResultLine("Pinyin", r.py)
                     ResultLine("TR", r.tr)
