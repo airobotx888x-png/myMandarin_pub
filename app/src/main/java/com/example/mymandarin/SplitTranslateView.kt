@@ -71,21 +71,21 @@ private fun SplitResult(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 if (showEnglish) {
-                    Text("ENGLISH", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("ENG", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(entry.en, color = Color.White, fontSize = 17.sp)
                 }
                 if (showGerman) {
-                    Text("GERMAN", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("GER", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(entry.de, color = Color.White, fontSize = 17.sp)
                 }
                 if (showMandarin) {
-                    Text("简体中文 · Simplified", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("CN · 简体中文 · Simplified", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(entry.zh, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                    Text("繁體中文 · Traditional", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("CN · 繁體中文 · Traditional", color = YellowText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(ChineseScriptConverter.toTraditional(entry.zh), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     if (entry.py.isNotBlank()) Text("Pinyin: ${entry.py}", color = PronGreen, fontSize = 15.sp)
                     if (entry.tr.isNotBlank()) Text("Turkish pronunciation: ${entry.tr}", color = PronGreen, fontSize = 14.sp)
-                    if (entry.dePron.isNotBlank()) Text("German pronunciation: ${entry.dePron}", color = YellowText, fontSize = 14.sp)
+                    if (entry.dePron.isNotBlank()) Text("GER: ${entry.dePron}", color = YellowText, fontSize = 14.sp)
                 }
             }
         }
@@ -183,7 +183,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 val py = toPinyin(ChineseScriptConverter.toSimplified(s.counterpartyInput))
                 Text("Pinyin: $py", color = DarkGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text("Turkish pronunciation: ${PinyinPronunciation.turkish(py)}", color = DarkGreen, fontSize = 12.sp)
-                Text("German pronunciation: ${PinyinPronunciation.german(py)}", color = DarkGreen, fontSize = 12.sp)
+                Text("GER: ${PinyinPronunciation.german(py)}", color = DarkGreen, fontSize = 12.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Live translation · updates after 600 ms pause", color = DarkGreen, fontSize = 11.sp)
@@ -233,7 +233,7 @@ fun SplitTranslateView(s: AppState, scope: CoroutineScope) {
                 val py = toPinyin(ChineseScriptConverter.toSimplified(s.input))
                 Text("Pinyin: $py", color = YellowText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text("Turkish pronunciation: ${PinyinPronunciation.turkish(py)}", color = YellowText, fontSize = 12.sp)
-                Text("German pronunciation: ${PinyinPronunciation.german(py)}", color = YellowText, fontSize = 12.sp)
+                Text("GER: ${PinyinPronunciation.german(py)}", color = YellowText, fontSize = 12.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Live translation · updates after 600 ms pause", color = YellowText, fontSize = 11.sp)
